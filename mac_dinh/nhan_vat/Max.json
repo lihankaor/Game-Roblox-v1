@@ -1,0 +1,76 @@
+{
+ "ten": "Max",
+ "mo_ta": "Nhân vật chính. Tóc bacon, gilet đen, áo xanh in xe máy, quần jean đen, giày cam đế trắng. Lém lỉnh, không bao giờ bỏ cuộc.",
+ "mau_ten": [
+  80,
+  170,
+  255
+ ],
+ "lan_x": 0,
+ "bo_mat": "Max",
+ "giong": {
+  "voice": "vi-VN-NamMinhNeural",
+  "pitch": "+18Hz",
+  "rate": "+8%"
+ },
+ "ngoai_hinh": {
+  "skin": [
+   252,
+   212,
+   196
+  ],
+  "body": {
+   "Torso": 86500008,
+   "LeftArm": 86500054,
+   "RightArm": 86500036,
+   "LeftLeg": 376531300,
+   "RightLeg": 376531703,
+   "Head": 86498048
+  },
+  "scale": {
+   "Height": 1.06,
+   "Width": 1.12,
+   "Depth": 0.86,
+   "Head": 1.0
+  },
+  "hair": "63690008",
+  "layered": [
+   [
+    100634917886584,
+    "Shirt"
+   ],
+   [
+    15438427542,
+    "Pants"
+   ],
+   [
+    79377824606307,
+    "Pants"
+   ]
+  ],
+  "mat": "binhthuong"
+ },
+ "anh": "max_chan_dung.jpg",
+ "anh_bam": "5123c6f632a9",
+ "anh_luc": 1797595453,
+ "bieu_cam": {
+  "phong_cach": {
+   "mat": "du",
+   "rang": "thuong",
+   "long_mi": false,
+   "ma_hong": false,
+   "nanh": true,
+   "xech": false,
+   "nep": false,
+   "long_day": 1.4
+  }
+ },
+ "anh_mat": "max_mat.jpg",
+ "mat_ty": 1.0164,
+ "anh_mat_luc": 1797595468,
+ "mat_na": "max_mat_na.png",
+ "anh_nghieng": "max_nghieng.jpg",
+ "uv_nghieng": "max_nghieng_uv.png",
+ "anh_xoay": "max_xoay.jpg",
+ "anh_xoay_bam": "5123c6f632a9"
+}

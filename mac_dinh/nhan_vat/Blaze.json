@@ -1,0 +1,77 @@
+{
+ "ten": "Blaze",
+ "mo_ta": "Cậu bé có sừng và rồng con trên vai, nói nhanh, sợ độ cao.",
+ "mau_ten": [
+  255,
+  110,
+  60
+ ],
+ "lan_x": -18,
+ "bo_mat": "chung",
+ "giong": {
+  "voice": "vi-VN-NamMinhNeural",
+  "pitch": "+32Hz",
+  "rate": "+16%"
+ },
+ "ngoai_hinh": {
+  "skin": [
+   255,
+   213,
+   170
+  ],
+  "hat": "127956536352978",
+  "shoulders": "2222386072",
+  "layered": [
+   [
+    9244014391,
+    "Hair"
+   ],
+   [
+    93324568223973,
+    "Jacket"
+   ],
+   [
+    106885660456428,
+    "Pants"
+   ]
+  ],
+  "body": {
+   "Torso": 86500008,
+   "LeftArm": 86500054,
+   "RightArm": 86500036,
+   "LeftLeg": 86500064,
+   "RightLeg": 86500078,
+   "Head": 86498048
+  },
+  "scale": {
+   "Height": 0.89,
+   "Width": 0.78,
+   "Depth": 0.82,
+   "Head": 1.08
+  },
+  "mat": "vui"
+ },
+ "anh": "blaze_chan_dung.jpg",
+ "anh_bam": "14c8675059c9",
+ "anh_luc": 1797595556,
+ "bieu_cam": {
+  "phong_cach": {
+   "mat": "tron_to",
+   "rang": "nhon",
+   "long_mi": false,
+   "ma_hong": false,
+   "nanh": false,
+   "xech": false,
+   "nep": false,
+   "long_day": 0.9
+  }
+ },
+ "anh_mat": "blaze_mat.jpg",
+ "mat_ty": 1.0164,
+ "anh_mat_luc": 1797595571,
+ "mat_na": "blaze_mat_na.png",
+ "anh_nghieng": "blaze_nghieng.jpg",
+ "uv_nghieng": "blaze_nghieng_uv.png",
+ "anh_xoay": "blaze_xoay.jpg",
+ "anh_xoay_bam": "14c8675059c9"
+}

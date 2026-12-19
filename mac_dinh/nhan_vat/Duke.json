@@ -1,0 +1,61 @@
+{
+ "ten": "Duke",
+ "mo_ta": "Phản diện giàu có. Mũ chóp đỏ, tai nghe trắng, dây chuyền vàng. Hay chơi xấu.",
+ "mau_ten": [
+  255,
+  70,
+  70
+ ],
+ "lan_x": 12,
+ "bo_mat": "chung",
+ "giong": {
+  "voice": "vi-VN-NamMinhNeural",
+  "pitch": "-14Hz",
+  "rate": "-6%"
+ },
+ "ngoai_hinh": {
+  "skin": [
+   245,
+   205,
+   48
+  ],
+  "hat": "126483849888055,135244455111091",
+  "neck": "84595305863703",
+  "layered": [
+   [
+    94471090424843,
+    "Shirt"
+   ],
+   [
+    17536863547,
+    "Pants"
+   ]
+  ],
+  "body": {
+   "Torso": 86500008,
+   "LeftArm": 86500054,
+   "RightArm": 86500036,
+   "LeftLeg": 86500064,
+   "RightLeg": 86500078,
+   "Head": 86498048
+  },
+  "scale": {
+   "Height": 1.22,
+   "Width": 0.85,
+   "Depth": 0.9,
+   "Head": 0.95
+  },
+  "mat": "nhamhiem"
+ },
+ "anh": "duke_chan_dung.jpg",
+ "anh_bam": "fc51b766aaec",
+ "anh_luc": 1797595592,
+ "anh_mat": "duke_mat.jpg",
+ "mat_ty": 1.0164,
+ "anh_mat_luc": 1797595608,
+ "mat_na": "duke_mat_na.png",
+ "anh_nghieng": "duke_nghieng.jpg",
+ "uv_nghieng": "duke_nghieng_uv.png",
+ "anh_xoay": "duke_xoay.jpg",
+ "anh_xoay_bam": "fc51b766aaec"
+}

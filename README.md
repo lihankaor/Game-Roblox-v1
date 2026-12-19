@@ -11,7 +11,8 @@ Bản này **không cần cài Python**. Chạy trên Windows 10/11.
    - Để mặt nhân vật hiện đúng: **Home → Game Settings → Security → bật Allow Mesh / Image APIs → Save**.
 4. Nhấp đúp **`GiaoDien.exe`** để mở tool. Góc trên bên phải hiện **"Studio đã kết nối"** là xong.
 
-Lần đầu bấm **Nạp phim** trong một place trống, tool tự cài bộ script làm phim vào place. Nhớ **Ctrl+S** để lưu place.
+Lần đầu mở tool, kho đã có sẵn **6 nhân vật** (Bella, Blaze, Duke, Luna, Max, Tank) và **1 kịch bản mẫu** để bạn chạy thử ngay.
+Trong một place trống, bấm bước **Quay** (hoặc **Nạp phim**) là tool tự cài bộ script làm phim vào place. Nhớ **Ctrl+S** để lưu place.
 
 ## Dùng hằng ngày
 Mở Roblox Studio, rồi nhấp đúp **`GiaoDien.exe`**. Giữ cửa sổ đó mở trong lúc làm phim.

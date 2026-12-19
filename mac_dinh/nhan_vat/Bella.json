@@ -1,0 +1,76 @@
+{
+ "ten": "Bella",
+ "mo_ta": "Cô nàng đanh đá, thích thắng, hay tát người khác.",
+ "mau_ten": [
+  190,
+  120,
+  255
+ ],
+ "lan_x": 9,
+ "bo_mat": "chung",
+ "giong": {
+  "voice": "vi-VN-HoaiMyNeural",
+  "pitch": "-4Hz",
+  "rate": "+12%"
+ },
+ "ngoai_hinh": {
+  "skin": [
+   204,
+   142,
+   105
+  ],
+  "hat": "16166984994",
+  "layered": [
+   [
+    7193450455,
+    "Hair"
+   ],
+   [
+    70502335580118,
+    "Shirt"
+   ],
+   [
+    114996312638628,
+    "Shorts"
+   ]
+  ],
+  "body": {
+   "Torso": 86499666,
+   "LeftArm": 86499716,
+   "RightArm": 86499698,
+   "LeftLeg": 86499753,
+   "RightLeg": 86499793,
+   "Head": 86498048
+  },
+  "scale": {
+   "Height": 1.04,
+   "Width": 0.9,
+   "Depth": 0.9,
+   "Head": 1.0
+  },
+  "mat": "tucgian"
+ },
+ "anh": "bella_chan_dung.jpg",
+ "anh_bam": "1a907250871a",
+ "anh_luc": 1797595520,
+ "anh_mat": "bella_mat.jpg",
+ "mat_ty": 1.0164,
+ "anh_mat_luc": 1797595536,
+ "mat_na": "bella_mat_na.png",
+ "anh_nghieng": "bella_nghieng.jpg",
+ "uv_nghieng": "bella_nghieng_uv.png",
+ "bieu_cam": {
+  "phong_cach": {
+   "mat": "long_lanh",
+   "rang": "nhon",
+   "long_mi": true,
+   "ma_hong": true,
+   "nanh": true,
+   "xech": true,
+   "nep": true,
+   "long_day": 1.8
+  }
+ },
+ "anh_xoay": "bella_xoay.jpg",
+ "anh_xoay_bam": "1a907250871a"
+}

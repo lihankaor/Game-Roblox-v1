@@ -1,0 +1,233 @@
+# [BỐI CẢNH] khu siêu sức mạnh
+# Mô tả: Đường đua sa mạc Roblox nắng gắt, nền cát vàng, hai bên là tường cát cao màu cam như hẻm núi. Vạch xuất phát sơn trắng ở đầu đường, có cổng hơi bơm đỏ. Khu tơ nhện: ba cột trụ cao màu đỏ, giăng tơ trắng giữa các cột. Khu cơ bắp: thanh tạ khổng lồ hai đầu là khối vuông xanh lá, đặt trên bệ gạch. Khu sấm sét: vòng tròn đá xanh dương, giữa có cột kim loại tỏa tia sét vàng. Cuối đường là cổng ra bằng đá dẫn tới vách đá. Xương rồng nhỏ và đá cuội rải dọc đường.
+# Nơi chốn: vạch xuất phát, khu tơ nhện, khu cơ bắp, khu sấm sét, cổng ra
+# Thời gian: trưa
+# Thời tiết: nắng
+
+# [BỐI CẢNH] vách đá
+# Thời gian: chiều tà
+# Thời tiết: nắng
+
+Cảnh: TRỘM TRỨNG VÀNG, NHƯNG MỖI KHU CHO MỘT SIÊU SỨC MẠNH!
+
+# ----- CẢNH 1: MỞ ĐẦU - TRỨNG VÀNG TRÊN ĐỈNH -----
+# Bối cảnh: vách đá
+# Không gian: Nắng chiều đỏ rực sau vách đá cao. Quả trứng vàng trên đỉnh tường lấp lánh. Gió thổi bụi bay ngang.
+# Vị trí: Duke ở đỉnh tường, đứng cạnh quả trứng vàng. Max ở chân tường, đang leo. Bella, Luna, Tank, Blaze ở giữa sân nhìn lên.
+# Diễn biến: Chiếu trước cao trào (cảnh 5): Duke giành được trứng vàng trên đỉnh, Max còn treo lưng chừng. Cắt ngay khi Duke giơ trứng.
+# Nhịp: rất nhanh, mỗi câu một góc máy.
+# Hook: Luật: phải có đủ 3 siêu sức mạnh mới được lấy trứng. Bí ẩn: Duke lên đỉnh bằng cách nào? Max có kịp không? Bỏ lửng, quay về 10 phút trước.
+Duke > đứng ở đỉnh tường
+Max > đứng ở tường
+Bella > đứng ở giữa sân
+Luna > đứng ở giữa sân
+Tank > đứng ở giữa sân
+Blaze > đứng ở giữa sân
+Camera: nhịp nhanh
+# [SHOT 1] Góc thấp Duke. Khung hình: Duke trên đỉnh, ngược nắng, trứng vàng sát chân. Diễn: Duke dang tay, cười vang.
+Camera: góc thấp Duke
+# [ĐỒ HỌA] chữ: TRỨNG VÀNG!
+Duke > cầm trứng
++ Duke: (cười gian) Trứng vàng là của tớ! Ba siêu sức mạnh cũng không cứu nổi cậu đâu, Max!
+# [SHOT 2] Sát mặt Max đang bám tường. Khung hình: tay Max bám mép đá, mồ hôi rơi. Diễn: Max nghiến răng nhìn lên.
+Camera: sát mặt Max
+Max > leo lên 30
++ Max: (quyết tâm) Chờ đấy Duke! Cậu quên mất một thứ rồi!
+# [SHOT 3] Toàn cảnh thấp. Khung hình: cả nhóm ở giữa sân nhỏ xíu, vách đá cao vút. Diễn: Luna che miệng, Blaze run cầm cập.
+Camera: toàn cảnh thấp
+Luna > mặt sợ
++ Blaze > run cầm cập
+Blaze: (hoảng loạn) Cao quá! Tớ chóng mặt thay cho Max luôn rồi!
+Camera: rung
+Chờ: 1
+Cảnh: 10 PHÚT TRƯỚC...
+Chờ: 1
+
+# ----- CẢNH 2: LUẬT CHƠI -----
+# Bối cảnh: khu siêu sức mạnh
+# Chuyển cảnh: CUT
+# Không gian: Trưa nắng gắt, cát vàng hắt sáng. Cổng hơi đỏ ở vạch xuất phát phập phồng trong gió. Xa xa ba khu sức mạnh nối tiếp nhau.
+# Vị trí: Bella (trọng tài) đứng ở vạch xuất phát, quay mặt về cả nhóm. Max, Duke, Tank, Blaze, Luna đứng ở vạch xuất phát thành hàng ngang.
+# Diễn biến: Bella công bố luật: qua 3 khu lấy 3 sức mạnh, ai lấy được trứng vàng thắng, người thua phải ngồi ấp trứng một tuần. Duke chen lên đầu, đẩy Max xuống lượt cuối.
+# Nhịp: nhanh, vui.
+# Hook: Cái giá: thua phải ấp trứng. Kết cảnh: Max bị đẩy xuống lượt cuối.
+Bella > đứng ở vạch xuất phát
+Max > đứng ở vạch xuất phát
+Duke > đứng ở vạch xuất phát
+Tank > đứng ở vạch xuất phát
+Blaze > đứng ở vạch xuất phát
+Luna > đứng ở vạch xuất phát
+Camera: nhịp nhanh
+# [SHOT 1] Trước mặt Bella. Khung hình: Bella giữa khung, đường đua sa mạc phía sau. Diễn: Bella chống nạnh, giọng đanh.
+Camera: trước mặt Bella
+Bella > tay chống hông
+# [ĐỒ HỌA] nhiệm vụ: tơ nhện, cơ bắp, sấm sét
+Bella: (tự mãn) Luật đây! Qua ba khu, lấy đủ ba siêu sức mạnh, rồi trộm trứng vàng trên vách đá!
+# [SHOT 2] Cận Bella. Diễn: Bella chỉ thẳng vào máy, nhếch mép.
+Camera: cận Bella
+Bella > chỉ tay
++ Bella: (nham hiểm) Ai thua phải ngồi ấp trứng một tuần. Như gà mái!
+# [SHOT 3] Toàn cảnh. Khung hình: cả hàng giật mình. Diễn: Tank ôm đầu, Blaze nhảy dựng.
+Camera: toàn cảnh
+Tank > ôm đầu
++ Blaze > nhảy dựng
+Tank: (sợ) Ấp trứng?! Tớ to thế này, trứng bẹp mất!
+# [SHOT 4] Theo Duke. Diễn: Duke lách lên đầu hàng, đẩy Max ra sau.
+Camera: theo Duke
+Duke > đẩy Max
++ Max > vấp ngã
+Duke: (cười gian) Người giàu đi trước! Max, cậu xếp cuối nhé!
+# [SHOT 5] Sát mặt Max. Diễn: Max phủi cát, nheo mắt.
+Camera: sát mặt Max
+Max > đứng dậy
++ Max: (quyết tâm) Đi cuối cũng được. Về đích đầu mới quan trọng!
+Chờ: 1
+
+# ----- CẢNH 3: KHU TƠ NHỆN VÀ KHU CƠ BẮP -----
+# Bối cảnh: khu siêu sức mạnh
+# Chuyển cảnh: nối tiếp
+# Không gian: Tơ trắng giăng giữa ba cột đỏ, lấp lánh dưới nắng. Thanh tạ xanh lá khổng lồ đè lên bệ gạch.
+# Vị trí: (giữ nguyên từ cảnh 2) Cả nhóm ở vạch xuất phát, sẽ chạy tới khu tơ nhện.
+# Diễn biến: Duke lấy tơ nhện rồi ném chuối làm Max trượt. Max vẫn lấy được tơ nhện. Ở khu cơ bắp Duke chê nặng, đi đường tắt bỏ qua. Tank chỉ Max cách nâng tạ.
+# Nhịp: nhanh, cao trào khi Max nâng tạ lần thứ ba.
+# Hook: Duke bỏ qua khu cơ bắp. Gieo chi tiết: thiếu cơ bắp thì không cầm nổi trứng vàng.
+Camera: nhịp nhanh
+# [SHOT 1] Theo Duke. Diễn: Duke chạy vọt tới khu tơ nhện.
+Camera: theo Duke
+Duke > chạy tới khu tơ nhện
++ Max > chạy tới khu tơ nhện
+# [SHOT 2] Cận Duke. Diễn: Duke tạo dáng ngầu, rồi ném chuối ra sau lưng.
+Camera: cận Duke
+Duke > tạo dáng ngầu
+Duke > ném chuối vào Max
+# [SHOT 3] Trung Max. Diễn: Max trượt vỏ chuối, ngã sóng soài.
+Camera: trung Max
+Max > trượt chân
++ Max: (choáng) Ui da! Vỏ chuối ở giữa sa mạc?!
+# [SHOT 4] Trước mặt Max. Diễn: Max bật dậy, giơ tay về phía cột tơ, mắt sáng rỡ.
+Camera: trước mặt Max
+Max > đứng dậy
++ Max > giơ hai tay
+# [ĐỒ HỌA] xong: tơ nhện
+Max: (mắt sao) Sức mạnh thứ nhất: tơ nhện! Tay tớ dính như keo luôn!
+# [SHOT 5] Toàn cảnh. Diễn: Duke chạy tới khu cơ bắp, nhìn thanh tạ, lắc đầu bỏ đi.
+Camera: toàn cảnh
+Duke > chạy tới khu cơ bắp
+Duke > lắc đầu
++ Duke: (khinh bỉ) Tạ nặng quá! Tớ đi đường tắt, cơ bắp để cho người nghèo!
+Duke > chạy tới khu sấm sét
+# [SHOT 6] Góc thấp Tank. Khung hình: Tank to như bức tường cạnh thanh tạ. Diễn: Tank vỗ vai Max.
+Camera: góc thấp Tank
+Max > chạy tới khu cơ bắp
+Tank > vỗ vai Max
++ Tank: (quyết tâm) Gập gối, thẳng lưng, hít thở! Ba lần là xong!
+# [SHOT 7] Trung Max. Diễn: Max squat nâng tạ, mặt đỏ gay.
+Camera: trung Max
+# [ĐỒ HỌA] đếm: tạ 1/3
+Max > squat
++ Max: (nhăn nhó) Một... hai... nặng như cả cái xe tải!
+# [SHOT 8] Sát mặt Max. Diễn: Max gồng hết sức, cười toe.
+Camera: sát mặt Max
+# [ĐỒ HỌA] đếm: tạ 3/3
+Max > giơ nắm đấm
+# [ĐỒ HỌA] xong: cơ bắp
+Max: (cười toe toét) Ba! Sức mạnh thứ hai: cơ bắp! Cảm ơn Tank!
+Tank > lau nước mắt
++ Tank: (khóc) Lần đầu có người cảm ơn tớ. Tớ cảm động quá!
+Chờ: 1
+
+# ----- CẢNH 4: KHU SẤM SÉT -----
+# Bối cảnh: khu siêu sức mạnh
+# Chuyển cảnh: nối tiếp
+# Không gian: Cột kim loại giữa vòng đá xanh dương kêu lách tách, tia sét vàng nhảy quanh. Trời bỗng tối sầm một góc.
+# Vị trí: (giữ nguyên) Duke đã ở khu sấm sét. Max ở khu cơ bắp, sẽ chạy tới. Luna và Blaze chạy theo cổ vũ.
+# Diễn biến: Duke tham lam ôm cột sét, bị sét đánh tóc dựng ngược. Max lấy sấm sét đúng cách. Twist: Bella nhắc luật, trứng vàng nặng như tạ, ai thiếu cơ bắp sẽ không cầm nổi.
+# Nhịp: nhanh, hài, cao trào khi sét đánh.
+# Hook: Duke vẫn có thể ăn gian lên đỉnh không? Kết cảnh: Duke dịch chuyển lên vách đá.
+Camera: nhịp nhanh
+# [SHOT 1] Cận Duke. Diễn: Duke ôm cột sét, cười tham lam.
+Camera: cận Duke
+Duke > mặt tự mãn
++ Duke: (tự mãn) Sấm sét to nhất là của tớ! Tất cả của tớ!
+Duke > sét đánh
+Camera: rung
+# [SHOT 2] Lao vào Duke. Diễn: Duke cháy đen, bốc khói, chóng mặt.
+Camera: lao vào Duke
+Duke > bốc khói
++ Duke > chóng mặt
+Duke: (choáng) Ối... tóc tớ... thơm mùi bánh mì nướng...
+# [SHOT 3] Theo Max. Diễn: Max chạy tới, Luna chạy theo vỗ tay.
+Camera: theo Max
+Max > chạy tới khu sấm sét
++ Luna > chạy tới khu sấm sét
+Luna > vỗ tay
++ Luna: (vui) Max ơi, chạm nhẹ thôi! Đừng ôm như Duke!
+# [SHOT 4] Trước mặt Max. Diễn: Max chạm một ngón tay, hào quang bùng lên.
+Camera: trước mặt Max
+Max > hào quang
+# [ĐỒ HỌA] xong: sấm sét
+Max: (mắt sao) Sức mạnh thứ ba: sấm sét! Đủ bộ rồi!
+# [SHOT 5] Cận Bella. Diễn: Bella giơ ngón trỏ, giọng bí hiểm.
+Camera: cận Bella
+Bella > đi tới khu sấm sét
+Bella > giải thích
++ Bella: (nghi ngờ) Nhắc nè: trứng vàng nặng như thanh tạ. Ai thiếu cơ bắp sẽ không cầm nổi đâu!
+# [SHOT 6] Sát mặt Duke. Diễn: Duke giật mình, rồi cười đểu.
+Camera: sát mặt Duke
+Duke > giật mình
++ Duke: (nham hiểm) Khỏi cần leo! Tớ có đôi giày dịch chuyển giá triệu đô!
+Duke > biến mất
+Chờ: 1
+
+# ----- CẢNH 5: TRỨNG VÀNG -----
+# Bối cảnh: vách đá
+# Chuyển cảnh: CUT
+# Không gian: Chiều tà, nắng đỏ sau vách đá cao. Trứng vàng trên đỉnh lấp lánh. Đây là khoảnh khắc đã chiếu ở đầu phim.
+# Vị trí: Duke ở đỉnh tường cạnh trứng. Max ở tường, đang leo. Bella, Luna, Tank, Blaze ở giữa sân.
+# Diễn biến: Lặp lại cảnh mở đầu. Duke ôm trứng nhưng không có cơ bắp, trứng đè Duke ngã nhào xuống. Max dùng tơ nhện leo lên đỉnh, cơ bắp nhấc trứng. Twist hài: Duke thua, phải ấp trứng.
+# Nhịp: căng rồi bùng nổ, kết hài.
+# Hook: Trả lời câu hỏi mở đầu. Kết bằng câu hỏi cho người xem.
+Duke > đứng ở đỉnh tường
+Max > đứng ở tường
+Bella > đứng ở giữa sân
+Luna > đứng ở giữa sân
+Tank > đứng ở giữa sân
+Blaze > đứng ở giữa sân
+Camera: nhịp nhanh
+# [SHOT 1] Góc thấp Duke, lặp lại đúng hình đầu phim. Diễn: Duke cầm trứng, cười vang.
+Camera: góc thấp Duke
+Duke > cầm trứng
++ Duke: (cười gian) Trứng vàng là của tớ! Ba siêu sức mạnh cũng không cứu nổi cậu đâu, Max!
+# [SHOT 2] Sát mặt Max. Diễn: Max cười nhẹ, tay dính tơ bám chặt vách đá.
+Camera: sát mặt Max
+Max > leo lên 45
++ Max: (cười gian) Duke, cậu quên khu cơ bắp rồi!
+# [SHOT 3] Cận Duke. Diễn: trứng trĩu xuống, Duke run lẩy bẩy, mặt tái.
+Camera: cận Duke
+Duke > toát mồ hôi
++ Duke: (hoảng loạn) Sao... sao trứng nặng thế này?! Á á á!
+Duke > rơi
+Camera: rung
+# [SHOT 4] Theo Max. Diễn: Max leo vèo lên đỉnh, nhấc bổng trứng vàng bằng một tay.
+Camera: theo Max
+Max > leo lên đỉnh
+Max > cầm trứng
+# [ĐỒ HỌA] đếm: trứng 1
+Max > ăn mừng chiến thắng
++ Max: (cười toe toét) Tơ nhện để leo, cơ bắp để nhấc, sấm sét để... làm màu!
+# [SHOT 5] Toàn cảnh thấp. Diễn: cả nhóm nhảy cẫng ăn mừng, Duke nằm dưới chân tường.
+Camera: toàn cảnh thấp
+Luna > nhảy cẫng
++ Tank > vỗ tay
++ Blaze > tung hoa giấy
+# [SHOT 6] Trên cao Duke. Diễn: Bella đặt quả trứng gỗ lên người Duke, Duke mếu máo.
+Camera: trên cao Duke
+Bella > chỉ mặt Duke
++ Bella: (cười lăn) Luật là luật! Duke ấp trứng một tuần. Cục ta cục tác đi!
+Duke: (khóc òa) Cục... cục tác... Bố ơi cứu con!
+# [SHOT 7] Sát mặt Max. Diễn: Max trên đỉnh tường, nhìn thẳng vào máy, nháy mắt.
+Camera: sát mặt Max
+Max > nháy mắt
++ Max: (nháy mắt) Khu siêu sức mạnh tiếp theo nên là gì? Bình luận cho tớ nhé!
+Chờ: 2
+Cảnh: HẾT

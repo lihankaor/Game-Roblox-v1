@@ -1,0 +1,61 @@
+{
+ "ten": "Tank",
+ "mo_ta": "To con, cơ bắp, hay bắt nạt nhưng mau nước mắt.",
+ "mau_ten": [
+  255,
+  170,
+  60
+ ],
+ "lan_x": -9,
+ "bo_mat": "chung",
+ "giong": {
+  "voice": "vi-VN-NamMinhNeural",
+  "pitch": "-28Hz",
+  "rate": "-10%"
+ },
+ "ngoai_hinh": {
+  "skin": [
+   234,
+   184,
+   146
+  ],
+  "hair": "1744343610",
+  "face": "42847660",
+  "layered": [
+   [
+    117966769923274,
+    "Shirt"
+   ],
+   [
+    139022429132854,
+    "Pants"
+   ]
+  ],
+  "body": {
+   "Torso": 86500008,
+   "LeftArm": 86500054,
+   "RightArm": 86500036,
+   "LeftLeg": 86500064,
+   "RightLeg": 86500078,
+   "Head": 86498048
+  },
+  "scale": {
+   "Height": 1.15,
+   "Width": 1.45,
+   "Depth": 1.3,
+   "Head": 1.0
+  },
+  "mat": "nhamhiem"
+ },
+ "anh": "tank_chan_dung.jpg",
+ "anh_bam": "2faf9f71fac7",
+ "anh_luc": 1797595679,
+ "anh_mat": "tank_mat.jpg",
+ "mat_ty": 1.0164,
+ "anh_mat_luc": 1797595694,
+ "mat_na": "tank_mat_na.png",
+ "anh_nghieng": "tank_nghieng.jpg",
+ "uv_nghieng": "tank_nghieng_uv.png",
+ "anh_xoay": "tank_xoay.jpg",
+ "anh_xoay_bam": "2faf9f71fac7"
+}
