@@ -1,0 +1,517 @@
+--!nocheck
+-- KhuonMat: dán khuôn mặt hoạt hình lên đầu nhân vật bằng Decal (ôm sát đầu bo tròn);
+-- chỉ mặt vẽ bằng hình khối (dự phòng cuối) mới dùng SurfaceGui
+-- Biểu cảm gốc: binhthuong, vui, cuoi, buon, khoc, tucgian, sohai, ngacnhien, tim, nhamhiem
+-- Kho biểu cảm anime riêng từng nhân vật (tool vẽ theo tính cách): dữ liệu ảnh nằm trong
+-- workspace.DienVien.<tên>.BieuCam (plugin nạp), khi Play dựng thành EditableImage ngay trên máy quay.
+-- File này do tool gửi vào Studio (Tool\studio\KhuonMat.lua), sửa ở tool rồi Nạp phim.
+
+local AssetService = game:GetService("AssetService")
+local EncodingService = game:GetService("EncodingService")
+local RunService = game:GetService("RunService")
+
+local M = {}
+
+local BANG: any = nil
+--[[BANG_BIEU_CAM]]
+BANG = BANG or { ten = {}, goc = {} }
+
+local DEN = Color3.fromRGB(30, 25, 25)
+local HONG = Color3.fromRGB(255, 120, 140)
+local XANH = Color3.fromRGB(90, 180, 255)
+local DO = Color3.fromRGB(230, 40, 60)
+local LUOI = Color3.fromRGB(235, 90, 100)
+local TRANG = Color3.new(1, 1, 1)
+
+local function khung(parent: Instance, x: number, y: number, w: number, h: number, color: Color3?, opts: any?): Frame
+	local o = opts or {}
+	local f = Instance.new("Frame")
+	f.BorderSizePixel = 0
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromScale(x, y)
+	f.Size = UDim2.fromScale(w, h)
+	f.BackgroundColor3 = color or DEN
+	f.BackgroundTransparency = o.trans or 0
+	f.Rotation = o.rot or 0
+	f.ZIndex = o.z or 2
+	if o.tron ~= false then
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(o.bo or 0.5, 0)
+		c.Parent = f
+	end
+	f.Parent = parent
+	return f
+end
+
+-- Nửa vành: huong "duoi" = cười (‿), "tren" = mếu (⌒)
+local function cung(parent: Instance, x: number, y: number, w: number, h: number, day: number, huong: string, z: number?)
+	local clip = Instance.new("Frame")
+	clip.BackgroundTransparency = 1
+	clip.ClipsDescendants = true
+	clip.AnchorPoint = Vector2.new(0.5, if huong == "duoi" then 0 else 1)
+	clip.Position = UDim2.fromScale(x, y)
+	local ch = h / 2 + 0.03
+	clip.Size = UDim2.fromScale(w + 0.06, ch)
+	clip.ZIndex = z or 2
+	clip.Parent = parent
+	local vong = Instance.new("Frame")
+	vong.BackgroundTransparency = 1
+	vong.AnchorPoint = Vector2.new(0.5, 0.5)
+	vong.Size = UDim2.fromScale(w / (w + 0.06), h / ch)
+	vong.Position = UDim2.fromScale(0.5, if huong == "duoi" then 0 else 1)
+	vong.ZIndex = z or 2
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0.5, 0)
+	c.Parent = vong
+	local s = Instance.new("UIStroke")
+	s.Thickness = day
+	s.Color = DEN
+	s.Parent = vong
+	vong.Parent = clip
+end
+
+local function miengCuoiTo(g: Instance, w: number, h: number, y: number?)
+	local clip = Instance.new("Frame")
+	clip.BackgroundTransparency = 1
+	clip.ClipsDescendants = true
+	clip.AnchorPoint = Vector2.new(0.5, 0)
+	clip.Position = UDim2.fromScale(0.5, y or 0.6)
+	clip.Size = UDim2.fromScale(w, h / 2)
+	clip.ZIndex = 2
+	clip.Parent = g
+	local trong = khung(clip, 0.5, 0, 1, 2, DEN, { z = 2 })
+	khung(trong, 0.5, 0.82, 0.55, 0.3, LUOI, { z = 3 })
+end
+
+local function mat(g: Instance)
+	for _, x in { 0.32, 0.68 } do
+		local e = khung(g, x, 0.42, 0.11, 0.19, DEN)
+		khung(e, 0.62, 0.3, 0.4, 0.26, TRANG, { z = 3 })
+	end
+end
+
+local function matTo(g: Instance)
+	for _, x in { 0.3, 0.7 } do
+		local e = khung(g, x, 0.4, 0.2, 0.26, TRANG)
+		local s = Instance.new("UIStroke")
+		s.Thickness = 5
+		s.Color = DEN
+		s.Parent = e
+		khung(e, 0.5, 0.5, 0.32, 0.26, DEN, { z = 3 })
+	end
+end
+
+local function matNham(g: Instance)
+	cung(g, 0.32, 0.46, 0.17, 0.15, 6, "tren")
+	cung(g, 0.68, 0.46, 0.17, 0.15, 6, "tren")
+end
+
+local function matKhoc(g: Instance)
+	khung(g, 0.32, 0.38, 0.15, 0.04, DEN, { rot = 22 })
+	khung(g, 0.32, 0.46, 0.15, 0.04, DEN, { rot = -22 })
+	khung(g, 0.68, 0.38, 0.15, 0.04, DEN, { rot = -22 })
+	khung(g, 0.68, 0.46, 0.15, 0.04, DEN, { rot = 22 })
+end
+
+local function long(g: Instance, kieu: string, y: number?)
+	local r = if kieu == "gian" then 22 elseif kieu == "buon" then -20 else 0
+	khung(g, 0.31, y or 0.25, 0.18, 0.045, DEN, { rot = r })
+	khung(g, 0.69, y or 0.25, 0.18, 0.045, DEN, { rot = -r })
+end
+
+local function maHong(g: Instance)
+	khung(g, 0.17, 0.6, 0.14, 0.08, HONG, { trans = 0.25 })
+	khung(g, 0.83, 0.6, 0.14, 0.08, HONG, { trans = 0.25 })
+end
+
+local function miengTron(g: Instance, w: number, h: number)
+	local m = khung(g, 0.5, 0.74, w, h, DEN)
+	khung(m, 0.5, 0.75, 0.6, 0.35, LUOI, { z = 3 })
+end
+
+local function nuocMat(g: Instance)
+	khung(g, 0.27, 0.72, 0.08, 0.5, XANH, { trans = 0.1, bo = 0.4, z = 4 })
+	khung(g, 0.73, 0.72, 0.08, 0.5, XANH, { trans = 0.1, bo = 0.4, z = 4 })
+end
+
+local function matTim(g: Instance)
+	for _, x in { 0.3, 0.7 } do
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.AnchorPoint = Vector2.new(0.5, 0.5)
+		t.Position = UDim2.fromScale(x, 0.42)
+		t.Size = UDim2.fromScale(0.3, 0.3)
+		t.Text = "♥"
+		t.TextScaled = true
+		t.Font = Enum.Font.GothamBlack
+		t.TextColor3 = DO
+		t.ZIndex = 3
+		t.Parent = g
+	end
+end
+
+local MAT: { [string]: (Instance) -> () } = {
+	binhthuong = function(g)
+		mat(g)
+		cung(g, 0.5, 0.62, 0.3, 0.16, 6, "duoi")
+	end,
+	vui = function(g)
+		mat(g)
+		maHong(g)
+		miengCuoiTo(g, 0.38, 0.3)
+	end,
+	cuoi = function(g)
+		matNham(g)
+		maHong(g)
+		miengCuoiTo(g, 0.5, 0.42, 0.58)
+	end,
+	buon = function(g)
+		long(g, "buon", 0.24)
+		mat(g)
+		cung(g, 0.5, 0.78, 0.28, 0.14, 6, "tren")
+	end,
+	khoc = function(g)
+		long(g, "buon", 0.24)
+		matKhoc(g)
+		miengTron(g, 0.3, 0.2)
+		nuocMat(g)
+	end,
+	tucgian = function(g)
+		long(g, "gian", 0.28)
+		mat(g)
+		cung(g, 0.5, 0.78, 0.3, 0.14, 7, "tren")
+	end,
+	sohai = function(g)
+		long(g, "buon", 0.18)
+		matTo(g)
+		miengTron(g, 0.2, 0.22)
+		khung(g, 0.9, 0.24, 0.08, 0.14, XANH, { z = 4 })
+	end,
+	ngacnhien = function(g)
+		long(g, "", 0.18)
+		matTo(g)
+		miengTron(g, 0.13, 0.15)
+	end,
+	tim = function(g)
+		matTim(g)
+		maHong(g)
+		miengCuoiTo(g, 0.36, 0.28)
+	end,
+	nhamhiem = function(g)
+		long(g, "gian", 0.27)
+		mat(g)
+		cung(g, 0.57, 0.62, 0.32, 0.14, 6, "duoi")
+	end,
+}
+
+-- Ảnh mặt vẽ tay đã tải lên Roblox: [biểu cảm] = { ngậm miệng, đang nói }
+local ANH: { [string]: { string } } = {
+	binhthuong = { "rbxassetid://122212472421026", "rbxassetid://119755095814173" },
+	vui = { "rbxassetid://119681638777729", "rbxassetid://71592124702593" },
+	cuoi = { "rbxassetid://95425256094193", "rbxassetid://120103622873543" },
+	buon = { "rbxassetid://131342888129400", "rbxassetid://105103195814254" },
+	khoc = { "rbxassetid://140431802743073", "rbxassetid://78516532880173" },
+	tucgian = { "rbxassetid://108788323972539", "rbxassetid://97266480921009" },
+	sohai = { "rbxassetid://84792041096522", "rbxassetid://131138076642929" },
+	ngacnhien = { "rbxassetid://123004826907889", "rbxassetid://135464671788837" },
+	tim = { "rbxassetid://72743650696648", "rbxassetid://128385114509781" },
+	nhamhiem = { "rbxassetid://117737491757760", "rbxassetid://140163774931712" },
+}
+M.ANH = ANH
+
+-- Bộ mặt riêng (ảnh đã tải lên) cho từng nhân vật theo tên model; dùng khi nhân vật chưa có kho biểu cảm anime.
+local ANH_RIENG: { [string]: { [string]: { string } } } = {
+	Max = {
+		binhthuong = { "rbxassetid://102961962324073", "rbxassetid://125826157133540" },
+		vui = { "rbxassetid://92209071559467", "rbxassetid://126333322377748" },
+		cuoi = { "rbxassetid://73020302133769", "rbxassetid://74154688274484" },
+		buon = { "rbxassetid://81986839928500", "rbxassetid://118367101154180" },
+		khoc = { "rbxassetid://97053274913023", "rbxassetid://107983832762081" },
+		tucgian = { "rbxassetid://77873815297458", "rbxassetid://85389948990848" },
+		sohai = { "rbxassetid://119659763488734", "rbxassetid://92912555822125" },
+		ngacnhien = { "rbxassetid://118470924517669", "rbxassetid://132410694251735" },
+		tim = { "rbxassetid://118501221460283", "rbxassetid://82056403829099" },
+		nhamhiem = { "rbxassetid://134459475851362", "rbxassetid://101039744776124" },
+	},
+}
+M.ANH_RIENG = ANH_RIENG
+M.DUNG_ANH = true -- đặt false để quay về mặt vẽ bằng hình khối
+M.DUNG_KHO = true -- đặt false để bỏ kho biểu cảm anime riêng, dùng bộ mặt cũ
+
+-- tên biểu cảm (không dấu, vd "cuoi toe toet") -> khoá ("cuoitoe")
+function M.tim(tenKhongDau: string?): string?
+	if not tenKhongDau then
+		return nil
+	end
+	return BANG.ten[tenKhongDau]
+end
+
+-- khoá biểu cảm bất kỳ -> 1 trong 10 biểu cảm gốc (cho bộ mặt cũ, giọng đọc, hiệu ứng, góc máy)
+function M.goc(k: string?): string?
+	if not k then
+		return nil
+	end
+	if MAT[k] then
+		return k
+	end
+	return BANG.goc[k] or k
+end
+
+---------------------------------------------------------------- ảnh kho biểu cảm (giải nén khi cần)
+-- dữ liệu: base64 của chuỗi lặp [số lần 1-255][r g b a] (tool nén), giải ra RGBA co x co
+local daGiai: { [Instance]: any } = setmetatable({}, { __mode = "k" }) :: any
+local dangDung: { [Instance]: { any } } = setmetatable({}, { __mode = "k" }) :: any
+
+local khongDuocPhep = false -- EditableImage bị tắt trong Game Settings > Security: báo 1 lần rồi dùng bộ mặt cũ
+
+local function giaiAnh(sv: StringValue, co: number): any?
+	if khongDuocPhep or not RunService:IsRunning() then
+		-- lúc Edit: ảnh tạo trong game không hiện và không lưu cùng place -> dùng bộ mặt đã tải lên
+		return nil
+	end
+	local cu = daGiai[sv]
+	if cu then
+		return cu
+	end
+	local ok, kq = pcall(function()
+		local nen = EncodingService:Base64Decode(buffer.fromstring(sv.Value))
+		local n = buffer.len(nen)
+		local ra = buffer.create(co * co * 4)
+		local vt, cuoi = 0, co * co * 4
+		local i = 0
+		while i < n and vt < cuoi do
+			local lap = buffer.readu8(nen, i)
+			local px = buffer.readu32(nen, i + 1)
+			if px ~= 0 then
+				for _ = 1, lap do
+					buffer.writeu32(ra, vt, px)
+					vt += 4
+				end
+			else
+				vt += lap * 4 -- buffer mới tạo đã toàn số 0 (trong suốt)
+			end
+			i += 5
+		end
+		-- dán bằng Decal phủ cả mặt trước của đầu: chừa lề để mặt nằm đúng chỗ như trước
+		-- (ảnh chiếm 85% bề ngang, tâm ở x=0.5, y=0.53)
+		local C = math.floor(co / 0.85 + 0.5)
+		local x0 = math.floor(C * 0.5 - co / 2 + 0.5)
+		local y0 = math.min(math.floor(C * 0.53 - co / 2 + 0.5), C - co)
+		local ei = AssetService:CreateEditableImage({ Size = Vector2.new(C, C) })
+		ei:WritePixelsBuffer(Vector2.new(x0, y0), Vector2.new(co, co), ra)
+		return Content.fromObject(ei)
+	end)
+	if not ok then
+		if string.find(tostring(kq), "not accessible", 1, true) then
+			khongDuocPhep = true
+			warn("[PHIM] Kho biểu cảm anime cần bật: Home > Game Settings > Security > Allow Mesh / Image APIs. Tạm dùng bộ mặt cũ.")
+			return nil
+		end
+		warn("[PHIM] Không giải được ảnh biểu cảm " .. sv:GetFullName() .. ": " .. tostring(kq))
+		return nil
+	end
+	daGiai[sv] = kq
+	return kq
+end
+
+local function khoCua(head: BasePart): Instance?
+	local m = head.Parent
+	return if m and M.DUNG_KHO then m:FindFirstChild("BieuCam") else nil
+end
+
+local function layManHinh(head: BasePart): SurfaceGui
+	-- bỏ khuôn mặt vẽ sẵn của đầu Roblox mới (dynamic head)
+	if head:IsA("MeshPart") and head.TextureID ~= "" and not head:GetAttribute("GiuTexture") then
+		pcall(function()
+			head.TextureID = ""
+		end)
+	end
+	local fc = head:FindFirstChildOfClass("FaceControls")
+	if fc then
+		fc:Destroy()
+	end
+	local cu = head:FindFirstChild("face")
+	if cu and cu:IsA("Decal") then
+		cu:Destroy()
+	end
+	local sg = head:FindFirstChild("Mat") :: SurfaceGui?
+	if sg and not sg:IsA("SurfaceGui") then
+		sg:Destroy() -- đang là Decal (bộ mặt dán) -> chuyển về giao diện
+		sg = nil
+	end
+	if not sg then
+		local moi = Instance.new("SurfaceGui")
+		moi.Name = "Mat"
+		moi.Face = Enum.NormalId.Front
+		moi.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+		moi.CanvasSize = Vector2.new(200, 200)
+		moi.LightInfluence = 0.3
+		moi.Parent = head
+		sg = moi
+	end
+	assert(sg)
+	return sg
+end
+
+-- Decal bám đúng bề mặt lưới của đầu (đầu bo tròn), nên mắt mũi miệng không bị lòi ra khỏi mặt
+-- khi nhìn nghiêng như SurfaceGui (tấm phẳng nằm trên hộp bao của đầu)
+local function layDecal(head: BasePart): Decal
+	if head:IsA("MeshPart") and head.TextureID ~= "" and not head:GetAttribute("GiuTexture") then
+		pcall(function()
+			head.TextureID = ""
+		end)
+	end
+	local fc = head:FindFirstChildOfClass("FaceControls")
+	if fc then
+		fc:Destroy()
+	end
+	local cu = head:FindFirstChild("face")
+	if cu and cu:IsA("Decal") then
+		cu:Destroy()
+	end
+	local d = head:FindFirstChild("Mat")
+	if d and not d:IsA("Decal") then
+		d:Destroy()
+	end
+	local dc = head:FindFirstChild("Mat") :: Decal?
+	if not dc then
+		local moi = Instance.new("Decal")
+		moi.Name = "Mat"
+		moi.Face = Enum.NormalId.Front
+		moi.Parent = head
+		dc = moi
+	end
+	assert(dc)
+	dangDung[dc] = nil
+	return dc
+end
+
+local function anhLabel(sg: SurfaceGui): ImageLabel
+	sg:ClearAllChildren()
+	local img = Instance.new("ImageLabel")
+	img.Name = "Anh"
+	img.BackgroundTransparency = 1
+	img.AnchorPoint = Vector2.new(0.5, 0.5)
+	-- ảnh mặt (atlas) có mắt ở x≈0.29/0.71, y≈0.33; đặt vào giữa mặt trước của đầu khối
+	-- (đo bằng lưới trong Studio): mắt x≈0.32/0.68, y≈0.39, miệng y≈0.66 — không tràn ra mép đầu
+	img.Position = UDim2.fromScale(0.5, 0.53)
+	img.Size = UDim2.fromScale(0.85, 0.85)
+	img.ScaleType = Enum.ScaleType.Stretch
+	img.Parent = sg
+	return img
+end
+
+function M.dat(head: BasePart, kieu: string?)
+	local k = kieu or "binhthuong"
+	local goc = M.goc(k) or "binhthuong"
+	if not MAT[goc] then
+		goc = "binhthuong"
+	end
+	-- 1) kho biểu cảm anime riêng của nhân vật
+	local kho = khoCua(head)
+	-- 1-0) mỗi mặt là 1 ảnh riêng, dán bằng Decal: Decal bám đúng bề mặt lưới của đầu
+	-- (SurfaceGui nằm trên mặt phẳng hộp bao, lệch khỏi đầu bo tròn -> mắt miệng như tách khỏi người)
+	local cap = kho and ((kho:GetAttribute("D_" .. k) or kho:GetAttribute("D_" .. goc)) :: string?)
+	if cap then
+		local ids = string.split(cap, ",")
+		local dc = layDecal(head)
+		dc.Texture = ids[1]
+		dc:SetAttribute("Ngam", ids[1])
+		dc:SetAttribute("Noi", ids[2] or ids[1])
+		head:SetAttribute("BieuCam", goc)
+		head:SetAttribute("BieuCamRieng", k)
+		return
+	end
+	-- 1a) tấm ghép 32 mặt đã tải lên Roblox: cắt ô bằng ImageRectOffset (hiện cả lúc Edit lẫn Play)
+	local anhNgam = kho and kho:GetAttribute("AnhNgam")
+	if kho and anhNgam then
+		local thuTu = string.split((kho:GetAttribute("ThuTu") :: string?) or "", ",")
+		local vt = table.find(thuTu, k) or table.find(thuTu, goc)
+		if vt then
+			local cot = (kho:GetAttribute("Cot") :: number?) or 6
+			local o = (kho:GetAttribute("O") :: number?) or 170
+			local img = anhLabel(layManHinh(head))
+			img.Image = anhNgam
+			img.ImageRectSize = Vector2.new(o, o)
+			img.ImageRectOffset = Vector2.new(((vt - 1) % cot) * o, math.floor((vt - 1) / cot) * o)
+			img:SetAttribute("Ngam", anhNgam)
+			img:SetAttribute("Noi", kho:GetAttribute("AnhNoi") or anhNgam)
+			head:SetAttribute("BieuCam", goc)
+			head:SetAttribute("BieuCamRieng", k)
+			return
+		end
+	end
+	if kho then
+		local co = (kho:GetAttribute("Co") :: number?) or 320
+		local svNgam = (kho:FindFirstChild(k .. "_ngam") or kho:FindFirstChild(goc .. "_ngam")) :: StringValue?
+		local svNoi = (kho:FindFirstChild(k .. "_noi") or kho:FindFirstChild(goc .. "_noi")) :: StringValue?
+		local ngam = svNgam and giaiAnh(svNgam, co)
+		if ngam then
+			local noi = (svNoi and giaiAnh(svNoi, co)) or ngam
+			local dc = layDecal(head)
+			dc.TextureContent = ngam
+			dangDung[dc] = { ngam, noi }
+			head:SetAttribute("BieuCam", goc)
+			head:SetAttribute("BieuCamRieng", k)
+			return
+		end
+	end
+	-- 2) ảnh mặt đã tải lên (bộ chung hoặc bộ riêng theo tên)
+	local bo = (head.Parent and ANH_RIENG[head.Parent.Name]) or ANH
+	if M.DUNG_ANH and bo[goc] then
+		local dc = layDecal(head)
+		dc.Texture = bo[goc][1]
+		dc:SetAttribute("Ngam", bo[goc][1])
+		dc:SetAttribute("Noi", bo[goc][2])
+		head:SetAttribute("BieuCam", goc)
+		head:SetAttribute("BieuCamRieng", k)
+		return
+	end
+	-- 3) mặt vẽ bằng hình khối
+	local sg = layManHinh(head)
+	sg:ClearAllChildren()
+	local g = Instance.new("Frame")
+	g.Name = "Goc"
+	g.BackgroundTransparency = 1
+	g.Size = UDim2.fromScale(1, 1)
+	g.Parent = sg
+	MAT[goc](g)
+	local noi = khung(g, 0.5, 0.7, 0.22, 0.17, DEN, { z = 6 })
+	noi.Name = "MiengNoi"
+	khung(noi, 0.5, 0.75, 0.6, 0.35, LUOI, { z = 7 })
+	noi.Visible = false
+	head:SetAttribute("BieuCam", goc)
+	head:SetAttribute("BieuCamRieng", k)
+end
+
+function M.noi(head: BasePart, mo: boolean)
+	-- đánh dấu "đang nói" để HanhDong thêm cử chỉ đầu/tay khi thoại (giống kênh gốc)
+	head:SetAttribute("NoiLuc", os.clock())
+	local sg = head:FindFirstChild("Mat")
+	if sg and sg:IsA("Decal") then
+		local cap = dangDung[sg]
+		if cap then
+			sg.TextureContent = if mo then cap[2] else cap[1]
+			return
+		end
+		sg.Texture = ((if mo then sg:GetAttribute("Noi") else sg:GetAttribute("Ngam")) :: string?) or sg.Texture
+		return
+	end
+	local anh = sg and sg:FindFirstChild("Anh")
+	if anh and anh:IsA("ImageLabel") then
+		local cap = dangDung[anh]
+		if cap then
+			anh.ImageContent = if mo then cap[2] else cap[1]
+			return
+		end
+		anh.Image = (if mo then anh:GetAttribute("Noi") else anh:GetAttribute("Ngam")) or anh.Image
+		return
+	end
+	local g = sg and sg:FindFirstChild("Goc")
+	local m = g and g:FindFirstChild("MiengNoi")
+	if m and m:IsA("Frame") then
+		m.Visible = mo
+	end
+end
+
+return M

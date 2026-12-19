@@ -1,0 +1,312 @@
+# [BỐI CẢNH] lớp học
+# Mô tả: Lớp học Roblox sáng sủa, tường kem, sàn gỗ nâu. Bảng đen xanh rêu ở đầu lớp, ghi phấn trắng "KIỂM TRA 15 PHÚT". Bàn giáo viên gỗ đỏ đặt trước bảng, có ngăn kéo. Ba dãy bàn học sinh màu cam, bàn cuối lớp sát tường sau. Cửa sổ lớn bên phải, nắng sáng chiếu xiên thành vệt vàng trên sàn. Bệ cửa sổ có xấp bài kiểm tra kẹp ghim. Cửa ra vào gỗ nâu bên trái, có ô kính nhỏ.
+# Nơi chốn: bảng đen, bàn giáo viên, cửa ra vào, cửa sổ, bàn cuối lớp, giữa lớp
+# Thời gian: sáng
+# Thời tiết: nắng
+
+Cảnh: DUKE ĂN TRỘM BÀI KIỂM TRA RỒI ĐỔ TỘI CHO MAX!
+
+# ----- CẢNH 1: MỞ ĐẦU - LỜI BUỘC TỘI -----
+# Bối cảnh: lớp học
+# Không gian: Lớp đông kín, nắng gắt rọi thẳng vào bàn cuối lớp như đèn sân khấu. Cả lớp nín thở, chỉ nghe tiếng quạt trần.
+# Vị trí: Bella và Max ở bàn cuối lớp, đối mặt nhau. Duke ở cửa sổ. Luna ở giữa lớp. Tank, Blaze ở bảng đen.
+# Diễn biến: Chiếu trước khoảnh khắc gay cấn nhất (cảnh 4): Bella buộc tội Max ăn trộm bài kiểm tra và giơ tay định tát. Cắt ngay trước cái tát.
+# Nhịp: rất nhanh, mỗi câu một góc máy, âm thanh dồn dập.
+# Hook: Luật: ai trộm bài bị đuổi học. Cái giá: Max sắp bị đuổi oan. Bí ẩn: vì sao Duke cười? Đồng hồ: 5 phút nữa cô giáo vào. Cái tát có giáng xuống không? Bỏ lửng, quay về 30 phút trước.
+Bella > đứng ở bàn cuối lớp
+Max > đứng ở bàn cuối lớp
+Duke > đứng ở cửa sổ
+Luna > đứng ở giữa lớp
+Tank > đứng ở bảng đen
+Blaze > đứng ở bảng đen
+Camera: nhịp nhanh
+# [SHOT 1] Lao vào Bella. Khung hình: Bella chiếm giữa khung, ngón tay chĩa thẳng vào Max. Diễn: mặt đỏ bừng, giọng hét vỡ cả lớp.
+Camera: lao vào Bella
+# [ĐỒ HỌA] chữ: ĐUỔI HỌC?!
+Bella > chỉ mặt Max
++ Bella: (giận điên) Ai ăn trộm bài kiểm tra sẽ bị ĐUỔI HỌC! Và nó nằm ngay trong ngăn bàn cậu, MAX!
+# [SHOT 2] Sát mặt Max. Khung hình: mồ hôi chảy trên trán Max. Diễn: Max lắc đầu lia lịa, mắt hoảng hốt.
+Camera: sát mặt Max
+Max > toát mồ hôi
++ Max: (sốc) Không! Tớ thề! Sáng nay tớ chỉ... ngủ thôi mà!
+# [SHOT 3] Toàn cảnh thấp. Khung hình: cả lớp nhìn về bàn cuối. Diễn: Tank há hốc mồm, Blaze ôm đầu, Luna lao lên một bước.
+Camera: toàn cảnh thấp
+Tank > há hốc mồm
++ Blaze > ôm đầu
+Luna: (hoảng loạn) Bella, khoan đã! Max không phải người như vậy!
+# [SHOT 4] Cận Duke ở cửa sổ, quay lưng lại cả lớp. Khung hình: chỉ mình Duke và ánh nắng. Diễn: Duke che miệng cười, nói nhỏ như kể bí mật với người xem.
+Camera: cận Duke
+# [ĐỒ HỌA] đồng hồ: 5:00
+Duke > che miệng cười
++ Duke: (cười gian) Hê hê... Còn 5 phút nữa cô giáo vào. Chẳng ai biết chuyện gì thật sự xảy ra sáng nay đâu.
+# [SHOT 5] Góc thấp Bella. Khung hình: bàn tay Bella giơ cao chắn nắng, Max nhỏ xíu phía dưới. Diễn: Bella vung tay lấy đà.
+Camera: góc thấp Bella
+Bella > vung tay
++ Bella: (giận điên) Đồ gian lận! Nhận lấy này!
+Camera: rung
+Chờ: 1
+# [ĐỒ HỌA] ẩn
+Cảnh: 30 PHÚT TRƯỚC...
+Chờ: 1
+
+# ----- CẢNH 2: KẺ TRỘM BUỔI SÁNG -----
+# Bối cảnh: lớp học
+# Chuyển cảnh: CUT
+# Không gian: 30 phút trước. Lớp vắng, chỉ có tiếng quạt trần. Vệt nắng từ cửa sổ cắt chéo sàn gỗ, xấp bài kiểm tra trên bệ cửa sổ sáng nổi bật. Cửa ra vào khép hờ.
+# Vị trí: Duke đứng ở cửa ra vào, ló đầu vào. Max ngồi ở bàn cuối lớp, gục đầu ngủ. Các bạn khác chưa vào lớp.
+# Diễn biến: Duke lẻn vào lấy trộm bài kiểm tra, nghĩ ra kế đổ tội cho Max đang ngủ.
+# Nhịp: chậm, hồi hộp, rồi nhanh dần khi Duke cầm được bài.
+# Hook: Người xem biết Duke là thủ phạm còn Max thì không. Kết cảnh: Max tỉnh dậy ngay sát chỗ giấu bài mà không biết.
+Bella > vắng mặt
+Luna > vắng mặt
+Tank > vắng mặt
+Blaze > vắng mặt
+Duke > đứng ở cửa ra vào
+Max > đứng ở bàn cuối lớp
++ Max > ngồi xuống
+Camera: nhịp chậm
+# [SHOT 1] Toàn cảnh thấp từ sàn gần bảng đen nhìn về cuối lớp. Khung hình: dãy bàn trống, Max nhỏ xíu ở bàn cuối, cửa ra vào bên trái hé mở. Hình: lớp yên tĩnh trước khi có chuyện.
+Camera: toàn cảnh thấp
+Max > ngủ gật
+Chờ: 1
+# [SHOT 2] Sát mặt Duke ở khe cửa. Khung hình: nửa mặt Duke, mắt liếc ngang trái sang phải. Diễn: Duke nheo mắt dò xét, nhếch mép khi thấy lớp vắng.
+Camera: sát mặt Duke
+Duke > mặt nghi ngờ
++ Duke > ngó nghiêng
+Duke: (cười gian) Vắng tanh! Chỉ có thằng Max đang ngủ như con mèo béo.
+# [SHOT 3] Sau lưng Duke, máy bám theo ngang hông. Khung hình: lưng Duke ở tiền cảnh, xấp bài kiểm tra trên bệ cửa sổ ở hậu cảnh, nắng chiếu vào. Diễn: Duke kiễng chân, bước rón rén.
+Camera: sau lưng Duke
+Duke > rón rén tới cửa sổ
+# [SHOT 4] Cận Duke từ phía cửa sổ nhìn vào. Khung hình: tay Duke cầm xấp giấy, mặt rạng rỡ như vừa trúng số. Diễn: mắt sao, ôm xấp bài vào ngực.
+Camera: cận Duke
+Duke > cầm bài kiểm tra
++ Duke > mặt mắt sao
+Duke: (mắt sao) Đáp án bài kiểm tra! Hôm nay ông đây được mười điểm!
+Camera: nhịp nhanh
+# [SHOT 5] Lao vào Max. Khung hình: máy phóng nhanh từ giữa lớp vào mặt Max đang chép miệng ngủ. Diễn: Max nói mơ, cười ngô nghê.
+Camera: lao vào Max
+Max: (buồn ngủ) Ư... cho tớ thêm một cái bánh nữa... cái to nhất...
+# [SHOT 6] Góc thấp Duke. Khung hình: Duke chiếm hai phần ba khung bên phải, ngược nắng, Max ngủ nhỏ phía sau. Diễn: Duke nảy ra ý tưởng, xoa tay, cười khùng khục.
+Camera: góc thấp Duke
+Duke > nhìn Max
++ Duke > có ý tưởng
+Duke: (nham hiểm) Khoan đã... Nếu cô thấy bài này trong cặp Max thì sao nhỉ? Hê hê hê!
+Duke > rón rén tới bàn cuối lớp
+# [SHOT 7] Trên cao nhìn xuống bàn cuối lớp. Khung hình: Duke cúi người nhét xấp giấy vào ngăn bàn Max, Max vẫn ngủ. Diễn: Duke giơ ngón trỏ "suỵt" về phía máy.
+Camera: trên cao Duke
+Duke > che miệng cười
+Duke: (cười gian) Ngủ ngon nhé, thủ phạm của tớ!
+# [SHOT 8] Toàn cảnh. Khung hình: Duke chạy vụt ra cửa, Max cựa mình ở bàn cuối. Hình: kết cảnh bằng tiếng chuông vào lớp.
+Camera: toàn cảnh
+Duke > chạy tới cửa ra vào
+Max > ngáp
++ Max > vươn vai
+# [SHOT 9] Sát mặt Max. Khung hình: ngăn bàn cộm lên ngay dưới khuỷu tay Max. Diễn: Max ngơ ngác nhìn quanh, rồi lại gục xuống.
+Camera: sát mặt Max
+Max > ngó nghiêng
++ Max: (ngơ ngác) Ơ... hình như vừa có ai ở đây? Thôi kệ, ngủ thêm năm phút nữa...
+Chờ: 1
+
+# ----- CẢNH 3: AI LẤY BÀI KIỂM TRA? -----
+# Bối cảnh: lớp học
+# Chuyển cảnh: CUT
+# Không gian: Mười phút sau, chuông vào lớp vừa reo, lớp đã đông. Bệ cửa sổ trống trơn, chỉ còn cái kẹp ghim. Nắng mạnh hơn, chiếu thẳng lên bảng đen.
+# Vị trí: Bella (lớp trưởng) đứng ở bàn giáo viên. Luna đứng ở giữa lớp. Tank và Blaze ở bàn đầu cạnh bảng đen. Duke đứng ở cửa sổ giả vờ ngắm trời. Max ở bàn cuối lớp vừa tỉnh.
+# Diễn biến: Bella phát hiện mất bài kiểm tra, cả lớp nghi nhau, Duke lái mọi người về phía Max.
+# Nhịp: vừa, đối đáp dồn dập, cao trào khi Bella tìm thấy xấp bài.
+# Hook: Ai bị nghi tiếp theo? Bella lần theo lời Duke về tới bàn Max. Kết cảnh: tìm thấy xấp bài, Max đứng hình, Duke cười thầm.
+Bella > đứng ở bàn giáo viên
+Luna > đứng ở giữa lớp
+Tank > đứng ở bảng đen
+Blaze > đứng ở bảng đen
+Duke > đứng ở cửa sổ
+Max > đứng ở bàn cuối lớp
+Camera: nhịp vừa
+# [SHOT 1] Cận Bella ở bàn giáo viên, bảng đen "KIỂM TRA 15 PHÚT" phía sau. Diễn: Bella chống nạnh, liếc cả lớp, giọng đanh.
+Camera: cận Bella
+Bella > tay chống hông
++ Bella: (tức giận) Cả lớp im! Xấp bài kiểm tra trên cửa sổ biến mất rồi!
+# [SHOT 2] Toàn cảnh. Khung hình: cả lớp quay sang nhìn nhau. Diễn: Tank giật mình, Blaze nhảy dựng, Luna che miệng.
+Camera: toàn cảnh
+Tank > giật mình
++ Blaze > nhảy dựng
++ Luna > mặt ngạc nhiên
+Blaze: (hoảng loạn) Không phải tớ! Tớ sợ độ cao, cửa sổ cao lắm, tớ không dám lại gần!
+# [SHOT 3] Qua vai Bella nhìn về Tank. Khung hình: vai Bella mờ ở tiền cảnh, Tank to con co rúm ở giữa khung. Diễn: Tank xua tay, mắt rưng rưng.
+Camera: qua vai Bella
+Bella > chỉ mặt Tank
+Tank: (sợ) Đừng nhìn tớ! Tớ chỉ lấy bánh của Blaze thôi, không lấy giấy!
+Blaze > mặt sốc
++ Blaze: (sốc) Hả?! Thì ra là cậu!
+# [SHOT 4] Bên cạnh Duke ở cửa sổ. Khung hình: Duke nghiêng người, nắng viền quanh mặt, giọng ngọt xớt. Diễn: Duke giả vờ vô tội rồi chỉ tay về cuối lớp.
+Camera: bên cạnh Duke
+Duke > mặt tự mãn
++ Duke: (tự mãn) Sáng nay tớ thấy có người tới lớp sớm lắm. Ngủ ở bàn cuối ấy!
+Duke > chỉ tay
+# [SHOT 5] Lao vào Max. Khung hình: cả lớp quay đầu cùng lúc, máy phóng vào mặt Max ngơ ngác. Diễn: Max dụi mắt, chưa hiểu chuyện.
+Camera: lao vào Max
+Max > dụi mắt
++ Max: (ngơ ngác) Ơ? Sao mọi người nhìn tớ như nhìn ma vậy?
+# [SHOT 6] Sau lưng Bella, máy theo Bella đi xuống cuối lớp. Khung hình: lưng Bella tiền cảnh, Max hậu cảnh to dần. Diễn: Bella bước mạnh, ai cũng né đường.
+Camera: sau lưng Bella
+Bella > đi tới bàn cuối lớp
+# [SHOT 7] Trên cao Max. Khung hình: Bella cúi lục ngăn bàn Max, Max ngồi giữa. Diễn: Bella rút ra xấp bài, giơ lên cao.
+Camera: trên cao Max
+Bella > cầm bài kiểm tra
+Camera: rung
+# [SHOT 8] Sát mặt Max. Diễn: Max đứng hình, mặt tái, mồ hôi rơi.
+Camera: sát mặt Max
+Max > mặt sốc
++ Max > đứng hình
+Max: (sốc) Cái... cái này ở đâu ra?! Tớ không muốn bị đuổi học đâu!
+# [SHOT 9] Cận Duke, xa xa sau lưng mọi người. Diễn: Duke che miệng cười khúc khích, không ai thấy.
+Camera: cận Duke
+Duke > che miệng cười
++ Duke: (cười gian) Hê hê. Kịch hay bắt đầu rồi!
+Chờ: 1
+
+# ----- CẢNH 4: CÁI TÁT VÀ MANH MỐI -----
+# Bối cảnh: lớp học
+# Chuyển cảnh: nối tiếp
+# Không gian: Ngay sau câu cười của Duke. Đây chính là khoảnh khắc đã chiếu ở đầu phim. Không khí căng thẳng, nắng chiếu nghiêng làm bóng mọi người dài trên sàn. Xấp bài trong tay Bella, góc giấy dính một vệt kem dâu đỏ.
+# Vị trí: (giữ nguyên từ cảnh 3) Bella và Max ở bàn cuối lớp, đối mặt nhau. Luna ở giữa lớp, sẽ chạy tới bênh Max. Tank, Blaze ở bảng đen. Duke ở cửa sổ.
+# Diễn biến: Bella tát Max. Luna chạy tới bênh, phát hiện vệt kem dâu trên giấy, trùng với tay Duke.
+# Nhịp: căng rồi nhanh, cao trào khi Luna chỉ ra manh mối.
+# Hook: Trả lời câu hỏi mở đầu (cái tát có giáng xuống), rồi mở câu hỏi mới: vệt kem dâu là của ai? Kết cảnh: Bella quay sang nghi Duke.
+Camera: nhịp nhanh
+# [SHOT 1] Góc thấp Bella, lặp lại đúng hình ở đầu phim. Khung hình: bàn tay Bella giơ cao chắn nắng. Diễn: Bella vung tay lấy đà.
+Camera: góc thấp Bella
+Bella > vung tay
++ Bella: (giận điên) Đồ gian lận! Nhận lấy này!
+# [SHOT 2] Nghiêng Bella, góc máy chéo. Diễn: Bella vung tay tát, Max xoay người choáng váng.
+Camera: nghiêng Bella
+Bella > tát Max
+Camera: rung
+Max > chóng mặt
++ Max > mặt choáng
+Max: (choáng) Ui da... sao nhìn thấy năm cái Bella luôn vậy...
+# [SHOT 3] Cận Tank. Diễn: Tank vừa sợ vừa thương, lau nước mắt.
+Camera: cận Tank
+Tank > lau nước mắt
++ Tank: (khóc) Cái tát nghe đau quá! Tớ khóc thay cho Max được không?
+# [SHOT 4] Theo Luna. Khung hình: Luna chạy từ giữa lớp tới, lướt qua dãy bàn. Diễn: mặt lo lắng, tóc bay.
+Camera: theo Luna
+Luna > chạy tới bàn cuối lớp
+# [SHOT 5] Trước mặt Luna. Khung hình: Luna chen vào giữa Max và Bella. Diễn: Luna dang tay, mặt quyết tâm.
+Camera: trước mặt Luna
+Luna > dang tay
++ Luna: (quyết tâm) Dừng lại! Max lười học thật, nhưng chưa bao giờ gian lận!
+# [SHOT 6] Cận Luna nhìn xuống xấp bài. Diễn: Luna nheo mắt, chỉ vào góc giấy.
+Camera: cận Luna
+Luna > nheo mắt
+Luna > gãi cằm
+Luna: (nghi ngờ) Manh mối thứ nhất: vệt kem dâu đỏ! Mà Max dị ứng dâu!
+# [SHOT 7] Trung Max. Diễn: Max gật đầu lia lịa, giơ hai tay trắng tinh.
+Camera: trung Max
+Max > gật đầu
++ Max: (bối rối) Đúng đó! Ăn dâu là mặt tớ sưng như quả bóng bay!
+# [SHOT 8] Lao vào Duke. Khung hình: máy phóng ngang qua lớp tới Duke ở cửa sổ, tay Duke dính đầy kem dâu. Diễn: Duke giấu tay ra sau lưng.
+Camera: lao vào Duke
+Duke > mặt hoảng loạn
++ Duke > toát mồ hôi
+Duke: (hoảng loạn) Kem... kem dâu này của bố tớ mua cho! Ý tớ là... tớ không biết gì hết!
+# [SHOT 9] Qua vai Duke nhìn Bella. Khung hình: Bella từ từ quay đầu về phía Duke. Diễn: Bella nheo mắt, giọng hạ thấp đáng sợ.
+Camera: qua vai Duke
+Bella > nhìn Duke
++ Bella > mặt nghi ngờ
+Bella: (nghi ngờ) Manh mối thứ hai... Duke, sao cậu biết đó là kem dâu?
+Camera: rung
+Chờ: 1
+
+# ----- CẢNH 5: DUKE LỘ MẶT -----
+# Bối cảnh: lớp học
+# Chuyển cảnh: nối tiếp
+# Không gian: Ngay sau câu chối của Duke. Cả lớp quay về phía cửa sổ. Bảng đen vẫn ghi "KIỂM TRA 15 PHÚT". Nắng chói sau lưng Duke như đèn sân khấu soi thủ phạm.
+# Vị trí: (giữ nguyên từ cảnh 4) Duke ở cửa sổ. Bella, Luna, Max ở bàn cuối lớp. Tank và Blaze ở bảng đen, sẽ chạy ra chắn cửa.
+# Diễn biến: Duke định chạy nhưng Tank, Blaze chặn cửa, Duke phải nhận lỗi. Bella xin lỗi Max. Cả lớp cười, Duke vẫn cứng đầu thách Max làm bài.
+# Nhịp: nhanh lúc rượt đuổi, chậm lại lúc xin lỗi, vui nhộn ở cuối.
+# Hook: Duke có thoát được không? Kết cảnh: Duke thách Max làm bài, người xem chờ xem Max được mấy điểm.
+# [SHOT 1] Theo Duke, máy bám sát vai. Diễn: Duke vọt về phía cửa, mặt hoảng; Tank và Blaze lao ra chặn trước.
+Camera: theo Duke
+Tank > chạy tới cửa ra vào
++ Blaze > chạy tới cửa ra vào
++ Duke > chạy tới cửa ra vào
+# [SHOT 2] Góc thấp Tank. Khung hình: Tank to như bức tường, khoanh tay chắn cửa, Duke đâm sầm vào. Diễn: Tank lần đầu thấy mình ngầu.
+Camera: góc thấp Tank
+Tank > khoanh tay
++ Tank: (quyết tâm) Hết đường chạy rồi! Hôm nay cơ bắp của tớ làm việc tốt!
+Duke > ngã ngửa
+# [SHOT 3] Trên cao Duke. Diễn: Duke ngồi bệt dưới sàn, ôm mặt.
+Camera: trên cao Duke
+Duke > ngồi phịch xuống
++ Duke > mặt khóc òa
+Duke: (khóc òa) Được rồi! Tớ lấy bài! Tại tớ sợ bố biết tớ bị điểm kém!
+# [SHOT 4] Cận Bella. Diễn: Bella nhăn nhó, cúi đầu, khó nói lời xin lỗi.
+Camera: cận Bella
+Bella > nhìn Max
++ Bella > mặt xấu hổ
+Bella: (xấu hổ) Max... tớ xin lỗi. Cái tát lúc nãy... coi như tớ nợ cậu một cây kem nhé.
+# [SHOT 5] Hai người: qua vai Bella nhìn Max. Diễn: Max cười toe, xoa má.
+Camera: qua vai Bella
+Max > mặt cười toe toét
++ Max: (cười toe toét) Kem gì cũng được, miễn không phải kem dâu!
+# [SHOT 6] Toàn cảnh. Diễn: cả lớp phá lên cười, Luna và Max đập tay, Blaze nhảy cẫng.
+Camera: toàn cảnh
+Blaze > ôm bụng cười
++ Luna > đập tay Max
+Blaze: (cười lăn) Ha ha! Kem dâu bắt được trộm! Siêu thám tử Luna!
+Luna > mặt nháy mắt
+# [SHOT 7] Cận Duke. Kết hài: Duke đứng dậy, chỉ mặt Max, vẫn cứng đầu.
+Camera: cận Duke
+Duke > đứng dậy
++ Duke > chỉ mặt Max
+Duke: (tức giận) Đừng vui sớm! Bài kiểm tra vẫn phải làm! Điểm kém là bị phạt đấy!
+Chờ: 1
+
+# ----- CẢNH 6: MƯỜI ĐIỂM THẬT -----
+# Bối cảnh: lớp học
+# Chuyển cảnh: CUT
+# Không gian: Cuối buổi, giờ trả bài. Nắng chiều vàng cam tràn qua cửa sổ. Bảng đen đã xoá, ghi "TRẢ BÀI". Xấp bài đã chấm đặt trên bàn giáo viên.
+# Vị trí: Bella đứng ở bàn giáo viên phát bài. Max đứng cạnh Bella nhận bài. Luna, Tank, Blaze đứng ở giữa lớp chờ. Duke đứng một mình ở cửa sổ.
+# Diễn biến: Max mở bài ra: mười điểm thật. Twist: bài của Duke dính đầy kem dâu, không đọc được, không điểm. Cả lớp ăn mừng, Duke ngất xỉu.
+# Nhịp: chậm hồi hộp lúc mở bài, bùng nổ khi thấy điểm.
+# Hook: Max được mấy điểm? Trả lời mọi câu hỏi, rồi twist hài cuối: Duke bị quả báo vì chính vệt kem dâu.
+Bella > đứng ở bàn giáo viên
+Max > đứng ở bàn giáo viên
+Luna > đứng ở giữa lớp
+Tank > đứng ở giữa lớp
+Blaze > đứng ở giữa lớp
+Duke > đứng ở cửa sổ
+# [SHOT 1] Qua vai Bella nhìn Max. Khung hình: Bella đưa tờ bài úp mặt, Max nín thở. Diễn: Max nhắm mắt, run run cầm bài.
+Camera: qua vai Bella
+Bella > cầm bài kiểm tra
+Max > mặt sợ
++ Max: (sợ) Đừng là con không... đừng là con không... ít nhất cho tớ con một!
+# [SHOT 2] Sát mặt Max. Khung hình: tờ bài đỏ chót số 10 che nửa mặt Max. Diễn: mắt lấp lánh, miệng há to.
+Camera: sát mặt Max
+Max > mắt lấp lánh
++ Max: (mắt sao) Mười điểm! Lần đầu tiên trong đời tớ được mười điểm thật đó!
+# [SHOT 3] Toàn cảnh. Khung hình: cả lớp ở giữa, Duke đứng riêng ở cửa sổ. Diễn: mọi người ăn mừng, Duke bốc khói vì tức.
+Camera: toàn cảnh
+Max > ăn mừng chiến thắng
++ Luna > vỗ tay
++ Tank > nhảy cẫng
+# [SHOT 4] Cận Bella cầm tờ bài cuối cùng. Khung hình: tờ giấy loang lổ kem dâu đỏ. Diễn: Bella bịt mũi, cầm bằng hai đầu ngón tay.
+Camera: cận Bella
+Bella > nhìn Duke
++ Bella > mặt khinh bỉ
+Bella: (khinh bỉ) Còn bài của Duke... dính đầy kem dâu, không đọc nổi chữ nào. Không điểm!
+# [SHOT 5] Lao vào Duke. Diễn: Duke sốc, bốc khói rồi ngất xỉu, cả lớp cười ồ.
+Camera: lao vào Duke
+Duke > mặt sốc
++ Duke: (sốc) KHÔNG ĐIỂM?! Kem dâu ơi, sao mày phản bội tao?!
+Duke > ngất xỉu
+Camera: rung
+Max > ôm bụng cười
++ Blaze > lăn ra cười
+# [SHOT 6] Sát mặt Max. Khung hình: Max quay sang nhìn thẳng vào máy, cả lớp cười phía sau. Diễn: Max nháy mắt với người xem.
+Camera: sát mặt Max
+Max > mặt nháy mắt
++ Max: (cười toe toét) Các bạn ơi, có nên phạt Duke ăn hết chỗ kem dâu không? Bình luận nhé!
+Chờ: 2
+Cảnh: HẾT

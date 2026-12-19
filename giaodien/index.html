@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phim Huyền · xưởng làm phim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --troi: #CFE5F7;
+  --troi-dam: #A9CBEA;
+  --giay: #FFFFFF;
+  --muc: #16294A;
+  --muc-nhat: #56688A;
+  --vien: #B4CDE6;
+  --xanh: #2E9E57;
+  --xanh-nhat: #DDF3E4;
+  --do: #E2463B;
+  --do-nhat: #FDE3E1;
+  --vang: #FFC83A;
+  --vang-nhat: #FFF3CC;
+  --chu-tieu-de: "Baloo 2", "Segoe UI", system-ui, sans-serif;
+  --chu: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --bo: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--troi);
+  color: var(--muc);
+  font: 15px/1.55 var(--chu);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--muc); outline-offset: 2px; }
+.an { display: none !important; }
+
+/* ---------- storyboard ---------- */
+.sb-thanh { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
+.sb-dem { font-size: 14px; color: var(--muc-nhat); }
+.sb-dem b { color: var(--muc); font-variant-numeric: tabular-nums; }
+.sb-dem b.do { color: var(--do); }
+.sb-canh { margin-top: 22px; padding-top: 14px; border-top: 2px dashed var(--vien); }
+.sb-canh header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sb-canh h4 { margin: 0; font: 700 19px/1.2 var(--chu-tieu-de); }
+.sb-so-canh { font: 800 13px/1 var(--chu-tieu-de); background: var(--muc); color: #fff; padding: 5px 9px 4px; border-radius: 8px; }
+.sb-tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--troi); border: 1px solid var(--vien); }
+.sb-tag.cut { background: var(--do); color: #fff; border-color: var(--do); font-weight: 700; }
+.sb-kg { margin: 6px 0 0; font-size: 13.5px; color: var(--muc-nhat); max-width: 90ch; }
+.sb-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
+.sb-shot { display: flex; flex-direction: column; gap: 6px; padding: 8px; background: var(--giay);
+  border: 2px solid var(--muc); border-radius: 12px; box-shadow: 0 3px 0 var(--muc); }
+.sb-shot.da-duyet { border-color: var(--xanh); box-shadow: 0 3px 0 var(--xanh); }
+.sb-shot.can-sua { border-color: var(--do); box-shadow: 0 3px 0 var(--do); }
+.sb-khung { position: relative; margin: 0; aspect-ratio: 16/9; border-radius: 7px; overflow: hidden; background: #1d2a40; }
+.sb-khung img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.sb-trong { position: absolute; inset: 0; display: grid; place-items: center; color: #9fb3cf; font-size: 13px; }
+.sb-nhan { position: absolute; left: 6px; top: 6px; font: 700 11.5px/1 var(--chu-tieu-de); background: rgba(22,41,74,.88); color: #fff; padding: 4px 7px 3px; border-radius: 6px; }
+.sb-dau { position: absolute; right: 6px; top: 6px; font: 700 11.5px/1 var(--chu-tieu-de); padding: 4px 7px 3px; border-radius: 6px; color: #fff; }
+.sb-dau.ok { background: var(--xanh); }
+.sb-dau.sua { background: var(--do); }
+.sb-gc { margin: 0; font-size: 12.5px; line-height: 1.4; }
+.sb-lenh { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.35; }
+.sb-lenh .hd { color: var(--muc-nhat); }
+.sb-lenh em { color: var(--muc-nhat); }
+.sb-sua { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--do); }
+.sb-sua textarea { font-weight: 400; color: var(--muc); padding: 6px 8px; border: 1.5px solid var(--do); border-radius: 8px; resize: vertical; }
+.sb-nut { display: flex; gap: 8px; align-items: center; margin-top: auto; padding-top: 2px; }
+.sb-nut .nut.bat { background: var(--xanh); color: #fff; }
+.sb-nut .nut.bat-do { background: var(--do); color: #fff; }
+.lien-ket { margin-left: auto; border: 0; background: none; padding: 0; font-size: 12.5px; color: var(--muc-nhat); text-decoration: underline; cursor: pointer; }
+.sb-xem { padding: 10px; border: 2px solid var(--muc); border-radius: 12px; max-width: 94vw; }
+.sb-xem::backdrop { background: rgba(10,15,30,.7); }
+.sb-xem img { display: block; max-width: 90vw; max-height: 80vh; border-radius: 6px; }
+.sb-xem form { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+/* ---------- edit video ---------- */
+.ed-luoi { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 22px; align-items: start; }
+@media (max-width: 900px) { .ed-luoi { grid-template-columns: 1fr; } }
+.ed-xem video { width: 100%; max-height: 52vh; background: #000; border-radius: 10px; border: 2px solid var(--muc); }
+.ed-xem .hang.nho, .ed-bo .hang.nho { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13.5px; margin-top: 6px; }
+.nut.nho { font-size: 13px; padding: 6px 10px 5px; box-shadow: 0 2px 0 var(--muc); border-radius: 9px; }
+#ed-gio { font-variant-numeric: tabular-nums; }
+.ed-bo { margin-top: 14px; }
+.ed-bo input { width: 7ch; padding: 4px 6px; border: 1.5px solid var(--vien); border-radius: 7px; }
+.ed-bo ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.nut-xoa { border: 0; background: none; color: var(--do); text-decoration: underline; cursor: pointer; font-size: 12.5px; }
+.ed-moc { margin-top: 16px; }
+.ed-moc ol { list-style: none; margin: 6px 0 0; padding: 0; max-height: 300px; overflow: auto; border: 1.5px solid var(--vien); border-radius: 10px; background: var(--giay); }
+.ed-moc button { display: flex; gap: 8px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--troi); background: none; padding: 6px 10px; cursor: pointer; font-size: 13.5px; }
+.ed-moc button:hover { background: var(--vang-nhat); }
+.ed-moc button span { color: var(--muc-nhat); font-variant-numeric: tabular-nums; min-width: 5ch; }
+.ed-chinh fieldset { border: 1.5px solid var(--vien); border-radius: 12px; margin: 0 0 12px; padding: 8px 14px 12px; display: grid; gap: 8px; background: var(--giay); }
+.ed-chinh legend { font: 700 15px var(--chu-tieu-de); padding: 0 6px; }
+.ed-chinh label { font-size: 14px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ed-chinh input[type=number] { width: 7ch; padding: 4px 6px; border: 1.5px solid var(--vien); border-radius: 7px; }
+.ed-chinh input[type=text] { width: 100%; padding: 7px 9px; border: 1.5px solid var(--vien); border-radius: 8px; }
+.ed-chinh input[type=range] { flex: 1; min-width: 120px; }
+.ed-chinh output { min-width: 4ch; font-variant-numeric: tabular-nums; font-weight: 600; }
+.ed-chinh .lua-chon { grid-template-columns: 1fr; }
+
+/* ---------- khối nổi (nút, thẻ bước) ---------- */
+.nut {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--chu-tieu-de); font-weight: 700; font-size: 16px; line-height: 1;
+  padding: 11px 18px 10px; border: 2px solid var(--muc); border-radius: 12px;
+  background: var(--giay); box-shadow: 0 4px 0 var(--muc); cursor: pointer;
+  transition: transform .06s, box-shadow .06s;
+}
+.nut:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--muc); }
+.nut:disabled { opacity: .45; cursor: not-allowed; }
+.nut.chinh { background: var(--xanh); color: #fff; }
+.nut.quay { background: var(--do); color: #fff; font-size: 19px; padding: 15px 26px 13px; }
+.nut.nho { font-size: 14px; padding: 7px 12px 6px; box-shadow: 0 3px 0 var(--muc); border-radius: 10px; }
+.cham-quay { width: 14px; height: 14px; border-radius: 50%; background: #fff; display: inline-block; }
+
+/* ---------- đầu trang ---------- */
+.dau {
+  display: flex; align-items: center; gap: 28px;
+  padding: 14px 24px; border-bottom: 2px solid var(--troi-dam);
+}
+.logo { font: 800 26px/1 var(--chu-tieu-de); letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+.logo-khoi { width: 30px; height: 26px; background: var(--vang); border: 2px solid var(--muc); border-radius: 6px; position: relative; box-shadow: 0 3px 0 var(--muc); }
+.logo-khoi::before, .logo-khoi::after { content: ""; position: absolute; top: -7px; width: 9px; height: 6px; background: var(--vang); border: 2px solid var(--muc); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.logo-khoi::before { left: 3px; } .logo-khoi::after { right: 3px; }
+.the-dau { display: flex; gap: 4px; }
+.the-dau button {
+  border: 0; background: none; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+  font: 700 16px/1 var(--chu-tieu-de); color: var(--muc-nhat);
+}
+.the-dau button[aria-selected="true"] { background: var(--giay); color: var(--muc); box-shadow: inset 0 0 0 2px var(--muc); }
+.studio {
+  margin-left: auto; display: flex; align-items: center; gap: 10px;
+  font-size: 14px; color: var(--muc-nhat); background: var(--giay); border: 2px solid var(--vien);
+  border-radius: 999px; padding: 6px 14px 6px 10px;
+}
+.den { width: 10px; height: 10px; border-radius: 50%; background: var(--vien); flex: none; }
+.studio.ok .den { background: var(--xanh); }
+.studio.cho .den { background: var(--vang); animation: nhay 1s infinite; }
+@keyframes nhay { 50% { opacity: .3; } }
+.nut-cn {
+  margin-left: 10px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+  font: 600 14px/1 var(--chu); color: var(--muc-nhat); background: var(--giay);
+  border: 2px solid var(--vien); border-radius: 999px; padding: 8px 14px;
+}
+.nut-cn:hover { border-color: var(--muc); color: var(--muc); }
+.nut-cn:focus-visible { outline: 3px solid var(--muc); outline-offset: 2px; }
+.nut-cn .cham { display: none; width: 9px; height: 9px; border-radius: 50%; background: var(--do); }
+.nut-cn.moi { background: var(--vang); border-color: var(--muc); color: var(--muc); box-shadow: 0 2px 0 var(--muc); }
+.nut-cn.moi .cham { display: block; }
+#hop-cn { border: 2px solid var(--muc); border-radius: 16px; padding: 22px 24px; width: min(460px, 92vw); box-shadow: 0 5px 0 var(--muc); background: var(--giay); color: var(--muc); }
+#hop-cn::backdrop { background: rgba(29, 38, 64, .35); }
+#hop-cn h2 { margin: 0 0 8px; font: 700 20px/1.2 var(--chu-tieu-de); }
+#hop-cn p { margin: 0 0 12px; line-height: 1.5; }
+#hop-cn .ghi-chu { white-space: pre-wrap; background: var(--vang-nhat); border: 2px solid var(--vien); border-radius: 10px; padding: 10px 12px; max-height: 200px; overflow: auto; font-size: 14px; margin-bottom: 14px; }
+#hop-cn .log { font-size: 14px; color: var(--muc-nhat); margin: 0 0 14px; padding-left: 18px; }
+#hop-cn .hang-nut { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+
+/* ---------- bố cục chính ---------- */
+.khung { display: grid; grid-template-columns: 250px minmax(0, 1fr) 280px; gap: 20px; padding: 20px 24px 28px; align-items: start; }
+.khung.hep { grid-template-columns: 250px minmax(0, 1fr); }
+.bang { background: var(--giay); border: 2px solid var(--vien); border-radius: var(--bo); }
+
+/* danh sách phim */
+.ds-phim { padding: 14px; position: sticky; top: 16px; }
+.ds-phim h2, .chen h2 { font: 700 17px/1.2 var(--chu-tieu-de); margin: 2px 4px 10px; }
+.tao-moi { display: flex; gap: 6px; margin-bottom: 12px; }
+.tao-moi input { flex: 1; min-width: 0; border: 2px solid var(--vien); border-radius: 10px; padding: 7px 10px; background: #fff; }
+.tao-moi input:focus { border-color: var(--muc); outline: none; }
+.phim { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 10px 10px; border-radius: 10px; cursor: pointer; }
+.phim:hover { background: #EEF5FC; }
+.phim[aria-current="true"] { background: var(--vang-nhat); box-shadow: inset 3px 0 0 var(--vang); }
+.phim b { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.phim small { color: var(--muc-nhat); font-size: 12.5px; }
+.trong { color: var(--muc-nhat); font-size: 14px; padding: 6px 6px 10px; }
+
+/* ---------- thanh 5 bước: điểm nhấn ---------- */
+.buoc-ds { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 10px 0 22px; list-style: none; padding: 0; counter-reset: b; }
+.buoc-ds li { display: flex; }
+.buoc {
+  position: relative; text-align: left; cursor: pointer; width: 100%;
+  border: 2px solid var(--muc); border-radius: 12px; background: var(--giay);
+  box-shadow: 0 5px 0 var(--muc); padding: 14px 14px 12px; min-height: 84px;
+  transition: transform .08s, box-shadow .08s, background .15s;
+}
+.buoc::before, .buoc::after {
+  content: ""; position: absolute; top: -9px; width: 18px; height: 8px;
+  background: inherit; border: 2px solid var(--muc); border-bottom: 0; border-radius: 5px 5px 0 0;
+}
+.buoc::before { left: 16px; } .buoc::after { left: 44px; }
+.buoc:hover { transform: translateY(-2px); box-shadow: 0 7px 0 var(--muc); }
+.buoc[aria-current="step"] { background: var(--vang); }
+.buoc.xong:not([aria-current="step"]) { background: var(--xanh-nhat); }
+.buoc .so { font: 800 13px/1 var(--chu-tieu-de); color: var(--muc-nhat); }
+.buoc .ten { display: block; font: 800 17px/1.1 var(--chu-tieu-de); margin: 4px 0 3px; }
+.buoc .tinh { font-size: 12.5px; color: var(--muc-nhat); line-height: 1.3; }
+.buoc[aria-current="step"] .tinh, .buoc[aria-current="step"] .so { color: var(--muc); }
+.buoc .dau-xong { position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--xanh); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.buoc .dau-can { position: absolute; right: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%; background: var(--do); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 800; }
+
+.tieu-de-phim { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.tieu-de-phim h1 { font: 800 30px/1.1 var(--chu-tieu-de); margin: 0; letter-spacing: -.01em; }
+.tieu-de-phim .tep { color: var(--muc-nhat); font-size: 13.5px; }
+.tieu-de-phim .tu-dong { margin-left: auto; align-self: center; }
+.nut-xoa { align-self: center; border: 0; background: none; color: var(--muc-nhat); font-size: 13.5px; font-weight: 600; cursor: pointer; padding: 6px 8px; border-radius: 8px; }
+.nut-xoa:hover { color: var(--do); background: var(--do-nhat); }
+
+/* ---------- AI viết kịch bản ---------- */
+.ai { border: 2px solid var(--muc); border-radius: 12px; margin-bottom: 16px; background: #F6F1FF; }
+.ai > summary { list-style: none; cursor: pointer; padding: 12px 16px; display: flex; align-items: center; gap: 10px; font: 800 17px/1.2 var(--chu-tieu-de); }
+.ai > summary::-webkit-details-marker { display: none; }
+.ai > summary .mui { margin-left: auto; font-size: 13.5px; font-weight: 600; font-family: var(--chu); color: var(--muc-nhat); }
+.ai[open] > summary .mui::after { content: "Thu gọn"; }
+.ai:not([open]) > summary .mui::after { content: "Mở"; }
+.ai-dau { padding: 12px 16px 10px; display: flex; align-items: center; gap: 10px; font: 800 17px/1.2 var(--chu-tieu-de); }
+.ai .sao { width: 26px; height: 26px; border-radius: 8px; background: #7A43C9; color: #fff; display: grid; place-items: center; font-size: 15px; }
+.ai-than { padding: 0 16px 16px; display: grid; gap: 12px; }
+.ai-than textarea { border: 2px solid var(--vien); border-radius: 10px; padding: 10px 12px; min-height: 120px; resize: vertical; background: #fff; font-size: 14.5px; line-height: 1.55; }
+.ai-than textarea:focus, .ai-than input:focus { border-color: var(--muc); outline: none; }
+.ai-than input[type=password] { flex: 1; min-width: 220px; border: 2px solid var(--vien); border-radius: 10px; padding: 8px 10px; background: #fff; }
+.ai-than .nho { font-size: 13px; color: var(--muc-nhat); }
+.ai-than a { color: #5B2FA8; font-weight: 600; }
+.dich { display: grid; gap: 8px; border-top: 1px dashed var(--vien); padding-top: 12px; }
+.dich-ten { font-size: 13px; font-weight: 600; color: var(--muc); }
+.dich select { min-width: 220px; border: 2px solid var(--vien); border-radius: 10px; padding: 7px 10px; background: #fff; font: inherit; }
+.dich select:focus { border-color: var(--muc); outline: none; }
+.nut.ai-nut { background: #7A43C9; color: #fff; }
+.chat { border-top: 2px dashed #D9CBF2; padding-top: 12px; display: grid; gap: 10px; }
+.chat-dau { display: flex; align-items: center; gap: 10px; font: 700 15px/1.2 var(--chu-tieu-de); }
+.chat-dau .nut-xoa { margin-left: auto; }
+.chat-ds { display: grid; gap: 6px; max-height: 240px; overflow: auto; padding: 2px; align-content: start; grid-auto-rows: max-content; }
+.tin { max-width: 85%; padding: 7px 12px; border-radius: 12px; font-size: 14px; display: grid; gap: 2px; }
+.tin small { font-size: 11.5px; color: var(--muc-nhat); }
+.tin.ban { justify-self: end; background: #7A43C9; color: #fff; border-bottom-right-radius: 4px; }
+.tin.ban small { color: #E4D8F7; }
+.tin.ai { justify-self: start; background: #fff; border: 2px solid #D9CBF2; border-bottom-left-radius: 4px; }
+.tin.loi { justify-self: start; background: var(--do-nhat); color: #9B2C24; }
+.tin.he { justify-self: center; background: none; color: var(--muc-nhat); font-size: 13px; padding: 2px; }
+.chat .chip:disabled { opacity: .5; cursor: default; }
+.chat-go { display: flex; gap: 8px; }
+.chat-go input { flex: 1; min-width: 0; border: 2px solid var(--vien); border-radius: 10px; padding: 8px 12px; background: #fff; }
+.chat-go input:focus { border-color: var(--muc); outline: none; }
+/* ô trò chuyện ngay dưới kịch bản */
+.chat-kb { margin-top: 18px; border: 2px solid #D9CBF2; border-radius: var(--bo); background: #F8F4FE; padding: 14px 16px; }
+.chat-kb .chat-dau .nho { margin-left: auto; font: 500 12.5px/1 var(--chu); color: var(--muc-nhat); }
+.chat-kb .chat-dau .nut { margin-left: auto; }
+.chat-kb .chat-ds { max-height: 214px; }
+.chat-kb .tin.ai span { white-space: pre-wrap; }
+.chat-kb .chat-go { flex-direction: column; }
+.chat-kb .chat-go textarea { width: 100%; resize: vertical; min-height: 52px; border: 2px solid var(--vien); border-radius: 10px; padding: 8px 12px; background: #fff; }
+.chat-kb .chat-go textarea:focus { border-color: #7A43C9; outline: none; }
+.chat-nut { display: flex; gap: 8px; justify-content: flex-end; }
+.chip.chip-dam { border-color: #7A43C9; color: #5B2E9E; font-weight: 600; }
+/* dải mạch truyện: thứ tự cảnh + bối cảnh */
+.mach { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; padding-bottom: 4px; }
+.mach-trang { flex-basis: 100%; display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.mach-trang .nho { color: var(--muc-nhat); font-size: 12.5px; margin-right: auto; padding-left: 98px; }
+.mach-sang { font: 600 12.5px/1.3 var(--chu); padding: 4px 10px; border: 2px dashed var(--vien); border-radius: 8px; background: #fff; color: var(--muc); cursor: pointer; white-space: nowrap; }
+.mach-sang:hover:not(:disabled) { border-color: var(--muc); border-style: solid; }
+.mach-sang:disabled { opacity: .5; cursor: not-allowed; }
+.mach-ten { font: 700 14px/1 var(--chu-tieu-de); white-space: nowrap; }
+.mach ol { display: flex; flex: 1; gap: 0; margin: 0; padding: 0; list-style: none; min-width: 0; }
+.mach li { display: flex; align-items: stretch; flex: 1 1 0; min-width: 118px; }
+.mach li button { flex: 1; max-width: none; }
+.mach li + li::before { content: ""; align-self: center; width: 14px; height: 2px; background: var(--vien); }
+.mach button { display: grid; gap: 1px; text-align: left; min-width: 118px; max-width: 190px; padding: 6px 10px; border: 2px solid var(--vien); border-radius: 10px; background: #fff; cursor: pointer; }
+.mach button:hover { border-color: var(--muc); }
+.mach .so { font: 700 12px/1.1 var(--chu-tieu-de); color: var(--muc-nhat); }
+.mach .ten { font: 600 13px/1.5 var(--chu); padding-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mach .bc { font-size: 12px; color: #2C7A8C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mach button.thieu { border-color: #E9B949; background: var(--vang-nhat); }
+.mach button.thieu .bc { color: #8A5A00; }
+.sua-nhanh { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--vang-nhat); font-size: 14px; }
+.sua-nhanh .nut { margin-left: auto; }
+.duyet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-radius: 12px; padding: 12px 14px; margin: 14px 0 0; font-weight: 600; }
+.duyet.cho { background: var(--vang-nhat); }
+.duyet.ok { background: var(--xanh-nhat); }
+.duyet .nut { margin-left: auto; }
+
+/* ---------- cài đặt ---------- */
+.cai-luoi { display: grid; gap: 22px; max-width: 860px; }
+.cai-muc .lua-chon { margin-bottom: 0; }
+.cai-muc label { font-weight: 600; font-size: 14px; }
+.o-nhap { flex: 1; min-width: 260px; border: 2px solid var(--vien); border-radius: 10px; padding: 8px 10px; background: #fff; }
+.o-nhap:focus { border-color: var(--muc); outline: none; }
+.o-nhap[readonly] { background: #F3F8FD; color: var(--muc-nhat); }
+.nho-cai { font-size: 13px; color: var(--muc-nhat); }
+.nho-cai a { color: #5B2FA8; font-weight: 600; }
+#cai-model { min-width: 260px; }
+.o-mau { width: 100%; height: 380px; border: 2px solid var(--vien); border-radius: 12px; padding: 12px 14px; background: #FBFDFF; font: 14px/22px var(--chu); resize: vertical; white-space: pre; }
+.o-mau:focus { border-color: var(--muc); outline: none; }
+.bo-cuc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.bo-cuc span { background: var(--xanh-nhat); color: #1F6B3B; border-radius: 999px; padding: 2px 10px; font-weight: 600; }
+.bo-cuc span.khong { background: #EEF5FC; color: var(--muc-nhat); font-weight: 500; }
+#viec-tong:not(:empty) { margin: -6px 0 22px; }
+#viec-tong .bang { padding: 16px 18px; }
+#viec-tong .nhat-ky { margin-top: 10px; max-height: 180px; }
+.tien-do { display: flex; gap: 6px; margin-top: 10px; }
+.tien-do span { flex: 1; height: 8px; border-radius: 4px; background: #E3EEF9; }
+.tien-do span.xong { background: var(--xanh); }
+.tien-do span.dang { background: var(--vang); }
+
+.o-lam { padding: 20px 22px 22px; }
+.o-lam h3 { font: 800 21px/1.2 var(--chu-tieu-de); margin: 0 0 4px; }
+.goi-y { color: var(--muc-nhat); margin: 0 0 16px; max-width: 70ch; }
+.hang { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.hang + .hang { margin-top: 14px; }
+
+/* ---------- trình soạn kịch bản ---------- */
+.thanh-soan { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.luu { font-size: 13.5px; color: var(--muc-nhat); }
+.luu.chua { color: #9A6A00; }
+.soan { display: grid; grid-template-columns: 46px 1fr; align-items: start; height: min(62vh, 640px); overflow: auto; border: 2px solid var(--vien); border-radius: 12px; background: #FBFDFF; }
+.soan:focus-within { border-color: var(--muc); }
+.le { background: #EEF5FC; color: #8DA2BF; font: 13px/24px var(--chu); text-align: right; padding: 14px 8px 14px 0; user-select: none; }
+.le div { min-height: 24px; }
+.le .co-loi { color: var(--do); font-weight: 600; }
+.le .co-cb { color: #B07A00; font-weight: 600; }
+.vung-soan { position: relative; }
+.vung-soan pre, .vung-soan textarea {
+  margin: 0; padding: 14px 16px; font: 15px/24px var(--chu); letter-spacing: 0;
+  white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 4;
+}
+.vung-soan pre { pointer-events: none; min-height: 100%; }
+.vung-soan textarea {
+  position: absolute; inset: 0; width: 100%; height: 100%; resize: none; border: 0; outline: none;
+  background: transparent; color: transparent; caret-color: var(--muc); overflow: hidden;
+}
+.vung-soan textarea::selection { background: rgba(255, 200, 58, .45); }
+.dong { min-height: 24px; border-radius: 4px; }
+.dong.loi { background: var(--do-nhat); }
+.dong.canh_bao { background: var(--vang-nhat); }
+.t-ghichu { color: #8DA2BF; }
+.t-boicanh { color: #2C7A8C; }
+.t-cung { color: #C27B00; }
+.t-mui { color: #8DA2BF; }
+.t-hd { color: #3D5A80; }
+.t-cx { color: #A0408A; }
+.t-kcam { color: #1E6FD0; }
+.t-kcanh { color: #7A43C9; }
+.t-kcho { color: #8DA2BF; }
+.t-sai { color: var(--do); text-decoration: wavy underline; }
+
+.van-de { margin-top: 14px; display: grid; gap: 6px; }
+.van-de button { display: flex; gap: 10px; text-align: left; align-items: baseline; border: 0; background: var(--do-nhat); padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+.van-de button.canh_bao { background: var(--vang-nhat); }
+.van-de button.thong_tin { background: #E2F0FA; }
+.dong.thong_tin { background: #EEF6FC; }
+.van-de .sd { font: 700 13px/1 var(--chu-tieu-de); white-space: nowrap; }
+.tom-tat { margin-top: 12px; color: var(--muc-nhat); font-size: 14px; }
+
+/* ---------- bảng chèn nhanh ---------- */
+.chen { padding: 14px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.chen h4 { font: 700 14.5px/1.2 var(--chu-tieu-de); margin: 14px 4px 7px; color: var(--muc); }
+.chen p { margin: 0 4px 8px; font-size: 13px; color: var(--muc-nhat); }
+.chip-ds { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  border: 2px solid var(--vien); background: #fff; border-radius: 999px; padding: 3px 11px;
+  font-size: 13.5px; cursor: pointer; line-height: 1.5;
+}
+.chip:hover { border-color: var(--muc); }
+.chip.nv { font-weight: 600; }
+.chip.nv[aria-pressed="true"] { color: #fff; border-color: var(--muc); }
+
+/* ---------- lồng tiếng ---------- */
+.thoai-ds { margin-top: 18px; border-top: 2px solid #EEF5FC; }
+.thoai { display: grid; grid-template-columns: 34px 40px 92px 1fr 56px; gap: 10px; align-items: center; padding: 9px 4px; border-bottom: 2px solid #EEF5FC; }
+.thoai .stt { color: var(--muc-nhat); font-size: 13px; text-align: right; }
+.thoai .ten-nv { font-weight: 600; font-size: 14px; }
+.thoai .cx { font-size: 12.5px; color: #A0408A; }
+.thoai .loi { font-size: 14.5px; }
+.thoai .dai { font-size: 13px; color: var(--muc-nhat); text-align: right; }
+.thoai .chua-co { color: #B07A00; }
+.nghe { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--muc); background: #fff; cursor: pointer; display: grid; place-items: center; box-shadow: 0 2px 0 var(--muc); }
+.nghe:disabled { opacity: .3; cursor: default; }
+.nghe svg { width: 12px; height: 12px; }
+.nghe.dang svg { display: none; }
+.nghe.dang::after { content: ""; width: 10px; height: 10px; background: var(--muc); border-radius: 2px; }
+
+/* ---------- nhật ký việc ---------- */
+.nhat-ky { margin-top: 16px; background: #F3F8FD; border: 2px solid var(--vien); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; max-height: 260px; overflow: auto; white-space: pre-wrap; }
+.nhat-ky .loi-viec { color: var(--do); font-weight: 600; }
+.trang-viec { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.quay-vong { width: 16px; height: 16px; border: 3px solid var(--vien); border-top-color: var(--muc); border-radius: 50%; animation: xoay .8s linear infinite; }
+@keyframes xoay { to { transform: rotate(360deg); } }
+
+/* ---------- nạp / quay ---------- */
+.cac-buoc-nho { margin: 6px 0 18px; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: n; }
+.cac-buoc-nho li { display: flex; gap: 12px; align-items: baseline; }
+.cac-buoc-nho li::before { counter-increment: n; content: counter(n); flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--muc); color: #fff; display: grid; place-items: center; font: 800 14px/1 var(--chu-tieu-de); transform: translateY(5px); }
+.duong-dan { font-weight: 600; background: #EEF5FC; border-radius: 6px; padding: 1px 7px; }
+.bao { border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; font-weight: 600; }
+.bao.ok { background: var(--xanh-nhat); }
+.bao.cho { background: var(--vang-nhat); }
+.bao.loi { background: var(--do-nhat); }
+.lua-chon { display: grid; grid-template-columns: auto 1fr; gap: 12px 18px; align-items: center; margin: 4px 0 20px; }
+.lua-chon > span { font-weight: 600; font-size: 14px; }
+.doan { display: inline-flex; border: 2px solid var(--muc); border-radius: 12px; overflow: hidden; }
+.doan button { border: 0; background: #fff; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.doan button + button { border-left: 2px solid var(--muc); }
+.doan button[aria-pressed="true"] { background: var(--muc); color: #fff; }
+.tu-chinh { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.tu-chinh input { width: 58px; padding: 6px 8px; border: 2px solid var(--vien); border-radius: 8px; background: #fff; text-align: center; }
+.tu-chinh input:focus { border-color: var(--muc); outline: none; }
+select { border: 2px solid var(--muc); border-radius: 12px; padding: 8px 12px; background: #fff; font-size: 14px; }
+.hoi { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.hoi input { width: 18px; height: 18px; accent-color: var(--xanh); }
+.cho-play { font: 800 26px/1.2 var(--chu-tieu-de); display: flex; align-items: center; gap: 14px; }
+.cho-play .cham-do { width: 18px; height: 18px; border-radius: 50%; background: var(--do); animation: nhay 1s infinite; }
+
+/* ---------- video ---------- */
+.video-ds { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 18px; }
+.video-ds.hai { grid-template-columns: 2fr 1fr; }
+video { width: 100%; border-radius: 12px; border: 2px solid var(--muc); background: #000; display: block; }
+.video-ds figcaption { font-size: 13.5px; color: var(--muc-nhat); margin-top: 6px; }
+.video-ds figure { margin: 0; }
+
+/* ---------- kho nhân vật ---------- */
+.kho { padding: 20px 24px 40px; }
+.kho h1 { font: 800 30px/1.1 var(--chu-tieu-de); margin: 4px 0 4px; }
+.kho .goi-y { margin-bottom: 22px; }
+.kho-dau { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+#khu-kho .kho-dau, #khu-map .kho-dau { margin-bottom: 22px; }
+.the-nv .nut-xoa-nv { color: var(--do); border-color: var(--do); box-shadow: 0 3px 0 var(--do); }
+.the-nv .nut-xoa-nv.chac { background: var(--do); color: #fff; }
+.trang-chup:empty { display: none; }
+.trang-chup { margin: -10px 0 18px; font-weight: 600; font-size: 14px; color: var(--muc); background: var(--vang-nhat); border: 2px solid var(--vang); border-radius: 10px; padding: 8px 12px; max-width: 720px; }
+.the-nv.moi .than input[type=text] { border: 2px solid var(--vien); border-radius: 10px; padding: 8px 10px; font-size: 15px; }
+.the-nv.moi .than input[type=text]:focus { border-color: var(--muc); outline: none; }
+.the-nv .anh-nv { position: relative; }
+.xoay360 { position: relative; width: 100%; height: 100%; background-repeat: no-repeat; background-size: 2400% 100%;
+  background-position: 0 0; cursor: grab; touch-action: pan-y; user-select: none; }
+.xoay360.dang-xoay { cursor: grabbing; }
+.xoay360:focus-visible { outline: 3px solid var(--muc); outline-offset: -3px; }
+.xoay360 .nhan360 { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(29, 38, 64, .72); color: #fff; pointer-events: none; }
+#kho-luoi .the-nv:not(.moi) .anh-nv .xoay360 { position: absolute; left: 50%; top: 50%; width: auto; height: 300px; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.so-do .xoay360 { position: absolute; inset: 0; background-size: 2400% auto; background-position: 0 50%; }
+.the-nv .anh-nv .nut-chup { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap; }
+.kho-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 22px; }
+/* kho nhân vật: thẻ nằm ngang (ảnh bên trái, cài đặt bên phải); ô thêm nhân vật đứng cuối */
+#kho-luoi { grid-template-columns: repeat(auto-fill, minmax(min(100%, 720px), 1fr)); }
+#kho-luoi .the-nv:not(.moi) { display: grid; grid-template-columns: 250px 1fr; grid-template-rows: auto 1fr;
+  grid-template-areas: "dau dau" "anh than"; }
+#kho-luoi .the-nv:not(.moi) .dau-nv { grid-area: dau; }
+#kho-luoi .the-nv:not(.moi) .anh-nv { grid-area: anh; aspect-ratio: auto; min-height: 260px; border-bottom: 0; border-right: 2px solid var(--muc); }
+/* ảnh / mô hình xem trước: khung cố định 250x300, nằm giữa cột, không co giãn theo chiều cao thẻ */
+#kho-luoi .the-nv:not(.moi) .anh-nv img,
+#kho-luoi .the-nv:not(.moi) .anh-nv canvas { object-fit: cover; position: absolute; left: 0; top: 50%; width: 100%; height: 300px; transform: translateY(-50%); }
+#kho-luoi .the-nv:not(.moi) .than { grid-area: than; grid-template-columns: 1fr 1fr; align-items: start; gap: 12px 16px; }
+#kho-luoi .the-nv:not(.moi) .nut-ds { grid-column: 1 / -1; }
+@media (max-width: 640px) {
+  #kho-luoi .the-nv:not(.moi) { grid-template-columns: 1fr; grid-template-areas: "dau" "anh" "than"; }
+  #kho-luoi .the-nv:not(.moi) .anh-nv { aspect-ratio: 1; border-right: 0; border-bottom: 2px solid var(--muc); }
+  #kho-luoi .the-nv:not(.moi) .than { grid-template-columns: 1fr; }
+}
+.the-nv { background: #fff; border: 2px solid var(--muc); border-radius: 14px; box-shadow: 0 5px 0 var(--muc); overflow: hidden; }
+.the-nv .dau-nv { padding: 14px 16px 12px; border-bottom: 2px solid var(--muc); display: flex; align-items: center; gap: 12px; }
+.the-nv .dau-nv h2 { font: 800 24px/1 var(--chu-tieu-de); margin: 0; }
+.the-nv .dau-nv .gioi { font-size: 13px; margin-left: auto; font-weight: 600; opacity: .85; }
+.the-nv .than { padding: 14px 16px 16px; display: grid; gap: 12px; }
+.the-nv label, .the-nv .nhan { font-size: 13px; font-weight: 600; display: grid; gap: 4px; }
+.the-nv .doan, .the-nv input[type=color] { justify-self: start; }
+.the-nv textarea { border: 2px solid var(--vien); border-radius: 10px; padding: 8px 10px; resize: none; height: 64px; overflow-y: auto; font-size: 14px; }
+.the-nv textarea:focus { border-color: var(--muc); outline: none; }
+.thanh-truot { display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 10px; }
+.thanh-truot output { font-size: 13px; text-align: right; color: var(--muc-nhat); font-weight: 500; }
+input[type=range] { accent-color: var(--muc); width: 100%; }
+input[type=color] { width: 44px; height: 30px; border: 2px solid var(--muc); border-radius: 8px; padding: 0; background: none; cursor: pointer; }
+.the-nv .nut-ds { display: flex; gap: 8px; align-items: center; }
+.the-nv .nut-ds .nut { white-space: nowrap; }
+.the-nv select { border-color: var(--vien); font-weight: 500; min-width: 0; }
+.the-nv label .nho-cai { font-weight: 400; }
+.the-nv label.mo { opacity: .45; }
+.the-nv .da-luu { font-size: 13px; color: var(--xanh); font-weight: 600; }
+.the-nv .anh-nv { aspect-ratio: 1; border-bottom: 2px solid var(--muc); background: linear-gradient(#EAF4FF, #CFE3F7);
+  overflow: hidden; display: grid; place-items: center; font: 800 96px/1 var(--chu-tieu-de); color: var(--vien); }
+.the-nv .anh-nv img, .the-nv .anh-nv canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.the-nv .xem-3d:focus-visible { outline: 3px solid var(--vang); outline-offset: -3px; }
+.the-nv .hang { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.the-nv .muc-3d { border: 2px dashed var(--vien); border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+.the-nv .muc-3d.co { border-style: solid; }
+.the-nv .muc-3d h3 { font-size: 13px; font-weight: 700; margin: 0; }
+.the-nv .xem-3d { cursor: grab; touch-action: none; }
+.the-nv .xem-3d:active { cursor: grabbing; }
+.the-nv .muc-3d .kiem { font-weight: 500; display: flex; gap: 6px; align-items: center; }
+/* ô biểu cảm khuôn mặt */
+#kho-luoi .the-nv .bc { grid-column: 1 / -1; }
+.the-nv .bc { border: 2px solid var(--muc); border-radius: 12px; background: #FFFBEF; }
+.the-nv .bc > summary { cursor: pointer; padding: 10px 12px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; list-style: none; }
+.the-nv .bc > summary::-webkit-details-marker { display: none; }
+.the-nv .bc > summary::before { content: "▸"; font-size: 13px; transition: transform .15s; }
+.the-nv .bc[open] > summary::before { transform: rotate(90deg); }
+.the-nv .bc > summary:focus-visible { outline: 3px solid var(--vang); outline-offset: 2px; border-radius: 10px; }
+.the-nv .bc-tieu { font-weight: 800; font-size: 15px; }
+.the-nv .bc-dem { font-size: 12.5px; color: var(--muc-nhat); font-weight: 600; }
+.the-nv .bc-than { padding: 0 12px 14px; display: grid; gap: 8px; }
+.the-nv .bc-xem { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: #fff; border: 2px solid var(--vien); border-radius: 12px; padding: 10px; }
+.the-nv .bc-cap { display: flex; gap: 8px; }
+.the-nv .bc-cap figure { margin: 0; text-align: center; font-size: 11.5px; font-weight: 600; color: var(--muc-nhat); }
+.the-nv .bc-cap img { width: 112px; height: 112px; display: block; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #FFE3CC, #F7C9A4); border: 2px solid var(--muc); }
+.the-nv .bc-cap .bc-nv { position: relative; width: 150px; height: 150px; border-radius: 12px; overflow: hidden; border: 2px solid var(--muc); }
+.the-nv .bc-cap .bc-nv img { border: 0; border-radius: 0; background: none; }
+.the-nv .bc-cap .bc-nv > img, .the-nv .bc-cap .bc-nv > canvas { width: 100%; height: 100%; display: block; }
+.the-nv .bc-cot { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.the-nv .bc-goc button { font-size: 12px; }
+.the-nv .bc-cap .bc-nv-mat { position: absolute; inset: 0; -webkit-mask: var(--na) 0 0 / 100% 100% no-repeat; mask: var(--na) 0 0 / 100% 100% no-repeat; }
+.the-nv .bc-cap .bc-nv-mat img { position: absolute; width: auto; height: auto; }
+.the-nv .bc-cach { display: grid; gap: 4px; min-width: 0; }
+.the-nv .bc-cach h4 { margin: 0; font: 800 20px/1.2 var(--chu-tieu-de); text-transform: capitalize; }
+.the-nv .bc-cach p { margin: 0; font-size: 12.5px; }
+.the-nv .bc-cach code { font-size: 13px; background: #F3EFE4; border-radius: 6px; padding: 3px 7px; justify-self: start; user-select: all; }
+.the-nv .bc-nhom { margin: 6px 0 0; font-size: 13px; font-weight: 700; }
+.the-nv .bc-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 6px; }
+.the-nv .bc-o { all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 2px; padding: 4px 2px 5px; border-radius: 10px; border: 2px solid transparent; }
+.the-nv .bc-o img { width: 54px; height: 54px; border-radius: 50%; background: #FCE3D0; }
+.the-nv .bc-o.to img { width: 64px; height: 64px; }
+.the-nv .bc-o span { font-size: 11px; line-height: 1.3; text-align: center; font-weight: 600; }
+.the-nv .bc-o:hover { background: #fff; border-color: var(--vien); }
+.the-nv .bc-o:focus-visible { outline: 3px solid var(--vang); }
+.the-nv .bc-o.hop img { box-shadow: 0 0 0 2px var(--vang); }
+.the-nv .bc-o.dang { background: #fff; border-color: var(--muc); }
+.the-nv .bc-kieu { border: 2px dashed var(--vien); border-radius: 12px; padding: 8px 12px 12px; margin: 6px 0 0; display: grid; gap: 10px; }
+.the-nv .bc-kieu legend { font-size: 13px; font-weight: 700; padding: 0 4px; }
+.the-nv .bc-kieu .kiem { font-weight: 500; display: flex; gap: 6px; align-items: center; }
+.the-nv .dang-lam, .the-map .dang-lam, .trong-studio .dang-lam { font-size: 13px; color: var(--muc-nhat); font-weight: 600; }
+
+/* ---------- kho map ---------- */
+.the-map { background: #fff; border: 2px solid var(--muc); border-radius: 14px; box-shadow: 0 5px 0 var(--muc); overflow: hidden; display: flex; flex-direction: column; }
+.the-map .so-do { position: relative; aspect-ratio: 4 / 3; border-bottom: 2px solid var(--muc); background: #E9F1F9; }
+.the-map .so-do canvas, .the-map .so-do img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.the-map .so-do .nut-chup { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; }
+.the-map .so-do .nut-chup.phu { opacity: 0; transition: opacity .15s; }
+.the-map .so-do:hover .nut-chup.phu, .the-map .so-do .nut-chup.phu:focus-visible { opacity: 1; }
+.the-map .so-do .chua { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; font-size: 13.5px; color: var(--muc-nhat); font-weight: 600;
+  background: repeating-linear-gradient(0deg, transparent 0 23px, #D6E4F2 23px 24px), repeating-linear-gradient(90deg, transparent 0 23px, #D6E4F2 23px 24px); }
+.the-map .co-studio { position: absolute; left: 10px; top: 10px; background: var(--xanh); color: #fff; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 2px solid #fff; }
+.the-map .than { padding: 12px 16px 16px; display: grid; gap: 8px; align-content: start; flex: 1; }
+.the-map h2 { font: 800 22px/1.1 var(--chu-tieu-de); margin: 0; overflow-wrap: anywhere; }
+.the-map .loai { font-size: 12.5px; font-weight: 600; color: var(--muc-nhat); }
+.the-map .mo-ta { font-size: 13.5px; margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.the-map .noi { display: flex; flex-wrap: wrap; gap: 5px; }
+.the-map .noi span { font-size: 12px; background: var(--vang-nhat); border: 1px solid var(--vang); border-radius: 999px; padding: 1px 8px; }
+.the-map .nut-ds { display: flex; gap: 10px; align-items: center; margin-top: auto; padding-top: 6px; flex-wrap: wrap; }
+.the-map .nut-xoa-map { margin-left: auto; background: none; border: 0; color: var(--do); font-weight: 600; font-size: 13.5px; cursor: pointer; padding: 6px 4px; }
+.the-map .nut-xoa-map.chac { background: var(--do); color: #fff; border-radius: 10px; padding: 6px 10px; }
+.the-map.moi .than { gap: 12px; }
+.the-map.moi label { font-size: 13px; font-weight: 600; display: grid; gap: 4px; }
+.the-map.moi input[type=text], .the-map.moi textarea { border: 2px solid var(--vien); border-radius: 10px; padding: 8px 10px; font-size: 14px; font-family: inherit; }
+.the-map.moi textarea { resize: vertical; min-height: 60px; }
+.the-map.moi input[type=text]:focus, .the-map.moi textarea:focus { border-color: var(--muc); outline: none; }
+.the-map.moi .cach { display: grid; grid-template-columns: 1fr 1fr; border: 2px solid var(--muc); border-radius: 12px; overflow: hidden; }
+.the-map.moi .cach button { border: 0; background: #fff; padding: 9px 8px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.the-map.moi .cach button + button { border-left: 2px solid var(--muc); }
+.the-map.moi .cach button[aria-pressed="true"] { background: var(--muc); color: #fff; }
+.the-map.moi .tha { display: grid; justify-items: center; gap: 10px; border: 2px dashed var(--vien); border-radius: 12px; padding: 18px 12px; text-align: center; font-size: 13.5px; color: var(--muc-nhat); }
+.the-map.moi .tha.dang-keo { border-color: var(--muc); background: var(--troi); }
+.trong-studio { margin-top: 34px; max-width: 980px; }
+.trong-studio h2 { font: 800 21px/1.2 var(--chu-tieu-de); margin: 0 0 4px; }
+.trong-studio ul { list-style: none; margin: 12px 0 0; padding: 0; border: 2px solid var(--muc); border-radius: 14px; background: #fff; overflow: hidden; }
+.trong-studio li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
+.trong-studio li + li { border-top: 1px solid var(--vien); }
+.trong-studio li b { font-weight: 700; overflow-wrap: anywhere; }
+.trong-studio li .nho-cai { margin-right: auto; }
+
+.thong-bao { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--muc); color: #fff; padding: 11px 18px; border-radius: 12px; font-weight: 600; z-index: 9; max-width: 90vw; }
+.thong-bao.loi { background: var(--do); }
+
+@media (max-width: 1180px) {
+  .khung { grid-template-columns: 220px minmax(0, 1fr); }
+  .chen { grid-column: 2; position: static; max-height: none; }
+}
+@media (max-width: 820px) {
+  .khung, .khung.hep { grid-template-columns: 1fr; padding: 14px; }
+  .chen, .ds-phim { grid-column: auto; position: static; }
+  .buoc-ds { grid-template-columns: repeat(2, 1fr); }
+  .dau { flex-wrap: wrap; gap: 12px; padding: 12px 14px; }
+  .studio { margin-left: 0; }
+  .thoai { grid-template-columns: 26px 36px 1fr 48px; }
+  .thoai .cx { display: none; }
+  .video-ds.hai { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="dau">
+  <div class="logo"><span class="logo-khoi" aria-hidden="true"></span>Phim Huyền</div>
+  <nav class="the-dau" role="tablist" aria-label="Khu vực">
+    <button role="tab" id="tab-phim" aria-selected="true" data-tab="phim">Làm phim</button>
+    <button role="tab" id="tab-kho" aria-selected="false" data-tab="kho">Kho nhân vật</button>
+    <button role="tab" id="tab-map" aria-selected="false" data-tab="map">Kho map</button>
+    <button role="tab" id="tab-cai" aria-selected="false" data-tab="cai">Cài đặt</button>
+  </nav>
+  <div class="studio" id="studio" aria-live="polite"><span class="den"></span><span id="studio-chu">Studio chưa nạp phim nào</span></div>
+  <button type="button" class="nut-cn" id="nut-cap-nhat" aria-haspopup="dialog"><span class="cham" aria-hidden="true"></span><span id="cn-chu">Cập nhật</span></button>
+</header>
+<dialog id="hop-cn" aria-labelledby="hop-cn-td"><div id="hop-cn-than"></div></dialog>
+
+<!-- ===================== LÀM PHIM ===================== -->
+<main id="khu-phim" class="khung">
+  <aside class="bang ds-phim" aria-label="Danh sách phim">
+    <h2>Phim của bạn</h2>
+    <form class="tao-moi" id="form-moi">
+      <input id="ten-moi" placeholder="Tên phim mới" aria-label="Tên phim mới" maxlength="60">
+      <button class="nut nho chinh" type="submit">Tạo</button>
+    </form>
+    <div id="ds-phim"></div>
+  </aside>
+
+  <section id="vung-lam" aria-live="polite">
+    <div class="trong bang" style="padding:28px" id="chua-chon">Chọn một phim bên trái, hoặc đặt tên rồi bấm Tạo để bắt đầu từ kịch bản mẫu.</div>
+    <div id="co-phim" class="an">
+      <div class="tieu-de-phim"><h1 id="tieu-de"></h1><span class="tep" id="ten-tep"></span>
+        <button class="nut chinh tu-dong" id="nut-tu-dong">Làm phim tự động</button>
+        <button class="nut-xoa" id="nut-xoa" title="Chuyển phim này vào thư mục thung_rac">Xoá phim</button></div>
+      <ol class="buoc-ds" id="buoc-ds"></ol>
+      <div id="viec-tong"></div>
+      <div class="bang o-lam" id="o-lam"></div>
+    </div>
+  </section>
+
+  <aside class="bang chen" id="chen" aria-label="Chèn nhanh vào kịch bản"></aside>
+</main>
+
+<!-- ===================== KHO NHÂN VẬT ===================== -->
+<main id="khu-kho" class="kho an">
+  <div class="kho-dau">
+    <h1>Kho nhân vật</h1>
+    <button type="button" class="nut chinh" id="nut-them-nv">+ Nhân vật</button>
+  </div>
+  <p class="trang-chup" id="trang-chup" aria-live="polite"></p>
+  <div class="kho-luoi" id="kho-luoi"></div>
+</main>
+
+<!-- ===================== KHO MAP ===================== -->
+<main id="khu-map" class="kho an">
+  <div class="kho-dau">
+    <h1>Kho map</h1>
+    <button type="button" class="nut chinh" id="nut-them-map">+ Map</button>
+  </div>
+  <p class="trang-chup" id="trang-map" aria-live="polite"></p>
+  <div class="kho-luoi" id="map-luoi"></div>
+  <section class="trong-studio" id="map-studio" aria-live="polite"></section>
+</main>
+
+<!-- ===================== CÀI ĐẶT ===================== -->
+<main id="khu-cai" class="kho an">
+  <h1>Cài đặt</h1>
+  <p class="goi-y">Những thứ cài một lần, dùng cho mọi phim.</p>
+  <div id="cai-than" class="cai-luoi"></div>
+</main>
+
+<div class="thong-bao an" id="thong-bao" role="status"></div>
+
+<script>
+// ============================================================ tiện ích
+const $ = (s, g = document) => g.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const khongDau = s => String(s || "").replace(/đ/g, "d").replace(/Đ/g, "D").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+async function api(duong, than) {
+  const r = await fetch(duong, than === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json", "X-Phim-Huyen": "1" }, body: JSON.stringify(than) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.loi || ("Lỗi " + r.status));
+  return j;
+}
+let henTB;
+function bao(chu, loi = false) {
+  const t = $("#thong-bao");
+  t.textContent = chu; t.className = "thong-bao" + (loi ? " loi" : "");
+  clearTimeout(henTB); henTB = setTimeout(() => t.classList.add("an"), 3800);
+}
+const gio = t => new Date(t * 1000).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>';
+
+// ============================================================ trạng thái
+const S = {
+  kho: [], khoMap: {}, phim: [], cur: null, buoc: 1, ban: null, banLuu: null,
+  kt: null, chonNV: null, nhac: [], tuy: { doc: false, nhac: null, dungNgay: true },
+  viec: null, studio: null, nghe: null,
+};
+// thứ tự hiện: mã bước giữ nguyên (1-5) để code cũ không đổi; 6 = Storyboard, 7 = Edit video
+// 2026-12-15: bỏ bước "Nạp vào Studio" (Quay tự nạp) và gộp "Video" vào "Edit video" -> 5 bước
+const BUOC = [[1, "Kịch bản"], [6, "Storyboard"], [2, "Lồng tiếng"], [4, "Quay"], [7, "Edit & Video"]];
+
+function mauNV(ten) {
+  const nv = S.khoMap[khongDau(ten)];
+  if (!nv || !nv.mau_ten) return null;
+  let [r, g, b] = nv.mau_ten;
+  const sang = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (sang > 0.62) { const k = 0.62 / sang; r *= k; g *= k; b *= k; }   // đậm lại để đọc được trên nền trắng
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+const mauGoc = nv => `rgb(${nv.mau_ten.join(",")})`;
+
+// ============================================================ tải dữ liệu
+async function taiKho() {
+  S.kho = await api("/api/kho");
+  S.khoMap = Object.fromEntries(S.kho.map(n => [khongDau(n.ten), n]));
+  if (!S.chonNV && S.kho.length) S.chonNV = S.kho[0].ten;
+}
+async function taiDsPhim() {
+  S.phim = await api("/api/phim");
+  veDsPhim();
+}
+async function moPhim(ten, buoc, moAI) {
+  if (S.cur && S.ban !== S.banLuu) await luu();
+  const phimKhac = S.cur?.ten !== ten;
+  S.cur = await api("/api/phim/" + encodeURIComponent(ten));
+  // khung AI mở sẵn khi phim đang trao đổi với AI mà chưa duyệt
+  if (moAI !== undefined) S.aiMo = moAI;
+  else if (phimKhac) S.aiMo = !!S.cur.ai_chat?.length && !S.cur.duyet;
+  S.ban = S.banLuu = S.cur.van_ban;
+  S.kt = S.cur.kiem_tra;
+  localStorage.setItem("phim-cuoi", ten);
+  api("/api/chon", { ten }).catch(() => {});
+  S.buoc = buoc || buocGoiY();
+  veDsPhim(); veTatCa();
+}
+async function lamMoiPhim() {
+  if (!S.cur) return;
+  const giu = S.ban !== S.banLuu ? S.ban : null;
+  S.cur = await api("/api/phim/" + encodeURIComponent(S.cur.ten));
+  if (giu === null) { S.ban = S.banLuu = S.cur.van_ban; S.kt = S.cur.kiem_tra; }
+  veBuoc(); if (S.buoc !== 1) veOLam();
+}
+
+function soLoi() { return (S.kt?.loi || []).filter(l => l.muc === "loi").length; }
+function daNap() { return S.studio?.da_nap === S.cur?.ten && S.studio?.da_nap_luc && S.studio.da_nap_luc * 1000 > S.cur.sua_luc * 1000 - 1; }
+function buocGoiY() {
+  if (soLoi() || !daDuyet()) return 1;
+  if (S.cur.giong !== "xong") return 2;
+  if (!S.cur.quay) return 4;
+  return 7;
+}
+
+// ============================================================ danh sách phim
+function veDsPhim() {
+  const ds = $("#ds-phim");
+  if (!S.phim.length) { ds.innerHTML = '<p class="trong">Chưa có phim nào. Đặt tên ở ô trên rồi bấm Tạo.</p>'; return; }
+  ds.innerHTML = S.phim.map(p => {
+    const tinh = p.video ? "Đã có video" : p.giong === "xong" ? "Đã lồng tiếng" : p.giong === "cu" ? "Cần lồng lại" : "Đang viết";
+    return `<button class="phim" data-ten="${esc(p.ten)}" aria-current="${S.cur?.ten === p.ten}"><b>${esc(p.tieu_de)}</b><small>${tinh}</small></button>`;
+  }).join("");
+}
+$("#ds-phim").addEventListener("click", e => { const b = e.target.closest(".phim"); if (b) moPhim(b.dataset.ten); });
+$("#form-moi").addEventListener("submit", async e => {
+  e.preventDefault();
+  const ten = $("#ten-moi").value.trim();
+  if (!ten) { $("#ten-moi").focus(); return; }
+  try {
+    const r = await api("/api/moi", { ten });
+    $("#ten-moi").value = "";
+    const dungAI = (S.ai?.che_do_tao || "ai") === "ai";
+    await taiDsPhim(); await moPhim(r.ten, 1, dungAI);
+    if (dungAI) {
+      $("#ai-cot")?.focus();
+      bao(S.ai?.co_key ? "Đã tạo phim. Gõ ý tưởng kịch bản rồi bấm Bắt đầu viết" : "Đã tạo phim. Cài đặt AI một lần để dùng AI viết");
+    } else { $("#o-soan")?.focus(); bao("Đã tạo phim từ kịch bản mẫu"); }
+  } catch (err) { bao(err.message, true); }
+});
+
+// ============================================================ thanh bước
+function tinhBuoc(i) {
+  const c = S.cur;
+  switch (i) {
+    case 1: { const n = soLoi(), d = daDuyet(); return { xong: !n && S.kt.so_thoai > 0 && d, can: n > 0, chu: n ? `${n} lỗi cần sửa` : `${d ? "Đã duyệt" : "Chờ duyệt"}, ${S.kt.so_thoai} câu thoại, ${S.kt.so_hanh_dong} hành động` }; }
+    case 2: return { xong: c.giong === "xong", can: c.giong === "cu", chu: c.giong === "xong" ? "Đủ giọng đọc" : c.giong === "cu" ? "Kịch bản đã đổi, cần lồng lại" : "Chưa lồng tiếng" };
+    case 3: return { xong: daNap(), chu: daNap() ? "Studio đã nạp lúc " + gio(S.studio.da_nap_luc) : "Chưa nạp bản mới nhất" };
+    case 4: return { xong: c.quay, chu: c.quay ? "Đã quay lúc " + gio(c.quay_luc) : "Chưa quay" };
+    case 5: return { xong: !!(c.video || c.video_doc), chu: c.video || c.video_doc ? "Video đã sẵn sàng" : "Chưa có video" };
+    case 6: return { xong: c.sb?.so_anh > 0 && c.sb.ok >= c.sb.so_anh, can: c.sb?.sua > 0, chu: c.sb?.so_anh ? `${c.sb.ok}/${c.sb.so_anh} shot đã duyệt${c.sb.sua ? `, ${c.sb.sua} cần sửa` : ""}` : "Chụp và duyệt từng shot" };
+    case 7: return { xong: !!c.edit_luu, chu: c.edit_luu ? tomEdit(c.edit) : "Phụ đề, cắt đoạn, nhạc" };
+  }
+}
+function veBuoc() {
+  $("#buoc-ds").innerHTML = BUOC.map(([i, t], k) => {
+    const s = tinhBuoc(i);
+    return `<li><button class="buoc ${s.xong ? "xong" : ""}" data-buoc="${i}" ${S.buoc === i ? 'aria-current="step"' : ""}>
+      ${s.xong ? '<span class="dau-xong" aria-label="Xong">✓</span>' : s.can ? '<span class="dau-can" aria-label="Cần làm">!</span>' : ""}
+      <span class="so">Bước ${k + 1}</span><span class="ten">${t}</span><span class="tinh">${esc(s.chu)}</span></button></li>`;
+  }).join("");
+}
+$("#buoc-ds").addEventListener("click", async e => {
+  const b = e.target.closest(".buoc"); if (!b) return;
+  if (S.ban !== S.banLuu) await luu();
+  S.buoc = +b.dataset.buoc; veBuoc(); veOLam(); veChen();
+});
+
+// ---------- xoá phim (chuyển vào thùng rác)
+$("#nut-xoa").addEventListener("click", async () => {
+  if (!S.cur) return;
+  const ten = S.cur.ten, td = $("#tieu-de").textContent;
+  if (!confirm(`Xoá phim “${td}”?\n\nKịch bản, giọng đọc và video của phim sẽ được chuyển vào thư mục Tool\\thung_rac. Muốn lấy lại thì chép từ đó ra.`)) return;
+  try {
+    clearTimeout(henL);
+    const r = await api("/api/xoa", { ten });
+    S.cur = null; S.ban = S.banLuu = null;
+    localStorage.removeItem("cot-" + ten);
+    await taiDsPhim();
+    if (S.phim.length) await moPhim(S.phim[0].ten); else { veDsPhim(); veTatCa(); veChen(); }
+    bao("Đã xoá, bản sao nằm trong " + r.thung_rac);
+  } catch (err) { bao(err.message, true); }
+});
+
+// ---------- nút làm phim tự động + ô tiến độ chung
+$("#nut-tu-dong").addEventListener("click", () => chayViec("tu-dong"));
+function veViecTong() {
+  const o = $("#viec-tong"), v = S.viec;
+  const nut = $("#nut-tu-dong");
+  if (nut) {
+    nut.disabled = !!(S.viec?.dang_chay) || soLoi() > 0 || !daDuyet();
+    nut.title = !daDuyet() ? "Duyệt kịch bản ở bước 1 trước" : "";
+  }
+  if (!S.cur || !v || v.ten !== "tu-dong" || v.phim !== S.cur.ten || (!v.dang_chay && Date.now() / 1000 - (v.xong_luc || 0) > 30)) { o.innerHTML = ""; return; }
+  let buoc = 0;
+  for (const l of v.log) { const m = l.match(/^== (\d)\/4/); if (m) buoc = +m[1]; }
+  const tom = v.dang_chay ? `<div class="trang-viec"><span class="quay-vong"></span>Đang làm phim tự động: ${["", "lồng tiếng", "nạp vào Studio", "quay", "dựng video"][buoc] || "chuẩn bị"}</div>`
+    : v.loi ? `<div class="trang-viec" style="color:var(--do)">Dừng lại: ${esc(v.loi)}</div>`
+    : `<div class="trang-viec" style="color:var(--xanh)">Đã làm xong phim.</div>`;
+  const vach = [1, 2, 3, 4].map(i => `<span class="${i < buoc || (!v.dang_chay && !v.loi) ? "xong" : i === buoc ? "dang" : ""}"></span>`).join("");
+  const nhanPlay = v.log.some(l => l.includes("Hãy bấm Play")) && v.dang_chay && !v.log.some(l => l.includes("Phim bat dau"));
+  o.innerHTML = `<div class="bang">${tom}<div class="tien-do">${vach}</div>
+    ${nhanPlay ? '<div class="cho-play" style="margin-top:14px"><span class="cham-do"></span>Bấm Play trong Roblox Studio</div>' : ""}
+    <div class="nhat-ky" id="nk-tong">${esc(v.log.join("\n"))}</div></div>`;
+  const nk = $("#nk-tong"); nk.scrollTop = nk.scrollHeight;
+}
+
+function veTatCa() {
+  $("#chua-chon").classList.toggle("an", !!S.cur);
+  $("#co-phim").classList.toggle("an", !S.cur);
+  if (!S.cur) return;
+  const m = S.ban.match(/^\s*C[ảa]nh\s*:\s*(.+)$/mi);
+  $("#tieu-de").textContent = m ? m[1].trim() : S.cur.ten;
+  $("#ten-tep").textContent = "kich_ban\\" + S.cur.ten + ".txt";
+  veBuoc(); veOLam(); veChen(); veViecTong();
+}
+
+// ============================================================ BƯỚC 1: KỊCH BẢN
+function toMau(dong) {
+  const tr = dong.trim();
+  if (tr.startsWith("#")) return `<span class="${/\[\s*b[ốo]i c[ảa]nh\s*\]/i.test(tr) || /chuy[ểe]n b[ốo]i c[ảa]nh/i.test(tr) ? "t-boicanh" : "t-ghichu"}">${esc(dong)}</span>`;
+  let m = dong.match(/^(\s*)(\+?)(\s*)(.*)$/);
+  let [, sp1, cong, sp2, than] = m;
+  let dau = esc(sp1) + (cong ? '<span class="t-cung">+</span>' : "") + esc(sp2);
+  let k = than.match(/^([^:>]*?)(\s*>\s*)(.*)$/);
+  if (k) {
+    const mau = mauNV(k[1]);
+    const ten = mau ? `<span style="color:${mau}">${esc(k[1])}</span>` : `<span class="t-sai">${esc(k[1])}</span>`;
+    return dau + ten + `<span class="t-mui">${esc(k[2])}</span><span class="t-hd">${esc(k[3])}</span>`;
+  }
+  k = than.match(/^([^:]*?)(\s*:\s*)(.*)$/);
+  if (k) {
+    const kk = khongDau(k[1]);
+    const cls = { camera: "t-kcam", "may quay": "t-kcam", canh: "t-kcanh", "tieu de": "t-kcanh", cho: "t-kcho", doi: "t-kcho" }[kk];
+    if (cls) return dau + `<span class="${cls}">${esc(k[1] + k[2] + k[3])}</span>`;
+    const mau = mauNV(k[1]);
+    const ten = mau ? `<span style="color:${mau}">${esc(k[1])}</span>` : `<span class="t-sai">${esc(k[1])}</span>`;
+    const c = k[3].match(/^(\(.*?\))(.*)$/);
+    const loi = c ? `<span class="t-cx">${esc(c[1])}</span>${esc(c[2])}` : esc(k[3]);
+    return dau + ten + `<span class="t-mui">${esc(k[2])}</span>` + loi;
+  }
+  return esc(dong);
+}
+
+function veSoan() {
+  const dongs = S.ban.split("\n");
+  const theoDong = {};
+  for (const l of S.kt?.loi || []) if (!theoDong[l.dong] || l.muc === "loi") theoDong[l.dong] = l.muc;
+  $("#to-mau").innerHTML = dongs.map((d, i) => `<div class="dong ${theoDong[i + 1] || ""}">${toMau(d) || "&#8203;"}</div>`).join("");
+  // số dòng khớp chiều cao từng dòng (dòng dài tự xuống hàng)
+  const cao = [...$("#to-mau").children].map(e => e.offsetHeight);
+  $("#le").innerHTML = cao.map((h, i) => `<div style="height:${h}px" class="${theoDong[i + 1] === "loi" ? "co-loi" : theoDong[i + 1] ? "co-cb" : ""}">${i + 1}</div>`).join("");
+  const ta = $("#o-soan");
+  ta.style.height = $("#to-mau").offsetHeight + "px";
+}
+function veVanDe() {
+  const ds = S.kt?.loi || [];
+  const thieuBC = (S.kt?.canh || []).filter(c => !c.co_khai_bao).length;
+  $("#van-de").innerHTML = (thieuBC ? `<div class="sua-nhanh"><span>${thieuBC} cảnh chưa ghi bối cảnh.</span>
+      <button type="button" class="nut nho" data-lam="bo-sung-bc">Tự thêm bối cảnh cho từng cảnh</button></div>` : "")
+    + ds.slice(0, 40).map(l =>
+    `<button class="${l.muc}" data-dong="${l.dong}"><span class="sd">Dòng ${l.dong}</span><span>${esc(l.noi_dung)}</span></button>`).join("");
+  veMach();
+  const bc = S.kt?.boi_canh?.length ? `Bối cảnh: ${S.kt.boi_canh.join(", ")}. ` : "Chưa khai báo bối cảnh, phim sẽ diễn ở sân vách đá. ";
+  $("#tom-tat").textContent = ds.some(l => l.muc !== "thong_tin") ? "" : `Không có lỗi. ${S.kt.so_thoai} câu thoại, ${S.kt.so_hanh_dong} hành động. ${bc}`;
+}
+function veTrangLuu() {
+  const el = $("#luu-chu"); if (!el) return;
+  const chua = S.ban !== S.banLuu;
+  el.textContent = chua ? "Chưa lưu" : "Đã lưu";
+  el.className = "luu" + (chua ? " chua" : "");
+  veDuyet();
+}
+
+// ---------- khung "Nhờ AI viết" (dùng cấu hình đã lưu trong thẻ Cài đặt)
+const tenNguon = cd => cd.loai === "gemini" ? "Gemini trực tiếp" : (cd.url || "").replace(/^https?:\/\//, "");
+const GOP_Y = ["Viết chi tiết hơn", "Gay cấn hơn", "Hài hước hơn", "Thêm hành động, bớt thoại", "Rút ngắn lại", "Kết bất ngờ hơn", "Thoại tự nhiên hơn"];
+function veChat() {
+  const ds = S.cur.ai_chat || [];
+  if (!ds.length) return '<p class="nho" style="margin:0">Chưa có trao đổi nào. Gõ điều muốn đổi rồi bấm Sửa kịch bản, hoặc bấm Hỏi ý kiến để AI nhận xét mà không đổi gì.</p>';
+  return ds.slice(-30).map(c => `<div class="tin ${c.vai}"><span>${esc(c.chu)}</span><small>${c.luc ? gio(c.luc) : ""}</small></div>`).join("");
+}
+function veAI() {
+  const cd = S.ai || {};
+  const ai = S.viec?.dang_chay && ["ai-viet", "ai-sua"].includes(S.viec.ten) && S.viec.phim === S.cur.ten;
+  const ban = S.viec?.dang_chay;
+  const yc = S.cur.ai_yeu_cau || {};
+  const daViet = !!yc.cot_truyen;
+  const cot = localStorage.getItem("cot-" + S.cur.ten) ?? yc.cot_truyen ?? "";
+  if (!S.aiDoDai && yc.do_dai) S.aiDoDai = yc.do_dai;
+  const nguon = cd.co_key
+    ? `<div class="hang nho">Dùng model <b style="color:var(--muc)">${esc(cd.model)}</b> qua ${esc(tenNguon(cd))}.
+         <button class="nut-xoa" data-mo-cai style="padding:4px 6px">Đổi trong Cài đặt</button></div>`
+    : `<div class="bao cho" style="justify-content:space-between">Chưa cài đặt AI: cần địa chỉ gateway và khoá, làm một lần trong thẻ Cài đặt.
+         <button class="nut nho" data-mo-cai>Mở Cài đặt</button></div>`;
+  return `<section class="ai" id="ai">
+    <label class="ai-dau" for="ai-cot"><span class="sao" aria-hidden="true">✦</span>Thêm ý tưởng kịch bản</label>
+    <div class="ai-than">
+      <p class="nho" style="margin:0">Viết bộ khung: ai, ở đâu, chuyện gì xảy ra, kết thúc thế nào. AI sẽ triển khai thành kịch bản đầy đủ.</p>
+      <textarea id="ai-cot" style="min-height:${daViet ? 72 : 120}px" placeholder="Ví dụ: Trong giờ ra chơi, Duke giấu cặp sách của Luna lên nóc tủ. Max và Blaze điều tra theo dấu vết, Tank bị nghi oan. Cuối cùng Max tìm ra cặp sách nhờ chiếc lông vũ Duke đánh rơi, Duke bị cô giáo phạt quét lớp.">${esc(cot)}</textarea>
+      <div class="hang">
+        <span class="nho" style="font-weight:600;color:var(--muc)">Độ dài</span>
+        <div class="doan" id="ai-do-dai">
+          ${[["ngan", "Ngắn, 1 phút"], ["vua", "Vừa, 2-3 phút"], ["dai", "Dài, 4-5 phút"], ["dai8", "5-8 phút"], ["dai13", "8-13 phút"]].map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${(S.aiDoDai || "vua") === k}">${t}</button>`).join("")}
+          <button type="button" data-k="tu" aria-pressed="${(S.aiDoDai || "").startsWith("tu:")}">${(S.aiDoDai || "").startsWith("tu:") ? "Tùy chỉnh: " + S.aiDoDai.slice(3) + " phút" : "Tùy chỉnh"}</button>
+        </div>
+        <span class="tu-chinh ${(S.aiDoDai || "").startsWith("tu:") ? "" : "an"}" id="ai-tu-chinh">
+          từ <input type="number" id="ai-tu" min="1" max="30" value="${(S.aiDoDai || "").match(/^tu:(\d+)/)?.[1] || 3}" aria-label="Từ số phút">
+          tới <input type="number" id="ai-toi" min="1" max="30" value="${(S.aiDoDai || "").match(/-(\d+)$/)?.[1] || 6}" aria-label="Tới số phút"> phút
+        </span>
+      </div>
+      <div class="hang">
+        <button class="nut ai-nut" id="ai-viet" ${!cd.co_key || ban ? "disabled" : ""}>${daViet ? "Viết lại từ đầu" : "Bắt đầu viết"}</button>
+        <span class="nho">Viết xong, trò chuyện với AI ở ô ngay dưới kịch bản để sửa tiếp.</span>
+      </div>
+      ${nguon}
+      ${veDich(cd, ban)}
+    </div>
+  </section>`;
+}
+// ô chuyển kịch bản (tiếng Việt, đã duyệt) sang ngôn ngữ khác -> phim mới <tên>_<mã>
+function veDich(cd, ban) {
+  const nn = cd.ngon_ngu || [];
+  const banDich = (S.ban || "").match(/^#\s*Ngôn ngữ\s*:\s*([a-z]{2,3})/m);
+  const tu = (S.ban || "").match(/^#\s*Dịch từ phim\s*:\s*(\S+)/m);
+  if (banDich) {
+    const ten = (nn.find(x => x[0] === banDich[1]) || [, banDich[1]])[1];
+    return `<div class="dich"><b class="dich-ten">Ngôn ngữ</b>
+      <p class="nho" style="margin:0">Đây là bản ${esc(ten)}${tu ? ` dịch từ phim <b>${esc(tu[1])}</b>` : ""}. Lồng tiếng sẽ dùng giọng ${esc(ten)}.
+      Muốn sửa nội dung thì sửa bản tiếng Việt rồi dịch lại.</p></div>`;
+  }
+  const chon = localStorage.getItem("ngon-ngu") || "en";
+  const tat = !cd.co_key || ban || !S.cur.duyet;
+  return `<div class="dich"><label class="dich-ten" for="ai-nn">Chuyển sang ngôn ngữ</label>
+    <div class="hang">
+      <select id="ai-nn">${nn.map(([k, t]) => `<option value="${k}" ${k === chon ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
+      <button class="nut ai-nut" id="ai-dich" ${tat ? "disabled" : ""}>Dịch kịch bản</button>
+    </div>
+    <p class="nho" style="margin:0">${S.cur.duyet
+      ? `Bản tiếng Việt giữ nguyên. Bản dịch thành phim mới “${esc(S.cur.ten)}_${esc(chon)}”, đã duyệt sẵn, lồng tiếng bằng giọng của ngôn ngữ đó.`
+      : "Duyệt kịch bản tiếng Việt trước, rồi mới dịch."}</p></div>`;
+}
+// ---------- ô trò chuyện với AI, nằm ngay dưới kịch bản
+function veChatKB() {
+  const cd = S.ai || {};
+  const ban = S.viec?.dang_chay;
+  const dang = ban && ["ai-sua", "ai-hoi", "ai-viet"].includes(S.viec.ten) && S.viec.phim === S.cur.ten ? S.viec.ten : null;
+  const tat = !cd.co_key || ban ? "disabled" : "";
+  return `<section class="chat chat-kb" id="chat-kb" aria-label="Trò chuyện với AI về kịch bản">
+    <div class="chat-dau"><b>Trò chuyện với AI về kịch bản</b>
+      ${cd.co_key ? `<span class="nho">${esc(cd.model || "")}</span>` : `<button class="nut nho" data-mo-cai>Cài đặt AI</button>`}</div>
+    <div class="chat-ds" id="chat-ds">${veChat()}</div>
+    <div class="chip-ds" id="ai-goi-y">
+      <button class="chip chip-dam" data-lam="thieu" ${tat}>Bổ sung chỗ còn thiếu</button>
+      <button class="chip chip-dam" data-lam="mach" ${tat}>Cho các cảnh nối mạch hơn</button>
+      <button class="chip chip-dam" data-lam="nhan-xet" ${tat}>Nhận xét kịch bản</button>
+      ${GOP_Y.map(g => `<button class="chip" data-g="${esc(g)}" ${tat}>${esc(g)}</button>`).join("")}</div>
+    <form class="chat-go" id="ai-form">
+      <textarea id="ai-yeu-cau" rows="2" placeholder="Ví dụ: cảnh 3 hơi dài, cắt bớt; cho Luna xuất hiện từ cảnh 1; đoạn Duke đổ lỗi có hay chưa?" ${!cd.co_key ? "disabled" : ""}></textarea>
+      <div class="chat-nut">
+        <button class="nut nho" type="button" id="ai-hoi" ${tat} title="AI trả lời bằng lời, không đổi kịch bản">${dang === "ai-hoi" ? "Đang trả lời…" : "Hỏi ý kiến"}</button>
+        <button class="nut nho ai-nut" type="submit" ${tat} title="AI sửa thẳng vào kịch bản, bản cũ vẫn giữ để quay lại">${dang === "ai-sua" ? "Đang sửa…" : "Sửa kịch bản"}</button>
+      </div>
+    </form>
+    <div id="viec-o"></div>
+  </section>`;
+}
+function ganChatKB() {
+  const o = $("#chat-kb"); if (!o) return;
+  const go = $("#ai-yeu-cau");
+  $("#ai-goi-y").onclick = e => {
+    const b = e.target.closest("button"); if (!b || b.disabled) return;
+    if (b.dataset.lam === "thieu") {
+      const ds = (S.kt?.loi || []).filter(l => l.muc !== "thong_tin").slice(0, 25);
+      guiAI("ai-sua", { yeu_cau: "Kiểm tra và bổ sung những phần kịch bản còn thiếu: mỗi cảnh có dòng “# Bối cảnh:”, cảnh đánh số đúng thứ tự, "
+        + "có tiêu đề mở đầu và dòng kết, nơi chốn đúng bối cảnh, các cảnh nối tiếp nhau liền mạch."
+        + (ds.length ? " Chương trình kiểm tra đang báo: " + ds.map(l => `dòng ${l.dong}: ${l.noi_dung}`).join("; ") : "") });
+      return;
+    }
+    if (b.dataset.lam === "mach") {
+      guiAI("ai-sua", { yeu_cau: "Đọc lại toàn bộ và sửa cho các cảnh nối mạch thành một câu chuyện xuyên suốt: cảnh sau bắt đầu đúng chỗ cảnh trước kết thúc, "
+        + "khi đổi bối cảnh thì có lý do đi và cho thấy đã tới nơi, chuyện ở cảnh trước được nhắc lại hoặc giải quyết ở cảnh sau. Giữ nguyên những chỗ đã ổn." });
+      return;
+    }
+    if (b.dataset.lam === "nhan-xet") {
+      guiAI("ai-hoi", { yeu_cau: "Nhận xét kịch bản này: cảnh nào chưa hay, chỗ nào thiếu hoặc chưa liền mạch, nên sửa gì trước?" });
+      return;
+    }
+    if (b.dataset.g) { go.value = (go.value.trim() ? go.value.trim() + ", " : "") + b.dataset.g.toLowerCase(); go.focus(); }
+  };
+  const gui = viec => {
+    const yc = go.value.trim();
+    if (!yc) { go.focus(); return; }
+    go.value = "";
+    guiAI(viec, { yeu_cau: yc });
+  };
+  $("#ai-form").onsubmit = e => { e.preventDefault(); gui("ai-sua"); };
+  $("#ai-hoi").onclick = () => gui("ai-hoi");
+  go.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); gui("ai-sua"); } });
+  const ds = $("#chat-ds"); ds.scrollTop = ds.scrollHeight;
+}
+function veChatKBlai() {
+  const o = $("#chat-kb"); if (!o) return;
+  const giu = $("#ai-yeu-cau")?.value || "";
+  o.outerHTML = veChatKB(); ganChatKB(); veViec();
+  if (giu && $("#ai-yeu-cau")) $("#ai-yeu-cau").value = giu;
+}
+// ---------- mạch truyện: thứ tự các cảnh và bối cảnh của từng cảnh
+function veMach() {
+  const o = $("#mach"); if (!o) return;
+  const ds = S.kt?.canh || [];
+  if (!ds.length) { o.innerHTML = `<span class="nho">Chưa chia cảnh. Chia bằng dòng “# ----- CẢNH 1: TÊN CẢNH -----”, dòng dưới ghi “# Bối cảnh: …”.</span>`; return; }
+  // mỗi trang 5 cảnh; ô nhỏ dưới cảnh cuối để sang 5 cảnh tiếp theo
+  const soTrang = Math.ceil(ds.length / 5);
+  if (S.machPhim !== S.cur.ten) { S.machPhim = S.cur.ten; S.machTrang = 0; S.machSo = ds.length; }
+  if (ds.length > S.machSo && Math.ceil(S.machSo / 5) < soTrang) S.machTrang = soTrang - 1;  // vừa có thêm cảnh mới: mở trang chứa chúng
+  S.machSo = ds.length;
+  S.machTrang = Math.min(Math.max(S.machTrang || 0, 0), soTrang - 1);
+  const dau = S.machTrang * 5, trang = ds.slice(dau, dau + 5);
+  const o5 = (i, j) => `cảnh ${i}${j > i ? "–" + j : ""}`;
+  const sau = ds.length > dau + 5
+    ? `<button type="button" class="mach-sang" data-trang="${S.machTrang + 1}">5 cảnh tiếp theo: ${o5(dau + 6, Math.min(dau + 10, ds.length))}</button>`
+    : `<button type="button" class="mach-sang" data-lam="viet-tiep" ${!S.ai?.co_key || S.viec?.dang_chay ? "disabled" : ""}
+         title="AI viết tiếp 5 cảnh nối mạch với cảnh ${ds.length}">Viết tiếp 5 cảnh: ${o5(ds.length + 1, ds.length + 5)}</button>`;
+  const truocNut = S.machTrang > 0
+    ? `<button type="button" class="mach-sang" data-trang="${S.machTrang - 1}">5 cảnh trước: ${o5(dau - 4, dau)}</button>` : "";
+  o.innerHTML = `<b class="mach-ten">Mạch truyện</b><ol>` + trang.map((c, k) => {
+    const truoc = ds[dau + k - 1];
+    const doi = truoc && c.boi_canh !== truoc.boi_canh;
+    return `<li><button type="button" data-dong="${c.dong}" class="${c.co_khai_bao ? "" : "thieu"}" title="${esc(c.nhan_vat.join(", "))}, ${c.so_thoai} câu thoại">
+      <span class="so">Cảnh ${c.so}</span><span class="ten">${esc(c.ten || "Chưa đặt tên")}</span>
+      <span class="bc">${doi ? "→ " : ""}${c.co_khai_bao ? esc(c.boi_canh || "") : "Chưa ghi bối cảnh"}</span></button></li>`;
+  }).join("") + `</ol>
+    <div class="mach-trang">${soTrang > 1 ? `<span class="nho">Trang ${S.machTrang + 1}/${soTrang}</span>` : ""}${truocNut}${sau}</div>`;
+}
+function vietTiep5() {
+  const ds = S.kt?.canh || [];
+  const n = ds.length;
+  guiAI("ai-sua", { yeu_cau: `Viết tiếp 5 cảnh mới (CẢNH ${n + 1} đến CẢNH ${n + 5}) nối mạch ngay sau cảnh ${n}`
+    + (ds[n - 1] ? ` “${ds[n - 1].ten}” (bối cảnh ${ds[n - 1].boi_canh})` : "")
+    + `: cảnh ${n + 1} bắt đầu đúng chỗ cảnh ${n} kết thúc, câu chuyện tiếp tục phát triển thêm tình huống mới, cao trào rồi kết. `
+    + `Mỗi cảnh mới có dòng “# ----- CẢNH n: TÊN -----” và “# Bối cảnh: …”; cần nơi mới thì thêm khối # [BỐI CẢNH] ở đầu kịch bản. `
+    + `Giữ nguyên các cảnh 1 đến ${n}, chỉ chuyển dòng kết “Cảnh: HẾT” xuống cuối cảnh ${n + 5}.` });
+}
+async function boSungBoiCanh() {
+  try {
+    const r = await api("/api/bo-sung-boi-canh", { van_ban: S.ban });
+    if (!r.so_them) { bao("Cảnh nào cũng đã có bối cảnh"); return; }
+    const ta = $("#o-soan"); ta.value = r.van_ban; ta.dispatchEvent(new Event("input"));
+    bao(`Đã thêm bối cảnh cho ${r.so_them} cảnh`);
+  } catch (err) { bao(err.message, true); }
+}
+async function xoaKetQua() {
+  if (!confirm(`Xoá kết quả AI và quay về bản ${S.cur.phien_ban_cuoi || "trước đó"}?\nBản đang có được cất vào thư mục thung_rac.`)) return;
+  try {
+    clearTimeout(henL);
+    S.cur = await api("/api/hoan-tac", { ten: S.cur.ten });
+    S.ban = S.banLuu = S.cur.van_ban; S.kt = S.cur.kiem_tra;
+    veTatCa(); bao("Đã xoá kết quả AI, quay về bản trước");
+  } catch (err) { bao(err.message, true); }
+}
+async function guiAI(viec, than) {
+  if (S.ban !== S.banLuu) await luu();
+  try {
+    await api("/api/viec", { viec, ten: S.cur.ten, ...than });
+    S.viec = { ten: viec, phim: S.cur.ten, dang_chay: true, log: [] };
+    S.cur.ai_chat = [...(S.cur.ai_chat || []), { vai: "ban", chu: than.yeu_cau || (S.cur.ai_yeu_cau?.cot_truyen ? "Viết lại từ đầu: " : "Viết kịch bản: ") + (than.cot_truyen || ""), luc: Date.now() / 1000 }];
+    veAIlai(); veDuyet();
+  } catch (err) { bao(err.message, true); }
+}
+function ganAI() {
+  const ai = $("#ai"); if (!ai) return;
+  $("#ai-cot").addEventListener("input", e => localStorage.setItem("cot-" + S.cur.ten, e.target.value));
+  const tuChinh = () => {
+    let a = Math.round(+$("#ai-tu").value || 1), b = Math.round(+$("#ai-toi").value || a);
+    a = Math.min(Math.max(a, 1), 30); b = Math.min(Math.max(b, 1), 30);
+    if (a > b) [a, b] = [b, a];
+    S.aiDoDai = `tu:${a}-${b}`;
+    const nut = $('#ai-do-dai [data-k="tu"]'); if (nut) nut.textContent = `Tùy chỉnh: ${a}-${b} phút`;
+  };
+  $("#ai-do-dai").onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("#ai-do-dai").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    const tu = b.dataset.k === "tu";
+    $("#ai-tu-chinh").classList.toggle("an", !tu);
+    if (tu) { tuChinh(); $("#ai-tu").focus(); } else S.aiDoDai = b.dataset.k;
+  };
+  $("#ai-tu").oninput = $("#ai-toi").oninput = tuChinh;
+  const nn = $("#ai-nn");
+  if (nn) nn.onchange = () => { localStorage.setItem("ngon-ngu", nn.value); veAIlai(); };
+  const dich = $("#ai-dich");
+  if (dich) dich.onclick = async () => {
+    const ma = $("#ai-nn").value, ten = $("#ai-nn").selectedOptions[0].textContent;
+    if (S.phim?.some?.(p => p.ten === `${S.cur.ten}_${ma}`)
+        && !confirm(`Đã có bản ${ten} (“${S.cur.ten}_${ma}”). Dịch lại và thay bản đó? Bản cũ vẫn được cất lại.`)) return;
+    if (S.ban !== S.banLuu) await luu();
+    try {
+      await api("/api/viec", { viec: "ai-dich", ten: S.cur.ten, ngon_ngu: ma });
+      S.viec = { ten: "ai-dich", phim: S.cur.ten, dang_chay: true, log: [] };
+      veAIlai();
+    } catch (err) { bao(err.message, true); }
+  };
+  $("#ai-viet").onclick = () => {
+    const cot = $("#ai-cot").value.trim();
+    if (cot.length < 15) { bao("Hãy viết ý tưởng kịch bản trước", true); $("#ai-cot").focus(); return; }
+    if (S.cur.ai_yeu_cau?.cot_truyen && !confirm("Viết lại toàn bộ kịch bản từ đầu? Bản hiện tại vẫn được giữ, bấm Xoá kết quả AI để quay lại.")) return;
+    guiAI("ai-viet", { cot_truyen: cot, do_dai: S.aiDoDai || "vua" });
+  };
+}
+function veAIlai() {
+  const ai = $("#ai"); if (!ai) return;
+  ai.outerHTML = veAI(); ganAI();
+  veChatKBlai();
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-mo-cai]")) moKhu("cai"); });
+
+// ============================================================ CÀI ĐẶT
+async function taiModel(sel) {
+  if (!sel) return;
+  try {
+    if (!S.aiModels) S.aiModels = (await api("/api/ai-model")).ds;
+    const ds = S.aiModels.includes(S.ai.model) ? S.aiModels : [S.ai.model, ...S.aiModels];
+    // chia nhóm theo hãng / đời model
+    const nhom = m => {
+      const x = m.toLowerCase();
+      if (x.startsWith("codex")) return "ChatGPT (Codex)";
+      let k = x.match(/^gemini-(\d+(?:\.\d+)?)/); if (k) return "Gemini " + k[1];
+      k = x.match(/^gpt-?(\d+(?:\.\d+)?)/); if (k) return "GPT " + k[1];
+      if (x.startsWith("gpt") || /^o\d/.test(x)) return "GPT";
+      if (x.startsWith("claude")) return "Claude";
+      if (x.startsWith("deepseek")) return "DeepSeek";
+      if (x.startsWith("grok")) return "Grok";
+      if (x.startsWith("qwen")) return "Qwen";
+      return "Khác";
+    };
+    const nhoms = {};
+    for (const m of ds) (nhoms[nhom(m)] ||= []).push(m);
+    const thuTu = Object.keys(nhoms).sort((a, b) => (a === "Khác") - (b === "Khác") || b.localeCompare(a, "vi", { numeric: true }));
+    sel.innerHTML = thuTu.map(g => `<optgroup label="${esc(g)}">${nhoms[g].map(m => `<option value="${esc(m)}" ${m === S.ai.model ? "selected" : ""}>${esc(m)}</option>`).join("")}</optgroup>`).join("");
+    sel.disabled = false;
+  } catch (err) { bao("Không lấy được danh sách model: " + err.message, true); }
+}
+function veCaiDat() {
+  const cd = S.ai || {};
+  const gw = cd.loai !== "gemini";
+  const sua = !cd.co_key || S.doiKhoa;
+  const dangSua = $("#cai-mau-vb")?.value;
+  $("#cai-than").innerHTML = `
+    <section class="bang o-lam cai-muc">
+      <h3>AI viết kịch bản</h3>
+      <p class="goi-y">Cài một lần. Từ đó nút “Bắt đầu viết” trong mọi phim đều dùng cấu hình này.</p>
+      <div class="lua-chon">
+        <span>Nguồn AI</span>
+        <div class="doan" id="cai-loai">
+          <button type="button" data-loai="gateway" aria-pressed="${gw}">Gateway (chuẩn OpenAI)</button>
+          <button type="button" data-loai="gemini" aria-pressed="${!gw}">Gemini trực tiếp</button>
+        </div>
+        ${gw ? `<label for="cai-url">Địa chỉ gateway</label>
+          <input class="o-nhap" id="cai-url" value="${esc(cd.url || "https://api.ahiep.com/v1")}" ${sua ? "" : "readonly"}>` : ""}
+        <label for="cai-khoa">Khoá API</label>
+        ${sua ? `<div class="hang"><input class="o-nhap" type="password" id="cai-khoa" autocomplete="off" placeholder="${gw ? "Dán khoá API của gateway" : "Dán khoá Gemini API"}">
+            <button class="nut nho chinh" id="cai-luu-khoa">Lưu và kiểm tra</button>
+            ${cd.co_key ? '<button class="nut nho" id="cai-huy">Huỷ</button>' : ""}</div>`
+          : `<div class="hang"><span class="duong-dan">••••••••${esc(cd.key_cuoi)}</span>
+            <button class="nut nho" id="cai-doi">Đổi địa chỉ hoặc khoá</button></div>`}
+        ${sua ? `<span></span><span class="nho-cai">${gw ? "Khoá lấy trong trang quản lý của gateway (mục API key hoặc Token)."
+          : 'Lấy khoá miễn phí ở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.'} Khoá chỉ lưu trên máy này, trong file Tool\\cai_dat.json.</span>` : ""}
+        <label for="cai-model">Model</label>
+        <div><select id="cai-model" ${cd.co_key ? "" : "disabled"}><option>${esc(cd.model || "")}</option></select></div>
+        <span></span><span class="nho-cai">${cd.co_key ? "Model nhanh (flash) viết trong vài chục giây; model lớn (pro, codex) viết kỹ hơn nhưng lâu hơn." : "Lưu khoá xong mới chọn được model."}</span>
+      </div>
+    </section>
+    <section class="bang o-lam cai-muc" id="cai-giong">${htmlCaiGiong()}</section>
+    <section class="bang o-lam cai-muc" id="cai-mau">
+      <h3>Kịch bản mẫu</h3>
+      <p class="goi-y">AI luôn viết theo đúng bố cục và cách viết của mẫu này. Phim mới cũng bắt đầu từ mẫu này. Sửa trực tiếp bên dưới hoặc tải file .txt lên, rồi bấm Lưu mẫu.</p>
+      <div class="hang" style="margin-bottom:12px">
+        <label class="nut nho" for="cai-mau-tep" style="cursor:pointer">Tải file .txt lên</label>
+        <input type="file" id="cai-mau-tep" accept=".txt,text/plain" class="an">
+        <button class="nut nho chinh" id="cai-mau-luu" disabled>Lưu mẫu</button>
+        <button class="nut-xoa" id="cai-mau-goc" style="margin-left:auto">Khôi phục mẫu gốc</button>
+      </div>
+      <textarea id="cai-mau-vb" class="o-mau" spellcheck="false" aria-label="Nội dung kịch bản mẫu"></textarea>
+      <div id="cai-mau-kt" class="nho-cai" style="margin-top:10px"></div>
+    </section>
+    <section class="bang o-lam cai-muc">
+      <h3>Khi tạo phim mới</h3>
+      <p class="goi-y">Phim mới luôn bắt đầu từ kịch bản mẫu. Chọn cách bạn thường viết để giao diện mở sẵn đúng chỗ.</p>
+      <div class="doan" id="cai-che-do">
+        <button type="button" data-v="ai" aria-pressed="${cd.che_do_tao !== "tay"}">Nhờ AI viết</button>
+        <button type="button" data-v="tay" aria-pressed="${cd.che_do_tao === "tay"}">Tự viết từ mẫu</button>
+      </div>
+      <p class="nho-cai" style="margin:10px 0 0">${cd.che_do_tao !== "tay" ? "Tạo phim xong, con trỏ đặt sẵn trong ô Thêm ý tưởng kịch bản." : "Tạo phim xong, con trỏ đặt sẵn trong ô soạn kịch bản."}</p>
+    </section>
+    <section class="bang o-lam cai-muc" id="cai-cn">${htmlCaiCn()}</section>`;
+  ganCaiDat();
+  taiMau().then(() => {   // giữ phần mẫu đang sửa dở khi khung cài đặt vẽ lại
+    if (dangSua != null && dangSua !== S.mauBan) { $("#cai-mau-vb").value = dangSua; $("#cai-mau-luu").disabled = false; }
+  });
+  if (cd.co_key) taiModel($("#cai-model"));
+  taiClone().then(() => { if ($("#cai-giong")) $("#cai-giong").innerHTML = htmlCaiGiong(); });
+}
+// ---------- cập nhật online (GitHub Releases)
+async function kiemTraCapNhat(moi) {
+  try { S.cn = await api("/api/cap-nhat" + (moi ? "?moi=1" : "")); }
+  catch (err) { S.cn = { loi: err.message }; }
+  veNutCn();
+  if ($("#hop-cn").open) veHopCn();
+  if ($("#cai-cn")) $("#cai-cn").innerHTML = htmlCaiCn();
+}
+function veNutCn() {
+  const moi = !!S.cn?.co_ban_moi;
+  const b = $("#nut-cap-nhat");
+  b.classList.toggle("moi", moi);
+  $("#cn-chu").textContent = moi ? "Có bản mới" : "Cập nhật";
+  b.title = S.cn?.ban_hien ? "Phiên bản đang dùng: " + S.cn.ban_hien : "";
+}
+function veHopCn() {
+  const c = S.cn || {}, v = S.cnViec || {};
+  const ban = c.ban_hien ? `Bản đang dùng: <b>${esc(c.ban_hien)}</b>.` : "";
+  const log = v.log?.length ? `<ul class="log">${v.log.map(d => `<li>${esc(d)}</li>`).join("")}</ul>` : "";
+  let h;
+  if (v.loai === "cap-nhat" && (v.dang || (v.xong && v.xong.so_tep > 0))) {
+    h = `<h2 id="hop-cn-td">${v.dang ? "Đang cập nhật…" : "Đang khởi động lại tool…"}</h2>
+      ${log}<p>${v.dang ? "Đừng tắt tool trong lúc này." : "Trang sẽ tự tải lại khi tool chạy bản mới."}</p>`;
+  } else if (v.loai === "cap-nhat" && v.loi) {
+    h = `<h2 id="hop-cn-td">Chưa cập nhật được</h2><p>${esc(v.loi)}</p>${log}
+      <div class="hang-nut"><button class="nut nho" data-cn="dong">Đóng</button><button class="nut nho chinh" data-cn="lam">Thử lại</button></div>`;
+  } else if (c.cai_dat === false || S.cnNhapMa) {
+    h = `<h2 id="hop-cn-td">Nhập mã cập nhật</h2><p>${ban} Dán mã cập nhật người bán tool gửi cho bạn (bắt đầu bằng PH1-). Chỉ cần nhập một lần.</p>
+      <input class="o-nhap" id="cn-ma" autocomplete="off" spellcheck="false" placeholder="PH1-..." style="width:100%;margin-bottom:12px" aria-label="Mã cập nhật">
+      <div class="hang-nut"><button class="nut nho" data-cn="dong">Đóng</button><button class="nut nho chinh" data-cn="ma">Lưu và kiểm tra</button></div>`;
+  } else if (!c.ban_moi) {
+    h = `<h2 id="hop-cn-td">Cập nhật</h2><p>${ban} Chưa kiểm tra được bản mới${c.loi ? ": " + esc(c.loi) : "."}</p>
+      <div class="hang-nut">${c.chu_tool ? "" : '<button class="nut nho" data-cn="nhap-ma">Nhập mã khác</button>'}<button class="nut nho" data-cn="dong">Đóng</button><button class="nut nho chinh" data-cn="kiem">Kiểm tra lại</button></div>`;
+  } else if (c.co_ban_moi) {
+    h = `<h2 id="hop-cn-td">Có bản mới ${esc(c.ban_moi)}</h2><p>${ban} Cập nhật giữ nguyên phim, nhân vật, map và cài đặt của bạn; mã cũ được cất vào thư mục thung_rac.</p>
+      ${c.ghi_chu ? `<div class="ghi-chu">${esc(c.ghi_chu)}</div>` : ""}
+      <div class="hang-nut"><button class="nut nho" data-cn="dong">Để sau</button><button class="nut nho chinh" data-cn="lam">Cập nhật ngay</button></div>`;
+  } else {
+    h = `<h2 id="hop-cn-td">Đã là bản mới nhất</h2><p>${ban}</p>
+      <div class="hang-nut"><button class="nut nho" data-cn="dong">Đóng</button><button class="nut nho" data-cn="kiem">Kiểm tra lại</button></div>`;
+  }
+  $("#hop-cn-than").innerHTML = h;
+}
+function htmlCaiCn() {
+  const c = S.cn || {}, v = S.cnViec || {};
+  const ttPh = v.loai === "phat-hanh" ? (v.dang ? "Đang phát hành… " + esc(v.log.at(-1) || "")
+    : v.loi ? `<span style="color:var(--do)">Chưa phát hành được: ${esc(v.loi)}</span>` : esc(v.log.at(-1) || "")) : "";
+  return `<h3>Cập nhật online</h3>
+    <p class="goi-y">Bản đang dùng: <b>${esc(c.ban_hien || "chưa có số phiên bản")}</b>. Tool lấy bản mới từ kho GitHub dưới đây; máy khách bấm nút Cập nhật trên đầu trang là nhận.</p>
+    <div class="lua-chon">
+      <label for="cn-repo">Kho GitHub</label>
+      <input class="o-nhap" id="cn-repo" value="${esc(c.repo || "")}" placeholder="ten-tai-khoan/ten-kho">
+      <label for="cn-doc">Token đọc</label>
+      <input class="o-nhap" type="password" id="cn-doc" autocomplete="off" placeholder="${c.co_token_doc ? "Đã lưu. Để trống nếu giữ nguyên" : "Bỏ trống: kho đang công khai"}">
+      <span></span><span class="nho-cai">Chỉ cần khi kho để riêng tư (quyền Contents: Read-only).</span>
+      <span></span><div><button class="nut nho chinh" id="cn-luu">Lưu và kiểm tra</button></div>
+    </div>
+    ${c.ma_khach ? `<h3 style="margin-top:22px">Mã cập nhật cho khách</h3>
+      <p class="goi-y">Gửi mã này cho khách. Khách bấm Cập nhật trên đầu trang, dán mã vào một lần là từ đó tự nhận bản mới.</p>
+      <div class="hang"><input class="o-nhap" id="cn-ma-khach" readonly value="${esc(c.ma_khach)}" style="flex:1" aria-label="Mã cập nhật cho khách">
+        <button class="nut nho" data-cn="chep">Chép mã</button></div>` : ""}
+    ${c.chu_tool ? `<h3 style="margin-top:22px">Phát hành bản mới</h3>
+      <p class="goi-y">Đẩy mã tool trên máy này lên GitHub (không gồm phim, nhân vật, map, cài đặt, khoá API). Máy khách bấm Cập nhật là nhận.</p>
+      <textarea id="cn-ghi-chu" class="o-nhap" rows="3" style="width:100%" placeholder="Bản này sửa gì? Khách sẽ đọc dòng này trước khi cập nhật."></textarea>
+      <div class="hang" style="margin-top:10px"><button class="nut nho chinh" id="cn-phat" ${v.dang ? "disabled" : ""}>Phát hành bản mới</button>
+      <span class="nho-cai" id="cn-tt" aria-live="polite">${ttPh}</span></div>` : ""}`;
+}
+$("#nut-cap-nhat").addEventListener("click", () => { veHopCn(); $("#hop-cn").showModal(); kiemTraCapNhat(true); });
+document.addEventListener("click", async e => {
+  const n = e.target.closest("[data-cn]");
+  if (n) {
+    if (n.dataset.cn === "dong") { S.cnNhapMa = false; $("#hop-cn").close(); }
+    if (n.dataset.cn === "nhap-ma") { S.cnNhapMa = true; veHopCn(); $("#cn-ma")?.focus(); }
+    if (n.dataset.cn === "kiem") { n.disabled = true; n.textContent = "Đang kiểm tra…"; await kiemTraCapNhat(true); }
+    if (n.dataset.cn === "ma") {
+      const ma = $("#cn-ma").value.trim();
+      if (!ma) { $("#cn-ma").focus(); return; }
+      n.disabled = true; n.textContent = "Đang kiểm tra…";
+      try { S.cn = await api("/api/cap-nhat-cai-dat", { ma }); S.cnNhapMa = false; veNutCn(); veHopCn(); }
+      catch (err) { bao(err.message, true); n.disabled = false; n.textContent = "Lưu và kiểm tra"; }
+    }
+    if (n.dataset.cn === "chep") {
+      try { await navigator.clipboard.writeText(S.cn.ma_khach); bao("Đã chép mã cập nhật, gửi mã này cho khách"); }
+      catch { $("#cn-ma-khach").select(); bao("Bấm Ctrl+C để chép mã", true); }
+    }
+    if (n.dataset.cn === "lam") {
+      n.disabled = true;
+      try { await api("/api/cap-nhat", {}); S.cnViec = { dang: true, loai: "cap-nhat", log: ["Đang bắt đầu…"] }; veHopCn(); }
+      catch (err) { bao(err.message, true); n.disabled = false; }
+    }
+    return;
+  }
+  if (e.target.id === "cn-luu") {
+    const b = e.target; b.disabled = true; b.textContent = "Đang kiểm tra…";
+    const than = { repo: $("#cn-repo").value };
+    if ($("#cn-doc").value.trim()) than.token_doc = $("#cn-doc").value;
+    try {
+      S.cn = await api("/api/cap-nhat-cai-dat", than); veNutCn();
+      bao(S.cn.loi ? "Đã lưu, nhưng chưa đọc được kho: " + S.cn.loi : "Đã lưu cài đặt cập nhật", !!S.cn.loi);
+    } catch (err) { bao(err.message, true); }
+    $("#cai-cn").innerHTML = htmlCaiCn();
+  }
+  if (e.target.id === "cn-phat") {
+    e.target.disabled = true;
+    try { await api("/api/phat-hanh", { ghi_chu: $("#cn-ghi-chu").value }); S.cnViec = { dang: true, loai: "phat-hanh", log: [] }; }
+    catch (err) { bao(err.message, true); e.target.disabled = false; }
+  }
+});
+// gọi từ hoiTrangThai mỗi giây
+function capNhatViecCn(r) {
+  const truoc = S.cnViec;
+  S.cnViec = r.cap_nhat || {};
+  const v = S.cnViec;
+  if (v.loai === "cap-nhat" && v.xong?.so_tep > 0) S.choBanMoi = v.xong.ban;
+  // tool mới đã chạy (trạng thái cập nhật sạch, đúng số phiên bản mới): tải lại trang
+  if (S.choBanMoi && r.phien_ban === S.choBanMoi && !v.xong && !v.dang) { location.reload(); return; }
+  if (JSON.stringify(truoc) !== JSON.stringify(v)) {
+    if (v.loai === "cap-nhat" && truoc?.dang && !v.dang && !(v.xong?.so_tep > 0)) kiemTraCapNhat(true);
+    if ($("#hop-cn").open) veHopCn();
+    if (v.loai === "phat-hanh" && $("#cai-cn")) {
+      const giu = $("#cn-ghi-chu")?.value;
+      $("#cai-cn").innerHTML = htmlCaiCn();
+      if (giu && $("#cn-ghi-chu")) $("#cn-ghi-chu").value = giu;
+      if (truoc?.dang && !v.dang) { bao(v.loi ? "Chưa phát hành được" : "Đã phát hành bản mới", !!v.loi); kiemTraCapNhat(true); }
+    }
+  }
+}
+// ---------- giọng clone (tool voice của người dùng)
+async function taiClone() {
+  try { S.clone = await api("/api/giong-clone"); } catch { S.clone = S.clone || null; }
+  return S.clone;
+}
+function htmlCaiGiong() {
+  const c = S.clone;
+  const CL = [["fast", "Nhanh"], ["balanced", "Cân bằng"], ["high", "Kỹ"]];
+  const dung = c ? S.kho.filter(n => n.giong?.clone).map(n => n.ten) : [];
+  return `<h3>Giọng đọc từ tool voice của bạn</h3>
+    <p class="goi-y">Tool lồng tiếng sẽ gửi lời thoại sang VoiceClone Studio để đọc bằng giọng bạn đã clone sẵn. Nhân vật nào chưa chọn giọng clone thì vẫn đọc bằng giọng Microsoft như cũ.</p>
+    <div class="lua-chon">
+      <label for="cai-clone-url">Địa chỉ tool voice</label>
+      <div class="hang"><input class="o-nhap" id="cai-clone-url" value="${esc(c?.url || "http://127.0.0.1:7860")}">
+        <button class="nut nho chinh" id="cai-clone-luu">Lưu và kiểm tra</button></div>
+      <span>Trạng thái</span>
+      <div class="nho-cai" aria-live="polite">${!c ? "Đang kiểm tra…"
+        : c.chay ? `<b style="color:var(--xanh)">● Đang chạy</b>, có ${c.giong.length} giọng: ${c.giong.map(x => esc(x.replace(/_/g, " "))).join("; ")}`
+        : `<b style="color:var(--do)">● Chưa kết nối</b>. Mở VoiceClone Studio (run_windows.bat) rồi bấm Lưu và kiểm tra.`}</div>
+      <span>Chất lượng</span>
+      <div class="doan" id="cai-clone-cl">${CL.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${(c?.quality || "fast") === v}">${t}</button>`).join("")}</div>
+      <span></span><span class="nho-cai">Nhanh đọc nhanh gấp đôi Kỹ; Kỹ ít lỗi phát âm hơn. Chọn giọng cho từng nhân vật trong <a href="#" data-mo-kho>Kho nhân vật</a>${dung.length ? ` (đang dùng giọng clone: ${dung.map(esc).join(", ")})` : ""}.</span>
+    </div>`;
+}
+document.addEventListener("click", async e => {
+  if (e.target.closest("[data-mo-kho]")) { e.preventDefault(); moKhu("kho"); return; }
+  if (e.target.id === "cai-clone-luu") {
+    const b = e.target; b.disabled = true; b.textContent = "Đang kiểm tra…";
+    try {
+      S.clone = await api("/api/cai-dat-giong", { url: $("#cai-clone-url").value.trim() });
+      bao(S.clone.chay ? `Đã kết nối tool voice, có ${S.clone.giong.length} giọng` : "Đã lưu địa chỉ, nhưng tool voice chưa chạy", !S.clone.chay);
+    } catch (err) { bao(err.message, true); }
+    $("#cai-giong").innerHTML = htmlCaiGiong();
+  }
+  const cl = e.target.closest("#cai-clone-cl button");
+  if (cl) {
+    try { S.clone = await api("/api/cai-dat-giong", { quality: cl.dataset.v }); $("#cai-giong").innerHTML = htmlCaiGiong(); bao("Đã lưu"); }
+    catch (err) { bao(err.message, true); }
+  }
+});
+// ---------- kịch bản mẫu
+async function taiMau(giuBan) {
+  try {
+    const r = await api("/api/mau");
+    S.mau = r;
+    const vb = $("#cai-mau-vb"); if (!vb) return;
+    if (!giuBan) { vb.value = r.van_ban; S.mauBan = r.van_ban; }
+    $("#cai-mau-goc").disabled = !r.co_goc;
+    $("#cai-mau-goc").style.visibility = r.co_goc ? "" : "hidden";
+    veKtMau(r);
+  } catch (err) { bao(err.message, true); }
+}
+function veKtMau(r) {
+  const kt = r.kiem_tra, b = r.bo_cuc, soLoiMau = kt.loi.filter(l => l.muc === "loi").length;
+  const the = (co, chu) => `<span class="${co ? "" : "khong"}">${co ? "✓ " : ""}${esc(chu)}</span>`;
+  $("#cai-mau-kt").innerHTML = `Mẫu có ${kt.so_thoai} câu thoại, ${kt.so_hanh_dong} hành động${soLoiMau ? `, <b style="color:var(--do)">${soLoiMau} dòng sai cú pháp</b> (AI có thể bắt chước lỗi, nên sửa)` : ""}. AI sẽ bị kiểm tra theo các điểm bố cục sau:
+    <div class="bo-cuc">${the(b.boi_canh, "Khối [BỐI CẢNH]")}${the(b.thoi_gian, "Thời gian")}${the(b.thoi_tiet, "Thời tiết")}${the(b.mo_tieu_de, "Mở bằng Cảnh: tiêu đề")}${the(b.ket, b.ket ? "Kết bằng " + b.ket : "Dòng kết")}${the(b.chia_canh >= 2, b.chia_canh >= 2 ? `Chia ${b.chia_canh} cảnh bằng # ----- CẢNH` : "Chia cảnh")}</div>`;
+}
+document.addEventListener("input", e => {
+  if (e.target.id !== "cai-mau-vb") return;
+  $("#cai-mau-luu").disabled = e.target.value === S.mauBan;
+});
+document.addEventListener("change", e => {
+  if (e.target.id !== "cai-mau-tep") return;
+  const f = e.target.files[0]; if (!f) return;
+  const doc = new FileReader();
+  doc.onload = () => {
+    $("#cai-mau-vb").value = String(doc.result).replace(/^﻿/, "").replace(/\r\n/g, "\n");
+    $("#cai-mau-luu").disabled = false;
+    bao(`Đã đọc ${f.name}. Xem lại rồi bấm Lưu mẫu`);
+  };
+  doc.readAsText(f, "utf-8");
+  e.target.value = "";
+});
+document.addEventListener("click", async e => {
+  if (e.target.id === "cai-mau-luu") {
+    try { await api("/api/mau", { van_ban: $("#cai-mau-vb").value }); await taiMau(); $("#cai-mau-luu").disabled = true; bao("Đã lưu kịch bản mẫu, bản cũ cất trong thung_rac"); }
+    catch (err) { bao(err.message, true); }
+  }
+  if (e.target.id === "cai-mau-goc") {
+    if (!confirm("Thay mẫu hiện tại bằng mẫu gốc của tool? Mẫu hiện tại được cất vào thư mục thung_rac.")) return;
+    try { await api("/api/mau/khoi-phuc", {}); await taiMau(); $("#cai-mau-luu").disabled = true; bao("Đã khôi phục mẫu gốc"); }
+    catch (err) { bao(err.message, true); }
+  }
+});
+function ganCaiDat() {
+  $("#cai-loai").onclick = async e => {
+    const b = e.target.closest("button"); if (!b || b.getAttribute("aria-pressed") === "true") return;
+    try { S.ai = await api("/api/cai-dat", { loai: b.dataset.loai }); S.aiModels = null; S.doiKhoa = false; veCaiDat(); }
+    catch (err) { bao(err.message, true); }
+  };
+  if ($("#cai-luu-khoa")) $("#cai-luu-khoa").onclick = async () => {
+    const k = $("#cai-khoa").value.trim(); if (!k) { $("#cai-khoa").focus(); return; }
+    const b = $("#cai-luu-khoa"); b.disabled = true; b.textContent = "Đang kiểm tra…";
+    const than = { key: k }; if ($("#cai-url")) than.url = $("#cai-url").value.trim();
+    try { S.ai = await api("/api/cai-dat", than); S.doiKhoa = false; S.aiModels = null; bao("Khoá dùng được, đã lưu"); veCaiDat(); }
+    catch (err) { bao(err.message, true); b.disabled = false; b.textContent = "Lưu và kiểm tra"; }
+  };
+  if ($("#cai-huy")) $("#cai-huy").onclick = () => { S.doiKhoa = false; veCaiDat(); };
+  if ($("#cai-doi")) $("#cai-doi").onclick = () => { S.doiKhoa = true; veCaiDat(); $("#cai-khoa").focus(); };
+  $("#cai-model").onchange = async e => {
+    try { S.ai = await api("/api/cai-dat", { model: e.target.value }); bao("Đã lưu: dùng " + S.ai.model); } catch (err) { bao(err.message, true); }
+  };
+  $("#cai-che-do").onclick = async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    try { S.ai = await api("/api/cai-dat", { che_do_tao: b.dataset.v }); veCaiDat(); bao("Đã lưu"); } catch (err) { bao(err.message, true); }
+  };
+}
+
+// ---------- duyệt kịch bản (luồng 1 xong mới sang luồng 2: lồng tiếng, quay)
+function daDuyet() { return !!S.cur?.duyet && S.ban === S.banLuu; }
+function veDuyet() {
+  const o = $("#thanh-duyet"); if (!o) return;
+  const ok = daDuyet(), n = soLoi();
+  o.className = "duyet " + (ok ? "ok" : "cho");
+  o.innerHTML = ok
+    ? `<span>✓ Kịch bản đã duyệt${S.cur.duyet_luc ? " lúc " + gio(S.cur.duyet_luc) : ""}. Sửa kịch bản thì cần duyệt lại.</span>
+       <button class="nut-xoa" data-lam="bo-duyet" style="margin-left:auto">Bỏ duyệt</button>
+       <button class="nut nho chinh" data-lam="sang" style="margin-left:0">Sang storyboard</button>`
+    : `<span>${n ? `Còn ${n} lỗi, sửa xong mới duyệt được.` : "Kịch bản chưa duyệt. Đọc lại từ đầu đến cuối, ổn rồi thì bấm Duyệt. Duyệt xong mới lồng tiếng và quay được."}</span>
+       <button class="nut nho chinh" data-lam="duyet" ${n || S.viec?.dang_chay ? "disabled" : ""}>Duyệt kịch bản</button>`;
+  const nt = $("#nut-tiep");
+  if (nt) { nt.textContent = ok ? "Sang storyboard" : "Duyệt kịch bản"; nt.disabled = !ok && (n > 0 || !!S.viec?.dang_chay); }
+}
+async function duyet() {
+  await luu();
+  try {
+    Object.assign(S.cur, await api("/api/duyet", { ten: S.cur.ten }));
+    veDuyet(); veBuoc(); veViecTong(); bao("Đã duyệt kịch bản, giờ có thể lồng tiếng");
+  } catch (err) { bao(err.message, true); }
+}
+async function boDuyet() {
+  try { Object.assign(S.cur, await api("/api/duyet", { ten: S.cur.ten, bo: true })); veDuyet(); veBuoc(); veViecTong(); }
+  catch (err) { bao(err.message, true); }
+}
+async function sangLongTieng() { await luu(); S.buoc = 6; veBuoc(); veOLam(); veChen(); }
+
+function veKichBan(o) {
+  o.innerHTML = veAI() + `
+    <div class="thanh-soan">
+      <h3 style="margin:0">Kịch bản</h3>
+      <span class="luu" id="luu-chu">Đã lưu</span>
+      ${S.cur.so_phien_ban ? `<button class="nut nho" id="nut-xoa-kq" style="margin-left:auto" title="Bỏ bản AI vừa viết, quay về bản trước">Xoá kết quả AI</button>` : ""}
+      <button class="nut nho" id="nut-luu" ${S.cur.so_phien_ban ? "" : 'style="margin-left:auto"'}>Lưu</button>
+      <button class="nut nho chinh" id="nut-tiep">Duyệt kịch bản</button>
+    </div>
+    <nav class="mach" id="mach" aria-label="Thứ tự các cảnh"></nav>
+    <div class="soan">
+      <div class="le" id="le" aria-hidden="true"></div>
+      <div class="vung-soan" id="vung-soan">
+        <pre id="to-mau" aria-hidden="true"></pre>
+        <textarea id="o-soan" spellcheck="false" aria-label="Nội dung kịch bản"></textarea>
+      </div>
+    </div>
+    <div class="van-de" id="van-de"></div>
+    <p class="tom-tat" id="tom-tat"></p>
+    ${veChatKB()}
+    <div id="thanh-duyet"></div>`;
+  const ta = $("#o-soan");
+  ta.value = S.ban;
+  ta.addEventListener("input", () => { S.ban = ta.value; veSoan(); veTrangLuu(); henKiemTra(); henLuu(); });
+  ta.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); luu(true); }
+    if (e.key === "Tab") { e.preventDefault(); chenTaiCon("    "); }
+  });
+  $("#nut-luu").onclick = () => luu(true);
+  if ($("#nut-xoa-kq")) $("#nut-xoa-kq").onclick = xoaKetQua;
+  $("#nut-tiep").onclick = () => daDuyet() ? sangLongTieng() : duyet();
+  $("#thanh-duyet").onclick = e => {
+    const b = e.target.closest("[data-lam]"); if (!b) return;
+    ({ duyet, "bo-duyet": boDuyet, sang: sangLongTieng })[b.dataset.lam]();
+  };
+  $("#van-de").onclick = e => {
+    if (e.target.closest("[data-lam=bo-sung-bc]")) { boSungBoiCanh(); return; }
+    const b = e.target.closest("button[data-dong]"); if (b) denDong(+b.dataset.dong);
+  };
+  $("#mach").onclick = e => {
+    const t = e.target.closest("button[data-trang]");
+    if (t) { S.machTrang = +t.dataset.trang; veMach(); return; }
+    if (e.target.closest("button[data-lam=viet-tiep]")) { vietTiep5(); return; }
+    const b = e.target.closest("button[data-dong]"); if (b) denDong(+b.dataset.dong);
+  };
+  new ResizeObserver(() => { if ($("#vung-soan") && S.buoc === 1) try { veSoan(); } catch (e) {} }).observe($("#vung-soan"));
+  ganAI(); ganChatKB(); veViec();
+  veSoan(); veVanDe(); veTrangLuu();
+  document.fonts?.ready.then(() => { if ($("#to-mau")) veSoan(); });
+}
+function denDong(n) {
+  const ta = $("#o-soan"); if (!ta) return;
+  const dongs = S.ban.split("\n");
+  const vt = dongs.slice(0, n - 1).reduce((a, d) => a + d.length + 1, 0);
+  ta.focus(); ta.setSelectionRange(vt, vt + dongs[n - 1].length);
+  const el = $("#to-mau").children[n - 1];
+  if (el) $(".soan").scrollTop = el.offsetTop - 80;
+}
+let henKT, henL;
+function henKiemTra() {
+  clearTimeout(henKT);
+  henKT = setTimeout(async () => {
+    try { S.kt = await api("/api/kiem-tra", { van_ban: S.ban }); veSoan(); veVanDe(); veBuoc(); veDuyet(); } catch {}
+  }, 350);
+}
+function henLuu() { clearTimeout(henL); henL = setTimeout(() => luu(), 1500); }
+async function luu(thongBao) {
+  if (!S.cur) return;
+  clearTimeout(henL);
+  if (S.ban === S.banLuu) { if (thongBao) bao("Đã lưu"); return; }
+  const ban = S.ban;
+  try {
+    const r = await api("/api/phim/" + encodeURIComponent(S.cur.ten), { van_ban: ban });
+    S.banLuu = ban;
+    Object.assign(S.cur, r, { van_ban: ban });
+    S.kt = r.kiem_tra;
+    veTrangLuu(); veBuoc();
+    const m = ban.match(/^\s*C[ảa]nh\s*:\s*(.+)$/mi); $("#tieu-de").textContent = m ? m[1].trim() : S.cur.ten;
+    taiDsPhim();
+    if (thongBao) bao("Đã lưu");
+  } catch (err) { bao("Không lưu được: " + err.message, true); }
+}
+function chenTaiCon(chu) {
+  const ta = $("#o-soan"); if (!ta) return;
+  ta.setRangeText(chu, ta.selectionStart, ta.selectionEnd, "end");
+  ta.dispatchEvent(new Event("input"));
+}
+// chèn một dòng mới ngay dưới dòng đang đứng
+function chenDong(chu, giuCuoi = true) {
+  const ta = $("#o-soan"); if (!ta) return;
+  const v = ta.value;
+  let cuoi = v.indexOf("\n", ta.selectionEnd);
+  if (cuoi < 0) cuoi = v.length;
+  const dauDong = v.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+  const dongTrong = v.slice(dauDong, cuoi).trim() === "";
+  let vt;
+  if (dongTrong) { ta.setRangeText(chu, dauDong, cuoi, "end"); vt = dauDong + chu.length; }
+  else { ta.setRangeText("\n" + chu, cuoi, cuoi, "end"); vt = cuoi + 1 + chu.length; }
+  ta.focus(); ta.setSelectionRange(vt, vt);
+  ta.dispatchEvent(new Event("input"));
+}
+
+// ---------- bảng chèn nhanh
+const CAM_XUC = ["bình thường", "vui", "cười", "buồn", "khóc", "tức giận", "sợ", "ngạc nhiên", "tim", "nham hiểm"];
+const HANH_DONG = [
+  ["Di chuyển", ["chạy tới ", "đi tới ", "rón rén tới ", "dịch chuyển tới ", "nhìn "]],
+  ["Leo, ngã", ["leo lên 20", "leo lên đỉnh", "rơi", "đứng dậy"]],
+  ["Đánh nhau", ["tát ", "đấm ", "ném chuối vào ", "ném thùng vào ", "ném đe vào "]],
+  ["Cử chỉ", ["vẫy tay", "chỉ tay", "cổ vũ", "cười lớn", "nhảy", "nhảy múa", "cầm ", "mặt khóc"]],
+  ["Tư thế", ["khoanh tay", "chống nạnh", "nhún vai", "giơ nắm đấm", "ôm mặt", "run sợ", "chế giễu", "gãi đầu", "ăn mừng", "đứng yên"]],
+];
+// thư viện hành động biểu cảm (đọc từ studio/HanhDong.lua qua tool)
+let daTaiHD = false;
+async function taiHanhDong() {
+  if (daTaiHD) return;
+  daTaiHD = true;
+  try {
+    const ds = await api("/api/hanh-dong");
+    const nhom = new Map();
+    for (const h of ds) {
+      if (!nhom.has(h.nhom)) nhom.set(h.nhom, []);
+      nhom.get(h.nhom).push(h.goi[0] + (h.can ? " " : ""));
+    }
+    for (const [n, x] of nhom) HANH_DONG.push([n === "Tư thế" ? "Tư thế giữ" : n, x]);
+    veChen();
+  } catch { daTaiHD = false; }
+}
+function veChen() {
+  taiHanhDong();
+  const c = $("#chen");
+  const hien = S.cur && S.buoc === 1;
+  c.classList.toggle("an", !hien);
+  $("#khu-phim").classList.toggle("hep", !hien);
+  if (!hien) return;
+  const nv = S.chonNV;
+  c.innerHTML = `
+    <h2>Chèn nhanh</h2>
+    <p>Chọn nhân vật, rồi bấm cảm xúc để thêm câu thoại hoặc bấm hành động. Dòng mới chèn dưới dòng đang đứng.</p>
+    <h4>Nhân vật</h4>
+    <div class="chip-ds" id="chon-nv">${S.kho.map(n => `<button class="chip nv" data-nv="${esc(n.ten)}" aria-pressed="${n.ten === nv}" style="${n.ten === nv ? `background:${mauNV(n.ten)}` : `color:${mauNV(n.ten)}`}">${esc(n.ten)}</button>`).join("")}</div>
+    <h4>${esc(nv)} nói, với cảm xúc</h4>
+    <div class="chip-ds" data-loai="thoai">${CAM_XUC.map(x => `<button class="chip" data-g="${x}">${x}</button>`).join("")}</div>
+    ${HANH_DONG.map(([nhom, ds]) => `<h4>${esc(nv)}: ${nhom.toLowerCase()}</h4><div class="chip-ds" data-loai="hd">${ds.map(x => `<button class="chip" data-g="${esc(x)}">${esc(x.trim())}${x.endsWith(" ") ? "…" : ""}</button>`).join("")}</div>`).join("")}
+    <h4>Camera</h4>
+    <div class="chip-ds" data-loai="cam">${["toàn cảnh", `cận ${nv}`, `theo ${nv}`, "rung", "bức tường", "khóa", "tự động"].map(x => `<button class="chip" data-g="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <h4>Khác</h4>
+    <div class="chip-ds" data-loai="khac">
+      <button class="chip" data-g="canh">Chữ tiêu đề</button>
+      <button class="chip" data-g="cho">Chờ 1 giây</button>
+      <button class="chip" data-g="cung">Chạy cùng lúc (+)</button>
+      <button class="chip" data-g="boicanh">Khối bối cảnh</button>
+      <button class="chip" data-g="chuyen">Chuyển bối cảnh</button>
+    </div>`;
+}
+$("#chen").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.nv) { S.chonNV = b.dataset.nv; veChen(); return; }
+  const loai = b.parentElement.dataset.loai, g = b.dataset.g, nv = S.chonNV;
+  if (loai === "thoai") chenDong(`${nv}: (${g}) `);
+  else if (loai === "hd") chenDong(`${nv} > ${g}`);
+  else if (loai === "cam") chenDong(`Camera: ${g}`);
+  else if (g === "canh") chenDong("Cảnh: ");
+  else if (g === "cho") chenDong("Chờ: 1");
+  else if (g === "cung") {
+    const ta = $("#o-soan"); const v = ta.value; const dau = v.lastIndexOf("\n", ta.selectionStart - 1) + 1;
+    if (v[dau] !== "+") { ta.setRangeText("+ ", dau, dau, "end"); ta.dispatchEvent(new Event("input")); ta.focus(); }
+  }
+  else if (g === "boicanh") chenDong("# [BỐI CẢNH] tên bối cảnh\n# Mô tả: \n# Nơi chốn: \n# Thời gian: sáng\n# Thời tiết: nắng");
+  else if (g === "chuyen") chenDong("# >>> CHUYỂN BỐI CẢNH: ");
+});
+
+// ============================================================ BƯỚC 2: LỒNG TIẾNG
+function veLongTieng(o) {
+  const c = S.cur, n = soLoi();
+  const chay = S.viec?.dang_chay && S.viec.ten === "long-tieng" && S.viec.phim === c.ten;
+  const nhan = c.giong === "chua" ? `Lồng tiếng ${c.thoai.length} câu` : c.giong === "cu" ? "Lồng các câu đã đổi" : "Lồng lại";
+  o.innerHTML = `
+    <h3>Lồng tiếng</h3>
+    <p class="goi-y">Mỗi nhân vật đọc bằng giọng riêng trong kho, giọng thay đổi theo cảm xúc trong ngoặc. Câu nào không đổi thì giữ nguyên giọng cũ.</p>
+    <div class="hang">
+      <button class="nut ${c.giong === "xong" ? "" : "chinh"}" id="nut-lt" ${n || chay || S.viec?.dang_chay || !daDuyet() ? "disabled" : ""}>${nhan}</button>
+      ${c.giong === "xong" ? '<button class="nut chinh" id="nut-sang3">Sang quay phim</button>' : ""}
+      ${n ? `<span class="luu chua">Kịch bản còn ${n} lỗi, sửa ở bước 1 trước đã.</span>`
+        : !daDuyet() ? `<span class="luu chua">Kịch bản chưa duyệt. <button class="nut-xoa" id="ve-duyet" style="padding:2px 4px">Về bước 1 để duyệt</button></span>` : ""}
+    </div>
+    <div id="viec-o"></div>
+    <div class="thoai-ds">${c.thoai.map(t => `
+      <div class="thoai">
+        <span class="stt">${t.chi_so}</span>
+        <button class="nghe" data-nghe="${esc(t.nghe || "")}" ${t.nghe ? "" : "disabled"} aria-label="Nghe câu ${t.chi_so}">${ICON_PLAY}</button>
+        <span><span class="ten-nv" style="color:${mauNV(t.ai)}">${esc(t.ai)}</span><br><span class="cx">${esc(t.cx || "")}</span></span>
+        <span class="loi">${esc(t.loi)}</span>
+        <span class="dai ${t.dai ? "" : "chua-co"}">${t.dai ? t.dai.toFixed(1) + " giây" : "chưa có"}</span>
+      </div>`).join("")}</div>`;
+  $("#nut-lt").onclick = () => chayViec("long-tieng");
+  if ($("#ve-duyet")) $("#ve-duyet").onclick = () => { S.buoc = 1; veBuoc(); veOLam(); veChen(); };
+  if ($("#nut-sang3")) $("#nut-sang3").onclick = () => { S.buoc = 4; veBuoc(); veOLam(); };
+  veViec();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".nghe"); if (!b || !b.dataset.nghe) return;
+  if (S.nghe && S.nghe.nut === b && !S.nghe.am.paused) { S.nghe.am.pause(); b.classList.remove("dang"); return; }
+  if (S.nghe) { S.nghe.am.pause(); S.nghe.nut.classList.remove("dang"); }
+  const am = new Audio(b.dataset.nghe);
+  S.nghe = { am, nut: b }; b.classList.add("dang");
+  am.onended = am.onpause = () => b.classList.remove("dang");
+  am.play().catch(() => b.classList.remove("dang"));
+});
+
+// ============================================================ BƯỚC 3: NẠP VÀO STUDIO
+function veNap(o) {
+  const ok = daNap();
+  const dangNap = S.studio?.dang_nap || (S.viec?.dang_chay && S.viec.ten === "nap");
+  const nghe = S.studio?.plugin_nghe;
+  o.innerHTML = `
+    <h3>Nạp vào Roblox Studio</h3>
+    <p class="goi-y">Studio lấy kịch bản, độ dài giọng đọc và dựng nhân vật của phim đang mở ở đây.</p>
+    ${nghe ? `<div class="hang" style="margin-bottom:18px"><button class="nut chinh" id="nut-nap" ${S.viec?.dang_chay ? "disabled" : ""}>${ok ? "Nạp lại vào Studio" : "Nạp vào Studio"}</button>
+      <span class="luu">Studio đang mở và đã kết nối, bấm là Studio tự nạp.</span></div>`
+    : `<p class="goi-y"><b>Studio chưa kết nối tự động.</b> Mở Roblox Studio với place Phim Huyen. Nếu đã mở mà vẫn thấy dòng này, bạn cần mở lại Studio một lần để plugin mới chạy. Trong lúc đó bạn vẫn nạp tay được:</p>`}
+    <ol class="cac-buoc-nho ${nghe ? "an" : ""}">
+      <li><span>Mở Roblox Studio với place <span class="duong-dan">Phim Huyen</span>.</span></li>
+      <li><span>Trên thanh trên cùng, bấm <span class="duong-dan">Plugins</span>, rồi <span class="duong-dan">Phim Huyền</span>, rồi <span class="duong-dan">Nạp phim</span>.</span></li>
+      <li><span>Chờ cửa sổ nhỏ trong Studio báo XONG.</span></li>
+    </ol>
+    ${ok ? `<div class="bao ok">Studio đã nạp “${esc($("#tieu-de").textContent)}” lúc ${gio(S.studio.da_nap_luc)}.</div>
+           <div class="hang" style="margin-top:16px"><button class="nut chinh" id="nut-sang4">Sang quay phim</button></div>`
+      : dangNap ? '<div class="bao cho"><span class="quay-vong"></span>Studio đang nạp...</div>'
+      : `<div class="bao cho"><span class="quay-vong"></span>Đang chờ bạn bấm Nạp phim trong Studio.</div>
+         ${S.cur.giong !== "xong" ? '<p class="goi-y" style="margin-top:12px">Phim chưa lồng tiếng đủ: Studio vẫn nạp được, nhưng thời gian nói sẽ ước lượng theo số chữ.</p>' : ""}`}`;
+  if ($("#nut-sang4")) $("#nut-sang4").onclick = () => { S.buoc = 4; veBuoc(); veOLam(); };
+  if ($("#nut-nap")) $("#nut-nap").onclick = () => chayViec("nap");
+  o.insertAdjacentHTML("beforeend", '<div id="viec-o"></div>');
+  veViec();
+}
+
+// ============================================================ tuỳ chọn video dùng chung
+function veTuyChon(coDungNgay) {
+  return `<div class="lua-chon">
+    <span>Khung hình</span>
+    <div class="doan" id="doan-khung">
+      <button data-doc="0" aria-pressed="${!S.tuy.doc}">Ngang cho YouTube</button>
+      <button data-doc="1" aria-pressed="${S.tuy.doc}">Dọc cho Shorts</button>
+    </div>
+    <span>Nhạc nền</span>
+    <div><select id="chon-nhac">
+      <option value="">Không có nhạc</option>
+      ${S.nhac.map(n => `<option ${S.tuy.nhac === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
+    </select>${S.nhac.length ? "" : ' <span class="luu" style="margin-left:8px">Bỏ file .mp3 vào thư mục Tool\\nhac để chọn.</span>'}</div>
+    ${coDungNgay ? `<span></span><label class="hoi"><input type="checkbox" id="dung-ngay" ${S.tuy.dungNgay ? "checked" : ""}> Dựng video ngay khi quay xong</label>` : ""}
+  </div>`;
+}
+function ganTuyChon() {
+  $("#doan-khung").onclick = e => { const b = e.target.closest("button"); if (!b) return; S.tuy.doc = b.dataset.doc === "1"; veOLam(); };
+  $("#chon-nhac").onchange = e => { S.tuy.nhac = e.target.value; };
+  if ($("#dung-ngay")) $("#dung-ngay").onchange = e => { S.tuy.dungNgay = e.target.checked; };
+}
+
+// ============================================================ BƯỚC 4: QUAY
+function veQuay(o) {
+  const chay = S.viec?.dang_chay && S.viec.ten === "quay" && S.viec.phim === S.cur.ten;
+  const daBatDau = chay && (S.viec.log.some(l => l.includes("Phim bat dau")) || !S.viec.log.some(l => l.includes("Hãy bấm Play")));
+  o.innerHTML = `
+    <h3>Quay phim</h3>
+    <p class="goi-y">${S.studio?.plugin_nghe ? "Bấm Bắt đầu quay: tool tự nạp bản mới nhất vào Studio, đưa cửa sổ Studio lên to và tự bấm Play. Phim chạy hết thì tool tự dừng quay." : "Bấm Bắt đầu quay, tool sẽ đưa cửa sổ Studio lên to. Sau đó bấm Play trong Studio. Phim chạy hết thì tool tự dừng."}</p>
+    ${S.studio?.plugin_nghe ? "" : '<p class="goi-y">Studio chưa kết nối tự động: khi bấm Bắt đầu quay, hãy bấm <span class="duong-dan">Plugins</span> > <span class="duong-dan">Phim Huyền</span> > <span class="duong-dan">Nạp phim</span> trong Studio rồi bấm Play.</p>'}
+    ${chay ? `<div class="cho-play"><span class="cham-do"></span>${daBatDau ? "Đang quay phim trong Studio" : "Bấm Play trong Roblox Studio"}</div>`
+      : `${veTuyChon(true)}<button class="nut quay" id="nut-quay" ${S.viec?.dang_chay ? "disabled" : ""}><span class="cham-quay"></span>Bắt đầu quay</button>`}
+    <div id="viec-o"></div>`;
+  if (!chay) { ganTuyChon(); $("#nut-quay").onclick = () => chayViec("quay"); }
+  veViec();
+}
+
+// ============================================================ BƯỚC 5: VIDEO
+function veVideo(o) {
+  const c = S.cur;
+  const co = c.video || c.video_doc;
+  o.innerHTML = `
+    <h3>Video</h3>
+    <p class="goi-y">${co ? "Video nằm trong thư mục của phim, đăng thẳng lên YouTube được." : c.quay ? "Đã có bản quay. Bấm Dựng video để ghép giọng đọc, nhạc nền và cắt khung." : "Chưa có bản quay. Làm bước 4 trước."}</p>
+    ${veTuyChon(false)}
+    <div class="hang">
+      <button class="nut chinh" id="nut-dung" ${!c.quay || S.viec?.dang_chay ? "disabled" : ""}>${co ? "Dựng lại video" : "Dựng video"}</button>
+      <button class="nut" id="nut-mo">Mở thư mục phim</button>
+      <button class="nut" id="nut-sang-edit">Edit video</button>
+    </div>
+    <div id="viec-o"></div>
+    ${co ? `<div class="video-ds ${c.video && c.video_doc ? "hai" : ""}">
+      ${c.video ? `<figure><video controls preload="metadata" src="${c.video}"></video><figcaption>Ngang 1920×1080, ${esc(c.ten)}.mp4</figcaption></figure>` : ""}
+      ${c.video_doc ? `<figure><video controls preload="metadata" src="${c.video_doc}"></video><figcaption>Dọc 1080×1920, ${esc(c.ten)}_shorts.mp4</figcaption></figure>` : ""}
+    </div>` : ""}`;
+  ganTuyChon();
+  $("#nut-dung").onclick = () => chayViec("dung");
+  $("#nut-sang-edit").onclick = () => { S.buoc = 7; veBuoc(); veOLam(); };
+  $("#nut-mo").onclick = () => api("/api/mo-thu-muc", { ten: c.ten }).catch(err => bao(err.message, true));
+  veViec();
+}
+
+// ============================================================ BƯỚC STORYBOARD (ảnh chụp thật trong Studio, duyệt từng shot)
+const phutGiay = g => `${Math.floor(g / 60)}:${String(Math.round(g % 60)).padStart(2, "0")}`;
+function nhanSB(r) {
+  S.sb = { ...r, ten: S.cur.ten, sua: S.cur.sua_luc, ban: S.banLuu };
+  const shots = r.canh.flatMap(c => c.shots).filter(s => s.anh);
+  S.cur.sb = { so_anh: shots.length, ok: shots.filter(s => s.duyet?.trang_thai === "ok").length,
+    sua: shots.filter(s => s.duyet?.trang_thai === "sua").length };
+}
+const shotHien = s => s.anh || s.loai !== "dàn cảnh" || s.lenh.some(l => ["thoai", "hd", "tieu_de"].includes(l.loai));
+async function veStoryboard(o) {
+  const c = S.cur;
+  if (S.sb?.ten !== c.ten || S.sb.sua !== c.sua_luc || S.sb.ban !== S.banLuu) {
+    o.innerHTML = '<h3>Storyboard</h3><div class="bao cho"><span class="quay-vong"></span>Đang mở storyboard…</div>';
+    try { nhanSB(await api("/api/storyboard/" + encodeURIComponent(c.ten))); }
+    catch (err) { o.innerHTML = `<h3>Storyboard</h3><div class="bao loi">${esc(err.message)}</div>`; return; }
+    if (S.buoc !== 6 || S.cur?.ten !== c.ten) return;
+    veBuoc();
+  }
+  const sb = S.sb, t = c.sb;
+  const chay = S.viec?.dang_chay && S.viec.ten === "storyboard" && S.viec.phim === c.ten;
+  const xongHet = t.so_anh > 0 && t.ok >= t.so_anh;
+  o.innerHTML = `
+    <h3>Storyboard</h3>
+    <p class="goi-y">Tool cho Studio dàn cảnh, đặt nhân vật và máy quay đúng từng shot trong kịch bản rồi chụp lại. Xem từng ảnh: đúng ý thì bấm Duyệt, chưa đúng thì bấm Cần sửa và ghi lại cần sửa gì.</p>
+    ${!daNap() && !chay ? '<div class="bao cho" style="margin-bottom:12px">Studio chưa nạp bản mới nhất của phim này. Bấm Chụp storyboard, tool sẽ tự nạp trước khi chụp.</div>' : ""}
+    ${sb.anh_cu && !chay ? '<div class="bao cho" style="margin-bottom:12px">Kịch bản đã sửa sau lần chụp, ảnh có thể lệch shot. Nên chụp lại.</div>' : ""}
+    <div class="sb-thanh">
+      <button class="nut ${t.so_anh ? "" : "chinh"}" id="sb-chup" ${S.viec?.dang_chay ? "disabled" : ""}>${chay ? "Đang chụp…" : t.so_anh ? "Chụp lại" : "Chụp storyboard"}</button>
+      ${t.so_anh ? `<span class="sb-dem"><b>${t.ok}/${t.so_anh}</b> shot đã duyệt${t.sua ? `, <b class="do">${t.sua}</b> cần sửa` : ""}</span>` : ""}
+      ${t.so_anh && !xongHet ? '<button class="nut" id="sb-duyet-het">Duyệt các shot còn lại</button>' : ""}
+      <button class="nut ${xongHet ? "chinh" : ""}" id="sb-sang" style="margin-left:auto">Sang lồng tiếng</button>
+    </div>
+    <div id="viec-o"></div>
+    ${sb.canh.map(cn => {
+      const shots = cn.shots.filter(shotHien);
+      if (!shots.length) return "";
+      const cut = /cut/i.test(cn.khoi.chuyen_canh || "") ? "CUT" : cn.khoi.chuyen_canh ? "Nối tiếp" : "";
+      return `<section class="sb-canh">
+        <header><span class="sb-so-canh">${cn.so ? "Cảnh " + cn.so : "Mở đầu"}</span><h4>${esc(cn.ten)}</h4>
+          ${cut ? `<span class="sb-tag ${cut === "CUT" ? "cut" : ""}">${cut}</span>` : ""}
+          ${cn.khoi.boi_canh ? `<span class="sb-tag">${esc(cn.khoi.boi_canh)}</span>` : ""}</header>
+        ${cn.khoi.khong_gian ? `<p class="sb-kg">${esc(cn.khoi.khong_gian)}</p>` : ""}
+        <div class="sb-luoi">${shots.map(s => {
+          const d = s.duyet?.trang_thai;
+          const thoai = s.lenh.filter(l => l.loai === "thoai" || l.loai === "tieu_de").slice(0, 3);
+          return `<article class="sb-shot ${d === "ok" ? "da-duyet" : d === "sua" ? "can-sua" : ""}" data-dong="${s.dong}">
+            <figure class="sb-khung">
+              ${s.anh ? `<img src="${s.anh}" alt="Shot ${s.so}, ${esc(s.camera)}" loading="lazy" data-xem>` : `<span class="sb-trong">${chay ? "Đang chụp…" : "Chưa chụp"}</span>`}
+              <figcaption class="sb-nhan">Shot ${s.so} · ${esc(s.loai === "dàn cảnh" ? "mở cảnh" : s.loai || s.camera)}</figcaption>
+              ${d === "ok" ? '<span class="sb-dau ok">Đã duyệt</span>' : d === "sua" ? '<span class="sb-dau sua">Cần sửa</span>' : ""}
+            </figure>
+            ${s.ghi_chu ? `<p class="sb-gc">${esc(s.ghi_chu)}</p>` : ""}
+            ${thoai.length ? `<p class="sb-lenh">${thoai.map(l => l.loai === "thoai"
+              ? `<span><b style="color:${mauNV(l.ai)}">${esc(l.ai)}</b>${l.cx ? ` <em>(${esc(l.cx)})</em>` : ""} ${esc(l.chu)}</span>`
+              : `<span class="hd">${esc(l.chu)}</span>`).join("")}</p>` : ""}
+            ${d === "sua" ? `<label class="sb-sua">Cần sửa gì
+              <textarea rows="2" data-ghi placeholder="Ví dụ: Max đứng quá xa, máy quay thấp hơn">${esc(s.duyet.ghi_chu || "")}</textarea></label>` : ""}
+            <div class="sb-nut">
+              ${s.anh ? `<button class="nut nho ${d === "ok" ? "bat" : ""}" data-tt="ok">Duyệt</button>
+                <button class="nut nho ${d === "sua" ? "bat-do" : ""}" data-tt="sua">Cần sửa</button>` : ""}
+              <button class="lien-ket" data-mo>Mở trong kịch bản</button>
+            </div>
+          </article>`;
+        }).join("")}</div></section>`;
+    }).join("")}
+    <dialog id="sb-xem" class="sb-xem"><img alt=""><form method="dialog"><button class="nut">Đóng</button></form></dialog>`;
+  $("#sb-chup").onclick = () => chayViec("storyboard");
+  $("#sb-sang").onclick = () => { S.buoc = 2; veBuoc(); veOLam(); veChen(); };
+  if ($("#sb-duyet-het")) $("#sb-duyet-het").onclick = async () => {
+    try { nhanSB(await api("/api/storyboard-duyet", { ten: c.ten, tat_ca: true })); veBuoc(); veOLam(); bao("Đã duyệt các shot còn lại"); }
+    catch (err) { bao(err.message, true); }
+  };
+  const duyet = async (dong, trang_thai, ghi_chu = "") => {
+    try { nhanSB(await api("/api/storyboard-duyet", { ten: c.ten, dong, trang_thai, ghi_chu })); veBuoc(); veOLam(); }
+    catch (err) { bao(err.message, true); }
+  };
+  o.querySelectorAll(".sb-shot").forEach(the => {
+    const dong = +the.dataset.dong;
+    const hienTai = () => the.classList.contains("da-duyet") ? "ok" : the.classList.contains("can-sua") ? "sua" : "";
+    the.querySelectorAll("[data-tt]").forEach(b => b.onclick = () => {
+      const tt = b.dataset.tt === hienTai() ? "" : b.dataset.tt; // bấm lại lần nữa thì bỏ chọn
+      duyet(dong, tt);
+    });
+    const ghi = the.querySelector("[data-ghi]");
+    if (ghi) ghi.onchange = () => duyet(dong, "sua", ghi.value.trim());
+    the.querySelector("[data-mo]").onclick = () => { S.buoc = 1; veBuoc(); veOLam(); veChen(); setTimeout(() => denDong(dong), 50); };
+    const anh = the.querySelector("[data-xem]");
+    if (anh) anh.onclick = () => { const dl = $("#sb-xem"); dl.querySelector("img").src = anh.src; dl.querySelector("img").alt = anh.alt; dl.showModal(); };
+  });
+  veViec();
+}
+
+// ============================================================ BƯỚC EDIT VIDEO
+function tomEdit(e) {
+  const x = [];
+  if (e.phu_de) x.push("phụ đề");
+  if (e.cat_dau || e.cat_cuoi) x.push("cắt đầu/cuối");
+  if (e.bo_doan?.length) x.push(`bỏ ${e.bo_doan.length} đoạn`);
+  if (e.man_ket) x.push("màn kết");
+  if (e.mo_dan) x.push("mờ dần");
+  if (e.do_hoa !== false) x.push("đồ họa");
+  return x.length ? x.join(", ") : "Giữ nguyên bản dựng";
+}
+function veEdit(o) {
+  const c = S.cur;
+  if (!S.ed || S.ed.ten !== c.ten) S.ed = { ten: c.ten, ...JSON.parse(JSON.stringify(c.edit)) };
+  const e = S.ed;
+  const vid = S.tuy.doc ? (c.video_doc || c.video) : (c.video || c.video_doc);
+  const moc = c.moc || {};
+  const chay = S.viec?.dang_chay;
+  o.innerHTML = `
+    <h3>Edit video</h3>
+    <p class="goi-y">${c.quay ? "Chỉnh rồi bấm Lưu và dựng lại: tool ghép lại từ bản quay với phụ đề, đoạn cắt, âm lượng và màn kết mới." : "Chưa có bản quay. Làm bước Quay trước, rồi quay lại đây để edit."}</p>
+    <div class="ed-luoi">
+      <div class="ed-xem">
+        ${vid ? `<video id="ed-video" controls preload="metadata" src="${vid}"></video>
+          <div class="hang nho"><span>Đang ở <b id="ed-gio">0:00.0</b></span>
+            <button class="nut nho" id="ed-lay-dau">Lấy làm điểm đầu</button>
+            <button class="nut nho" id="ed-lay-cuoi">Lấy làm điểm cuối</button></div>
+          <div class="ed-bo"><b>Đoạn bỏ đi</b>
+            <div class="hang nho">từ <input type="text" id="ed-tu" placeholder="0:12.5" size="7"> tới <input type="text" id="ed-toi" placeholder="0:15.0" size="7">
+              <button class="nut nho" id="ed-them">Thêm đoạn bỏ</button></div>
+            <ul id="ed-ds-bo">${(e.bo_doan || []).map(([a, b], i) => `<li>${phutGiay2(a)} → ${phutGiay2(b)} <button class="nut-xoa" data-xoa="${i}">Bỏ chọn</button></li>`).join("") || '<li class="nho">Chưa bỏ đoạn nào.</li>'}</ul>
+          </div>`
+        : '<div class="bao cho">Chưa có video để xem. Bấm Lưu và dựng lại sau khi đã quay.</div>'}
+        ${c.thoai?.length && Object.keys(moc).length ? `<div class="ed-moc"><b>Lời thoại theo thời gian</b> <span class="nho">bấm để tua tới câu đó</span>
+          <ol>${c.thoai.map(t => moc[t.chi_so] != null ? `<li><button data-tua="${moc[t.chi_so]}"><span>${phutGiay2(moc[t.chi_so])}</span><b style="color:${mauNV(t.ai)}">${esc(t.ai)}</b> ${esc(t.loi)}</button></li>` : "").join("")}</ol></div>` : ""}
+      </div>
+      <div class="ed-chinh">
+        <fieldset><legend>Phụ đề</legend>
+          <label class="hoi"><input type="checkbox" id="ed-pd" ${e.phu_de ? "checked" : ""}> Hiện phụ đề lời thoại ở cuối khung</label>
+          <label class="hoi"><input type="checkbox" id="ed-ten" ${e.ten_nguoi_noi ? "checked" : ""}> Ghi tên người nói, tô màu theo nhân vật</label>
+          <div class="doan" id="ed-co">${[["nho", "Chữ nhỏ"], ["vua", "Vừa"], ["lon", "Lớn"]].map(([k, t]) => `<button data-k="${k}" aria-pressed="${e.co_chu === k}">${t}</button>`).join("")}</div>
+        </fieldset>
+        <fieldset><legend>Cắt</legend>
+          <label>Cắt bỏ đầu video <input type="number" id="ed-cd" min="0" step="0.1" value="${e.cat_dau}"> giây</label>
+          <label>Cắt bỏ cuối video <input type="number" id="ed-cc" min="0" step="0.1" value="${e.cat_cuoi}"> giây</label>
+          <label class="hoi"><input type="checkbox" id="ed-md" ${e.mo_dan ? "checked" : ""}> Mờ dần lúc mở đầu và kết thúc</label>
+        </fieldset>
+        <fieldset><legend>Đồ họa</legend>
+          <label class="hoi"><input type="checkbox" id="ed-dh" ${e.do_hoa !== false ? "checked" : ""}> Hiện đồ họa từ kịch bản: cột nhiệm vụ, bộ đếm, đồng hồ, mũi tên, chữ bùng</label>
+          <span class="luu">Lệnh viết trong kịch bản bằng dòng <b># [ĐỒ HỌA] ...</b>, ví dụ "# [ĐỒ HỌA] nhiệm vụ: gà, rồng, hổ". Ảnh riêng cho ô nhiệm vụ: Tool/do_hoa/&lt;tên không dấu&gt;.png</span>
+        </fieldset>
+        <fieldset><legend>Âm thanh</legend>
+          <label>Giọng đọc <input type="range" id="ed-ga" min="50" max="300" step="10" value="${e.giong_am}"> <output id="ed-ga-so">${e.giong_am}%</output></label>
+          <label>Nhạc nền <input type="range" id="ed-na" min="0" max="40" step="1" value="${e.nhac_am}"> <output id="ed-na-so">${e.nhac_am}%</output></label>
+          <label>Hiệu ứng (vù, bùm, boing) <input type="range" id="ed-sx" min="0" max="150" step="5" value="${e.sfx_am ?? 70}"> <output id="ed-sx-so">${e.sfx_am ?? 70}%</output></label>
+          ${veTuyChon(false)}
+        </fieldset>
+        <fieldset><legend>Màn kết</legend>
+          <input type="text" id="ed-mk" maxlength="120" placeholder="Ví dụ: Cảm ơn đã xem! Nhớ đăng ký kênh nhé!" value="${esc(e.man_ket)}">
+          <label>Hiện trong <input type="number" id="ed-mkg" min="1" max="15" step="0.5" value="${e.man_ket_giay}"> giây</label>
+          <span class="luu">Để trống chữ thì video không có màn kết.</span>
+        </fieldset>
+        <div class="hang">
+          <button class="nut chinh" id="ed-dung" ${!c.quay || chay ? "disabled" : ""}>${vid ? "Lưu và dựng lại video" : "Dựng video"}</button>
+          <button class="nut" id="ed-luu" ${chay ? "disabled" : ""}>Chỉ lưu</button>
+          <button class="nut" id="ed-mo">Mở thư mục phim</button>
+        </div>
+      </div>
+    </div>
+    <div id="viec-o"></div>`;
+  ganTuyChon();
+  const doc = () => {
+    e.phu_de = $("#ed-pd").checked; e.ten_nguoi_noi = $("#ed-ten").checked;
+    e.cat_dau = +$("#ed-cd").value || 0; e.cat_cuoi = +$("#ed-cc").value || 0; e.mo_dan = $("#ed-md").checked; e.do_hoa = $("#ed-dh").checked;
+    e.giong_am = +$("#ed-ga").value; e.nhac_am = +$("#ed-na").value; e.sfx_am = +$("#ed-sx").value;
+    e.man_ket = $("#ed-mk").value.trim(); e.man_ket_giay = +$("#ed-mkg").value || 3;
+  };
+  o.querySelector(".ed-chinh").addEventListener("change", doc);
+  $("#ed-co").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; doc(); e.co_chu = b.dataset.k; veOLam(); };
+  $("#ed-ga").oninput = ev => { $("#ed-ga-so").textContent = ev.target.value + "%"; };
+  $("#ed-na").oninput = ev => { $("#ed-na-so").textContent = ev.target.value + "%"; };
+  $("#ed-sx").oninput = ev => { $("#ed-sx-so").textContent = ev.target.value + "%"; };
+  const v = $("#ed-video");
+  if (v) {
+    v.ontimeupdate = () => { $("#ed-gio").textContent = phutGiay2(v.currentTime); };
+    $("#ed-lay-dau").onclick = () => { $("#ed-tu").value = phutGiay2(v.currentTime); };
+    $("#ed-lay-cuoi").onclick = () => { $("#ed-toi").value = phutGiay2(v.currentTime); };
+    $("#ed-them").onclick = () => {
+      const a = docGio($("#ed-tu").value), b = docGio($("#ed-toi").value);
+      if (a == null || b == null || Math.abs(b - a) < 0.1) { bao("Nhập thời điểm dạng phút:giây, ví dụ 1:05.5", true); return; }
+      doc(); e.bo_doan = [...(e.bo_doan || []), [Math.min(a, b), Math.max(a, b)]].sort((x, y) => x[0] - y[0]); veOLam();
+    };
+    $("#ed-ds-bo").onclick = ev => { const b = ev.target.closest("[data-xoa]"); if (!b) return; doc(); e.bo_doan.splice(+b.dataset.xoa, 1); veOLam(); };
+  }
+  o.querySelectorAll("[data-tua]").forEach(b => b.onclick = () => { if (v) { v.currentTime = +b.dataset.tua; v.play(); } });
+  const luuEdit = async () => {
+    doc();
+    const { ten, ...ed } = e;
+    S.cur = await api("/api/edit", { ten: c.ten, edit: ed });
+    veBuoc();
+  };
+  $("#ed-luu").onclick = async () => { try { await luuEdit(); bao("Đã lưu cài đặt edit"); } catch (err) { bao(err.message, true); } };
+  $("#ed-dung").onclick = async () => { try { await luuEdit(); await chayViec("dung"); } catch (err) { bao(err.message, true); } };
+  $("#ed-mo").onclick = () => api("/api/mo-thu-muc", { ten: c.ten }).catch(err => bao(err.message, true));
+  veViec();
+}
+const phutGiay2 = g => `${Math.floor(g / 60)}:${(g % 60).toFixed(1).padStart(4, "0")}`;
+function docGio(s) {
+  const m = String(s || "").trim().match(/^(?:(\d+):)?(\d+(?:[.,]\d+)?)$/);
+  return m ? (+(m[1] || 0)) * 60 + parseFloat(m[2].replace(",", ".")) : null;
+}
+
+// ============================================================ việc nền
+async function chayViec(viec) {
+  if (S.ban !== S.banLuu) await luu();
+  try {
+    await api("/api/viec", { viec, ten: S.cur.ten, doc: S.tuy.doc, nhac: S.tuy.nhac, dung_ngay: S.tuy.dungNgay });
+    S.viec = { ten: viec, phim: S.cur.ten, dang_chay: true, log: [] };
+    veOLam();
+  } catch (err) { bao(err.message, true); }
+}
+const TEN_VIEC = { "long-tieng": "Đang lồng tiếng", quay: "Đang quay", dung: "Đang dựng video", nap: "Đang nạp vào Studio", "ai-viet": "AI đang viết kịch bản", "ai-sua": "AI đang sửa kịch bản", "ai-hoi": "AI đang đọc kịch bản để trả lời", "ai-dich": "AI đang dịch kịch bản", storyboard: "Đang chụp storyboard trong Studio" };
+function veViec() {
+  const o = $("#viec-o"); if (!o) return;
+  const v = S.viec;
+  const lienQuan = v && v.phim === S.cur?.ten && ({ 1: ["ai-viet", "ai-sua", "ai-hoi", "ai-dich"], 2: ["long-tieng"], 3: ["nap"], 4: ["quay", "nap"], 5: ["dung", "quay"], 6: ["storyboard", "nap"], 7: ["dung", "quay"] }[S.buoc] || []).includes(v.ten);
+  if (!lienQuan || (!v.dang_chay && !v.log.length && !v.loi)) { o.innerHTML = ""; return; }
+  if (v.dang_chay === false && !v.loi && Date.now() / 1000 - (v.xong_luc || 0) > 20) { o.innerHTML = ""; return; }
+  const dau = v.dang_chay ? `<div class="trang-viec"><span class="quay-vong"></span>${TEN_VIEC[v.ten]}…</div>`
+    : v.loi ? `<div class="trang-viec" style="color:var(--do)">Chưa xong: ${esc(v.loi)}</div>`
+    : `<div class="trang-viec" style="color:var(--xanh)">Xong.</div>`;
+  o.innerHTML = `<div class="nhat-ky" id="nhat-ky">${dau}${esc(v.log.join("\n"))}</div>`;
+  const nk = $("#nhat-ky"); nk.scrollTop = nk.scrollHeight;
+}
+
+function veOLam() {
+  const o = $("#o-lam");
+  if (!S.cur) return;
+  if (S.buoc !== 1 && S.nghe) { /* giữ nhạc đang nghe */ }
+  if (S.buoc === 3) S.buoc = 4;  // bước Nạp đã gộp vào Quay
+  if (S.buoc === 5) S.buoc = 7;  // bước Video đã gộp vào Edit
+  ({ 1: veKichBan, 2: veLongTieng, 4: veQuay, 6: veStoryboard, 7: veEdit })[S.buoc](o);
+}
+
+// ============================================================ hỏi trạng thái định kỳ
+let viecTruoc = null, napTruoc = null;
+async function hoiTrangThai() {
+  try {
+    const r = await api("/api/trang-thai");
+    const v = r.viec, st = r.studio;
+    S.studio = st;
+    capNhatViecCn(r);
+    capNhatChup(r.chup);
+    // tool đang chạy bản cũ (mã đã sửa sau khi mở GiaoDien.bat)
+    let bc = $("#ban-cu");
+    if (r.ban_cu !== false && !bc && !r.cap_nhat?.dang && !r.cap_nhat?.xong) {
+      bc = document.createElement("div"); bc.id = "ban-cu"; bc.setAttribute("role", "alert");
+      bc.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:999;background:#f6c343;color:#1d2640;padding:10px 16px;font-weight:600;text-align:center;border-bottom:2px solid #1d2640";
+      bc.textContent = "Tool đang chạy bản cũ nên một số nút sẽ lỗi. Tắt cửa sổ đen GiaoDien rồi nhấp đúp GiaoDien.bat mở lại, sau đó bấm F5.";
+      document.body.append(bc);
+    } else if (r.ban_cu === false && bc) bc.remove();
+    // thanh Studio
+    const el = $("#studio");
+    el.className = "studio" + (st.dang_nap ? " cho" : st.da_nap ? " ok" : "");
+    $("#studio-chu").textContent = st.dang_nap ? "Studio đang nạp phim…"
+      : !st.plugin_nghe ? (st.da_nap ? `Studio đã nạp “${st.da_nap}” lúc ${gio(st.da_nap_luc)}, chưa kết nối tự động` : "Studio chưa kết nối")
+      : st.da_nap ? `Studio đã kết nối, đã nạp “${st.da_nap}” lúc ${gio(st.da_nap_luc)}` : "Studio đã kết nối";
+    if (st.plugin_nghe && !st.dang_nap) el.className = "studio ok";
+    const ngheDoi = st.plugin_nghe !== S.ngheTruoc; S.ngheTruoc = st.plugin_nghe;
+    if (ngheDoi && S.cur && [3, 4].includes(S.buoc) && !v.dang_chay) veOLam();
+    const doiViec = JSON.stringify([v.dang_chay, v.log.length, v.loi]) !== viecTruoc;
+    const xongViec = S.viec?.dang_chay && !v.dang_chay;
+    S.viec = v; viecTruoc = JSON.stringify([v.dang_chay, v.log.length, v.loi]);
+    if (S.cur) {
+      if (xongViec && v.phim === S.cur.ten) {
+        await lamMoiPhim(); taiDsPhim();
+        if (v.ten === "ai-dich") {
+          if (S.buoc === 1) veAIlai();
+          const moi = (v.log.join("\n").match(/tạo phim “([^”]+)”/) || [])[1];
+          if (v.loi || !moi) bao("Chưa dịch được, xem nhật ký dưới ô trò chuyện", true);
+          else if (confirm(`Đã dịch xong: phim mới “${moi}”. Mở phim đó luôn để lồng tiếng?`)) await moPhim(moi, 2);
+          else bao(`Đã tạo phim “${moi}”`);
+        } else if (v.ten === "ai-hoi") {
+          if (S.buoc === 1) veChatKBlai();
+          bao(v.loi ? "AI chưa trả lời được, xem nhật ký dưới ô trò chuyện" : "AI đã trả lời", !!v.loi);
+        } else if (v.ten === "ai-viet" || v.ten === "ai-sua") {
+          localStorage.removeItem("cot-" + S.cur.ten);
+          S.buoc = 1; if (v.ten === "ai-viet") S.aiMo = false; veTatCa();
+          $("#chat-kb")?.scrollIntoView({ block: "nearest" });
+          if (!v.loi) bao(v.ten === "ai-sua" ? "AI đã sửa xong, đọc lại rồi duyệt" : "AI đã viết xong, đọc lại rồi duyệt");
+          else bao("AI chưa làm được, xem nhật ký dưới ô trò chuyện", true);
+        } else if (!v.loi) {
+          bao({ "long-tieng": "Đã lồng tiếng xong", quay: "Đã quay xong", dung: "Đã dựng xong video", nap: "Studio đã nạp xong", "tu-dong": "Đã làm xong phim", storyboard: "Đã chụp xong storyboard, duyệt từng shot nhé" }[v.ten] || "Xong");
+          if (v.ten === "storyboard") { S.sb = null; if (S.buoc === 6) veOLam(); }
+          if (v.ten === "nap" && S.buoc === 3) veOLam();
+          if (v.ten === "tu-dong") { S.buoc = 7; veBuoc(); veOLam(); }
+          if (v.ten === "long-tieng" && S.buoc === 2) { veOLam(); }
+          if ((v.ten === "quay" || v.ten === "dung") && (S.cur.video || S.cur.video_doc)) { const dangEdit = v.ten === "dung" && S.buoc === 7; S.buoc = 7; veBuoc(); veOLam(); if (dangEdit) bao("Đã dựng lại video theo bản edit"); }
+        } else bao("Có lỗi, xem nhật ký bên dưới", true);
+      } else if (doiViec && [1, 2, 3, 4, 5, 6, 7].includes(S.buoc)) {
+        if (S.buoc === 4) veOLam(); else veViec();
+      }
+      if (doiViec || xongViec) veViecTong();
+      const napMoi = st.da_nap_luc !== napTruoc || !!st.dang_nap;
+      if (napMoi) { veBuoc(); if (S.buoc === 3) { veOLam(); if (daNap() && napTruoc !== null && st.da_nap_luc !== napTruoc) bao("Studio đã nạp xong"); } }
+    }
+    napTruoc = st.da_nap_luc;
+  } catch { $("#studio-chu").textContent = "Mất kết nối với tool. Mở lại GiaoDien.bat"; $("#studio").className = "studio"; }
+  setTimeout(hoiTrangThai, 1000);
+}
+
+// ============================================================ KHO NHÂN VẬT
+const soTu = s => parseInt(String(s || "0").replace(/[^\d\-+]/g, "")) || 0;
+const hex = rgb => "#" + rgb.map(x => x.toString(16).padStart(2, "0")).join("");
+function veKho() {
+  $("#kho-luoi").innerHTML = S.kho.map(nv => {
+    const g = nv.giong || {}, p = soTu(g.pitch), r = soTu(g.rate), nu = g.voice === "vi-VN-HoaiMyNeural";
+    const mau = nv.mau_ten || [255, 255, 255];
+    const sang = (0.299 * mau[0] + 0.587 * mau[1] + 0.114 * mau[2]) / 255;
+    const cl = g.clone || "", dsCl = [...(S.clone?.giong || [])];
+    if (cl && !dsCl.includes(cl)) dsCl.unshift(cl);
+    const tenCl = x => x.replace(/_/g, " ");
+    return `<article class="the-nv" data-ten="${esc(nv.ten)}">
+      <div class="dau-nv" style="background:${mauGoc(nv)};color:${sang > 0.6 ? "var(--muc)" : "#fff"}">
+        <h2>${esc(nv.ten)}</h2><span class="gioi">${cl ? "Giọng clone" : nu ? "Giọng nữ" : "Giọng nam"}</span>
+      </div>
+      <div class="anh-nv">${nv.mo_hinh
+        ? `<canvas class="xem-3d" tabindex="0" aria-label="Mô hình 3D của ${esc(nv.ten)}, kéo hoặc dùng phím mũi tên để xoay"></canvas>`
+        : nv.anh_xoay ? veXoay(`/tep/nhan_vat/anh/${encodeURIComponent(nv.anh_xoay)}?v=${nv.anh_luc || 0}`, "Ảnh 360° của " + nv.ten)
+        : nv.anh ? `<img src="/tep/nhan_vat/anh/${encodeURIComponent(nv.anh)}?v=${nv.anh_luc || 0}" alt="Ảnh ${esc(nv.ten)}" onerror="this.replaceWith('${esc(nv.ten.slice(0, 1).toUpperCase())}')">`
+        : `<span aria-hidden="true">${esc(nv.ten.slice(0, 1).toUpperCase())}</span>`}${nv.can_chup
+        ? (S.chup?.dang && S.chup.ds.includes(nv.ten)
+          ? `<span class="nut nho nut-chup" role="status">Đang chụp ảnh…</span>`
+          : `<button type="button" class="nut nho nut-chup" data-lam="chup">${!nv.anh ? "Chụp ảnh từ Studio" : !nv.anh_xoay && nv.anh_mat ? "Chụp ảnh xoay 360°" : nv.anh_mat ? "Chụp lại ảnh (ngoại hình đã đổi)" : "Chụp lại ảnh (thêm ảnh cận mặt để xem biểu cảm)"}</button>`) : ""}</div>
+      <div class="than">
+        ${veMucMoHinh(nv)}
+        <label>Mô tả tính cách<textarea data-k="mo_ta" rows="2">${esc(nv.mo_ta || "")}</textarea></label>
+        <div class="nhan" role="group" aria-label="Giọng đọc">Giọng đọc
+          <div class="doan" data-k="voice">
+            <button type="button" data-v="vi-VN-NamMinhNeural" aria-pressed="${!nu}">Nam</button>
+            <button type="button" data-v="vi-VN-HoaiMyNeural" aria-pressed="${nu}">Nữ</button>
+          </div></div>
+        <label>Giọng clone từ tool voice
+          <select data-k="clone">
+            <option value="">Không dùng, đọc bằng giọng Microsoft</option>
+            ${dsCl.map(x => `<option value="${esc(x)}" ${x === cl ? "selected" : ""}>${esc(tenCl(x))}${S.clone?.chay && !S.clone.giong.includes(x) ? " (không còn trong tool voice)" : ""}</option>`).join("")}
+          </select>
+          <span class="nho-cai">${S.clone?.chay ? "Giọng clone dùng tốc độ nói bên dưới; cao độ giữ theo giọng mẫu." : "Tool voice chưa chạy nên chưa thấy danh sách giọng. Mở VoiceClone Studio rồi vào lại Kho."}</span></label>
+        <label class="${cl ? "mo" : ""}" data-cao-do>Cao độ (trầm hơn hoặc cao hơn)
+          <div class="thanh-truot"><input type="range" min="-40" max="40" step="2" value="${p}" data-k="pitch" ${cl ? "disabled" : ""}><output>${p >= 0 ? "+" : ""}${p} Hz</output></div></label>
+        <label>Tốc độ nói
+          <div class="thanh-truot"><input type="range" min="-30" max="30" step="2" value="${r}" data-k="rate"><output>${r >= 0 ? "+" : ""}${r}%</output></div></label>
+        <label>Màu tên trong bong bóng thoại <input type="color" value="${hex(mau)}" data-k="mau_ten"></label>
+        <details class="bc"${S.bcMo?.has(nv.ten) ? " open" : ""}>
+          <summary><span class="bc-tieu">Biểu cảm khuôn mặt</span><span class="bc-dem">32 kiểu anime, vẽ theo tính cách</span></summary>
+          <div class="bc-than"><p class="nho-cai">Đang vẽ bộ biểu cảm…</p></div>
+        </details>
+        <div class="nut-ds">
+          <button class="nut nho chinh" data-lam="luu">Lưu</button>
+          <button class="nut nho nut-xoa-nv" data-lam="xoa-nv">Xoá</button>
+          <button class="nut nho" data-lam="nghe">Nghe thử</button>
+          <span class="da-luu" aria-live="polite"></span>
+        </div>
+      </div>
+    </article>`;
+  }).join("");
+  $("#kho-luoi").querySelectorAll("canvas.xem-3d, canvas.anh-3d").forEach(c => xemMoHinh(c, c.closest(".the-nv").dataset.ten));
+  $("#kho-luoi").querySelectorAll("details.bc[open]").forEach(d => moBieuCam(d));
+}
+
+// ---------- kho biểu cảm khuôn mặt anime (tool vẽ theo tính cách)
+const BC_MAT = { kenh: "Hoạt hình Roblox", long_lanh: "Tròn long lanh", trang: "Trắng, con ngươi đen", sac: "Sắc, nheo" };
+async function moBieuCam(d, moi = false) {
+  const ten = d.closest(".the-nv").dataset.ten, o = d.querySelector(".bc-than");
+  S.bc = S.bc || {};
+  if (moi || !S.bc[ten]) {
+    o.innerHTML = `<p class="nho-cai" role="status">Đang vẽ bộ biểu cảm cho ${esc(ten)}…</p>`;
+    try { S.bc[ten] = await api("/api/bieu-cam?ten=" + encodeURIComponent(ten)); }
+    catch (err) { o.innerHTML = `<p class="nho-cai">Chưa vẽ được: ${esc(err.message)}</p>`; return; }
+  }
+  if (d.isConnected) veBieuCam(d, S.bc[ten]);
+}
+function veBieuCam(d, b) {
+  const pc = b.phong_cach, hop = new Set(b.hop), chon = d.dataset.chon || b.hop[0] || "cuoi";
+  const nhom = [];
+  for (const x of b.ds) { let g = nhom.find(n => n[0] === x.nhom); if (!g) nhom.push(g = [x.nhom, []]); g[1].push(x); }
+  const o = (x, to) => `<button type="button" class="bc-o${hop.has(x.khoa) ? " hop" : ""}${x.khoa === chon ? " dang" : ""}${to ? " to" : ""}" data-bc="${x.khoa}" aria-pressed="${x.khoa === chon}" title="${esc(x.ten)}${x.goi.length ? " (hoặc: " + esc(x.goi.join(", ")) + ")" : ""}">
+      <img src="${x.ngam}" data-noi="${x.noi}" data-ngam="${x.ngam}" alt="" loading="lazy"><span>${esc(x.ten)}</span></button>`;
+  const x = b.ds.find(y => y.khoa === chon) || b.ds[0];
+  const ld = Math.round((pc.long_day || 1) * 100);
+  d.querySelector(".bc-dem").textContent = `${b.ds.length} kiểu · ${hop.size} kiểu hợp tính cách`;
+  // xem thử trên chính nhân vật: ảnh cận đầu (chụp từ Studio, mặt để trống) + biểu cảm dán đúng vùng Decal trong game,
+  // bị tóc/mũ che đúng như trong game nhờ mặt nạ vùng đầu
+  const mm = b.mau_mat, ng = mm && b.nghieng, goc = ng && d.dataset.goc === "nghieng" ? "nghieng" : "thang";
+  const tren = (anh, ghi) => {
+    if (goc === "nghieng") return `<figure class="tren-nv"><div class="bc-nv"><canvas class="bc-ng" data-mat="${anh}" role="img" aria-label="${esc(b.ten)} ${esc(x.ten)}, ${ghi.toLowerCase()}, góc nghiêng"></canvas></div><figcaption>${ghi}</figcaption></figure>`;
+    if (!mm) return `<figure><img src="${anh}" alt="${esc(x.ten)}, ${ghi.toLowerCase()}"><figcaption>${ghi}</figcaption></figure>`;
+    const ty = mm.ty || 1, w = ty >= 1 ? 0.5 : 0.5 * ty, h = ty >= 1 ? 0.5 / ty : 0.5;
+    const st = `left:${(50 - 42.5 * w).toFixed(3)}%;top:${(50 - 39.5 * h).toFixed(3)}%;width:${(85 * w).toFixed(3)}%;height:${(85 * h).toFixed(3)}%`;
+    return `<figure class="tren-nv"><div class="bc-nv" role="img" aria-label="${esc(b.ten)} ${esc(x.ten)}, ${ghi.toLowerCase()}">
+      <img src="${mm.anh}" alt=""><div class="bc-nv-mat" style="--na:url('${mm.na}')"><img src="${anh}" alt="" style="${st}"></div></div>
+      <figcaption>${ghi}</figcaption></figure>`;
+  };
+  d.querySelector(".bc-than").innerHTML = `
+    <div class="bc-xem">
+      <div class="bc-cot"><div class="bc-cap">${tren(x.ngam, "Ngậm miệng")}${tren(x.noi, "Đang nói")}</div>
+        ${ng ? `<div class="doan bc-goc" role="group" aria-label="Góc nhìn">
+          <button type="button" data-bc-goc="thang" aria-pressed="${goc === "thang"}">Nhìn thẳng</button>
+          <button type="button" data-bc-goc="nghieng" aria-pressed="${goc === "nghieng"}">Góc nghiêng</button></div>` : ""}</div>
+      <div class="bc-cach">
+        <h4>${esc(x.ten)}</h4>
+        <p>Viết trong kịch bản:</p>
+        <code>${esc(b.ten)}: (${esc(x.ten)}) Câu thoại…</code>
+        <code>${esc(b.ten)} &gt; mặt ${esc(x.ten)}</code>
+        ${x.goi.length ? `<p class="nho-cai">Cũng hiểu: ${x.goi.map(esc).join(", ")}</p>` : ""}
+        ${mm ? "" : `<p class="nho-cai">Bấm “Chụp lại ảnh” ở ảnh nhân vật để xem biểu cảm dán trên chính ${esc(b.ten)}.</p>`}
+      </div>
+    </div>
+    ${hop.size ? `<h4 class="bc-nhom">Hợp tính cách ${esc(b.ten)}</h4><div class="bc-luoi">${b.ds.filter(y => hop.has(y.khoa)).map(y => o(y, true)).join("")}</div>` : ""}
+    ${nhom.map(([n, ds]) => `<h4 class="bc-nhom">${esc(n)}</h4><div class="bc-luoi">${ds.map(y => o(y)).join("")}</div>`).join("")}
+    <fieldset class="bc-kieu">
+      <legend>Nét vẽ khuôn mặt ${b.tu_chinh ? "(đã chỉnh tay)" : "(tự chọn theo tính cách)"}</legend>
+      <div class="nhan">Kiểu mắt<div class="doan bc-mat bc-chon" data-bc-chon="mat">${Object.entries(b.kieu_mat || BC_MAT).map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${pc.mat === k}">${t}</button>`).join("")}</div></div>
+      <div class="nhan">Kiểu răng<div class="doan bc-chon" data-bc-chon="rang">${Object.entries(b.kieu_rang || {}).map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${(pc.rang || "thuong") === k}">${t}</button>`).join("")}</div></div>
+      <div class="hang">
+        <label class="kiem"><input type="checkbox" data-bc-k="long_mi" ${pc.long_mi ? "checked" : ""}> Lông mi dài</label>
+        <label class="kiem"><input type="checkbox" data-bc-k="ma_hong" ${pc.ma_hong ? "checked" : ""}> Má hồng</label>
+        <label class="kiem"><input type="checkbox" data-bc-k="nanh" ${pc.nanh ? "checked" : ""}> Răng nanh</label>
+        <label class="kiem"><input type="checkbox" data-bc-k="xech" ${pc.xech ? "checked" : ""}> Đuôi mắt xếch</label>
+        <label class="kiem"><input type="checkbox" data-bc-k="nep" ${pc.nep ? "checked" : ""}> Nếp nhăn mặt</label>
+      </div>
+      <label>Lông mày
+        <div class="thanh-truot"><input type="range" min="60" max="200" step="10" value="${ld}" data-bc-k="long_day"><output>${ld}%</output></div></label>
+      <div class="hang">
+        ${b.tu_chinh ? `<button type="button" class="nut nho" data-bc-lam="theo-tinh-cach">Vẽ lại theo tính cách</button>` : ""}
+        <span class="dang-lam" aria-live="polite"></span>
+      </div>
+    </fieldset>`;
+  if (goc === "nghieng") d.querySelectorAll("canvas.bc-ng").forEach(c => veNghieng(c, ng, c.dataset.mat));
+}
+
+// góc nghiêng: ảnh nền (đầu để trống mặt, Studio chụp nghiêng 40°) + bản đồ uv (mỗi điểm ảnh -> toạ độ trên Decal mặt,
+// A = 0 chỗ bị tóc/mũ che). Uốn ảnh mặt theo bản đồ đó, giống hệt Studio dán Decal lên đầu bo tròn.
+const taiAnhBC = src => new Promise((ok, loi) => { const i = new Image(); i.onload = () => ok(i); i.onerror = loi; i.src = src; });
+function duLieuAnh(im, w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d"); g.drawImage(im, 0, 0, w, h); return g.getImageData(0, 0, w, h).data;
+}
+async function veNghieng(cv, ng, src) {
+  let nen, uv, mat;
+  try { [nen, uv, mat] = await Promise.all([taiAnhBC(ng.anh), taiAnhBC(ng.uv), taiAnhBC(src)]); } catch { return; }
+  const W = 360, M = 320; cv.width = cv.height = W;
+  const g = cv.getContext("2d"); g.drawImage(nen, 0, 0, W, W);
+  const ra = g.getImageData(0, 0, W, W), o = ra.data, u = duLieuAnh(uv, W, W), m = duLieuAnh(mat, M, M);
+  for (let i = 0; i < W * W; i++) {
+    if (u[i * 4 + 3] < 128) continue;
+    // Decal phủ cả mặt trước của đầu; ảnh mặt chiếm 85%, tâm ở (0.5, 0.53) như trong game
+    const fx = (u[i * 4] / 255 - 0.075) / 0.85, fy = (u[i * 4 + 1] / 255 - 0.105) / 0.85;
+    if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) continue;
+    const j = ((fy * M | 0) * M + (fx * M | 0)) * 4, a = m[j + 3] / 255;
+    if (!a) continue;
+    for (let k = 0; k < 3; k++) o[i * 4 + k] = o[i * 4 + k] * (1 - a) + m[j + k] * a;
+  }
+  g.putImageData(ra, 0, 0);
+}
+async function luuBieuCam(d, phongCach) {
+  const ten = d.closest(".the-nv").dataset.ten, dl = d.querySelector(".bc-kieu .dang-lam");
+  if (dl) dl.textContent = "Đang vẽ lại 32 biểu cảm…";
+  d.querySelectorAll(".bc-kieu input, .bc-kieu button").forEach(i => i.disabled = true);
+  try {
+    S.bc[ten] = await api("/api/bieu-cam", { ten, phong_cach: phongCach });
+    if (d.isConnected) veBieuCam(d, S.bc[ten]);
+    bao(`Đã vẽ lại biểu cảm của ${ten}. Bấm Nạp phim để đưa vào Studio.`);
+  } catch (err) {
+    bao(err.message, true);
+    if (d.isConnected) veBieuCam(d, S.bc[ten]);
+  }
+}
+const bcPhongCach = d => {
+  const pc = { ...S.bc[d.closest(".the-nv").dataset.ten].phong_cach };
+  d.querySelectorAll(".bc-chon").forEach(g => { const v = g.querySelector('button[aria-pressed="true"]')?.dataset.v; if (v) pc[g.dataset.bcChon] = v; });
+  d.querySelectorAll("[data-bc-k]").forEach(i => pc[i.dataset.bcK] = i.type === "checkbox" ? i.checked : +i.value / 100);
+  return pc;
+};
+$("#kho-luoi").addEventListener("toggle", e => {
+  const d = e.target; if (!d.matches?.("details.bc")) return;
+  S.bcMo = S.bcMo || new Set();
+  const ten = d.closest(".the-nv").dataset.ten;
+  if (d.open) { S.bcMo.add(ten); moBieuCam(d); } else S.bcMo.delete(ten);
+}, true);
+$("#kho-luoi").addEventListener("click", e => {
+  const d = e.target.closest("details.bc"); if (!d) return;
+  const gn = e.target.closest("[data-bc-goc]");
+  if (gn) { d.dataset.goc = gn.dataset.bcGoc; veBieuCam(d, S.bc[d.closest(".the-nv").dataset.ten]); return; }
+  const o = e.target.closest("[data-bc]");
+  if (o) { d.dataset.chon = o.dataset.bc; veBieuCam(d, S.bc[d.closest(".the-nv").dataset.ten]); d.querySelector(".bc-xem").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
+  const m = e.target.closest(".bc-chon button");
+  if (m) { if (m.getAttribute("aria-pressed") !== "true") { m.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === m)); luuBieuCam(d, bcPhongCach(d)); } return; }
+  if (e.target.closest('[data-bc-lam="theo-tinh-cach"]')) luuBieuCam(d, null);
+});
+$("#kho-luoi").addEventListener("change", e => {
+  const d = e.target.closest("details.bc"); if (d && e.target.dataset.bcK) luuBieuCam(d, bcPhongCach(d));
+});
+// rê chuột vào ô: xem mặt lúc đang nói
+for (const [ev, k] of [["pointerover", "noi"], ["pointerout", "ngam"], ["focusin", "noi"], ["focusout", "ngam"]])
+  $("#kho-luoi").addEventListener(ev, e => { const i = e.target.closest?.(".bc-o")?.querySelector("img"); if (i) i.src = i.dataset[k]; });
+
+// ---------- ảnh nhân vật + mô hình 3D (.obj)
+const soDep = n => Number(n || 0).toLocaleString("vi-VN");
+function veMucMoHinh(nv) {
+  const mh = nv.mo_hinh;
+  const chon = `<input type="file" hidden multiple accept=".obj,.mtl,.png,.jpg,.jpeg,.tga,.bmp,.webp" data-tep="mo-hinh">`;
+  if (!mh) return `<div class="muc-3d"><h3>Nạp nhân vật</h3>
+      <div class="hang"><button type="button" class="nut nho" data-lam="chon-mo-hinh">Chọn file</button><span class="dang-lam" aria-live="polite"></span></div>
+      <span class="nho-cai">Chọn file .obj, giữ Ctrl để chọn cùng lúc .mtl và ảnh texture. Quên chọn ảnh thì nạp xong vẫn thêm được. Mô hình đi, chạy, bay theo nhân vật nhưng tay chân không cử động.</span>${chon}</div>`;
+  const ct = Math.round((mh.cao || 1) * 100);
+  const tex = (mh.texture || []).filter(t => !/\.mtl$/i.test(t));
+  return `<div class="muc-3d co"><h3>Nạp nhân vật</h3>
+      <div class="hang"><button type="button" class="nut nho" data-lam="chon-mo-hinh">Chọn file</button><span class="nho-cai">${esc(mh.ten_goc || mh.tep)}</span></div>
+      <div class="hang"><button type="button" class="nut nho${mh.co_mau ? "" : " chinh"}" data-lam="chon-texture">${mh.co_mau ? "Đổi ảnh texture" : "Thêm ảnh texture"}</button><span class="nho-cai">${tex.length ? esc(tex.join(", ")) : "Chưa có ảnh texture"}</span></div>
+      <span class="nho-cai">${soDep(mh.so_tam_giac)} tam giác${mh.so_tam_giac_goc > mh.so_tam_giac ? ` (giản lược từ ${soDep(mh.so_tam_giac_goc)} cho vừa giới hạn Roblox)` : ""}${mh.co_mau ? "" : ", chưa có màu: bấm Thêm ảnh texture rồi chọn ảnh màu của nhân vật (thường nằm trong thư mục textures)"}. Ảnh phía trên là mặt trước của nhân vật; kéo để xoay xem.</span>
+      <input type="file" hidden multiple accept=".png,.jpg,.jpeg,.tga,.bmp,.webp,.mtl" data-tep="texture">
+      <div class="hang">
+        <button type="button" class="nut nho" data-lam="xoay-mo-hinh">Xoay 90°</button>
+        <label class="kiem"><input type="checkbox" data-lam="truc-z" ${mh.truc_z ? "checked" : ""}> Mô hình bị nằm (trục Z)</label>
+      </div>
+      <label>Chiều cao so với nhân vật
+        <div class="thanh-truot"><input type="range" min="50" max="200" step="5" value="${ct}" data-k="cao-3d"><output>${ct}%</output></div></label>
+      <div class="hang">
+        <button type="button" class="nut nho" data-lam="xoa-mo-hinh">Bỏ mô hình</button>
+        <span class="dang-lam" aria-live="polite"></span>
+      </div>${chon}</div>`;
+}
+// ---------- chụp ảnh chân dung trong Studio + thêm nhân vật
+const khoDangMo = () => !$("#khu-kho").classList.contains("an");
+function veTrangChup() {
+  const c = S.chup;
+  const nv = (c?.ds || []).filter(t => !t.startsWith("@"));   // "@id" là ảnh map, hiện ở Kho map
+  $("#trang-chup").textContent = c?.dang && nv.length
+    ? `Đang chụp ảnh ${nv.join(", ")} trong Roblox Studio (Studio tự bật Play rồi tự tắt, đừng bấm gì trong Studio)… ${c.xong.filter(t => !t.startsWith("@")).length}/${nv.length}`
+    : "";
+}
+function capNhatChup(c) {
+  if (!c) return;
+  const truoc = S.chup;
+  S.chup = c;
+  if (truoc?.dang && !c.dang && c.ds.some(t => !t.startsWith("@"))) {
+    if (c.loi) bao("Chụp ảnh chưa xong: " + c.loi, true);
+    else bao(`Đã chụp ảnh ${c.xong.join(", ")}`);
+    taiKho().then(() => { if (khoDangMo()) veKho(); });
+  } else if (truoc && c.dang && truoc.xong?.length !== c.xong.length) {
+    taiKho().then(() => { if (khoDangMo()) veKho(); });
+  }
+  veTrangChup();
+}
+async function batChup(ds) {
+  try {
+    const r = await api("/api/chup-anh", ds ? { ds } : {});
+    if (!r.ds.length) return;
+    S.chup = { dang: true, ds: r.ds, xong: [], loi: null };
+    veTrangChup(); if (khoDangMo()) veKho();
+  } catch (err) { bao(err.message, true); }
+}
+function moFormNV() {
+  if ($("#kho-luoi .the-nv.moi")) { $("#kho-luoi .the-nv.moi input").focus(); return; }
+  const the = document.createElement("article");
+  the.className = "the-nv moi";
+  the.innerHTML = `<div class="dau-nv" style="background:var(--vang)"><h2>Nhân vật mới</h2></div>
+    <form class="than">
+      <label>Tên nhân vật<input type="text" name="ten" maxlength="24" required autocomplete="off" placeholder="Ví dụ: Mimi"></label>
+      <div class="nhan" role="group" aria-label="Giọng đọc">Giọng đọc
+        <div class="doan" data-k="voice">
+          <button type="button" data-v="vi-VN-NamMinhNeural" aria-pressed="true">Nam</button>
+          <button type="button" data-v="vi-VN-HoaiMyNeural" aria-pressed="false">Nữ</button>
+        </div></div>
+      <label>Mô tả tính cách<textarea name="mo_ta" rows="2" placeholder="Ví dụ: Cô bé tinh nghịch, hay cười"></textarea></label>
+      <span class="nho-cai">Nhân vật mới có thân Roblox đơn giản. Tạo xong, bạn nạp file .obj để thay ngoại hình; ảnh tự chụp hoặc tự đổi theo mô hình.</span>
+      <div class="nut-ds">
+        <button type="submit" class="nut nho chinh">Tạo nhân vật</button>
+        <button type="button" class="nut nho" data-lam="huy-nv">Huỷ</button>
+      </div>
+    </form>`;
+  $("#kho-luoi").prepend(the);
+  the.querySelector("input").focus();
+}
+$("#nut-them-nv").addEventListener("click", moFormNV);
+$("#kho-luoi").addEventListener("submit", async e => {
+  const f = e.target.closest(".the-nv.moi form"); if (!f) return;
+  e.preventDefault();
+  const nut = f.querySelector("[type=submit]"); nut.disabled = true;
+  try {
+    const nv = await api("/api/nhan-vat-moi", {
+      ten: f.ten.value, mo_ta: f.mo_ta.value,
+      voice: f.querySelector('.doan button[aria-pressed="true"]').dataset.v,
+    });
+    await taiKho(); veKho();
+    bao(`Đã tạo ${nv.ten}`);
+    if (S.studio?.plugin_nghe) batChup([nv.ten]);
+  } catch (err) { bao(err.message, true); nut.disabled = false; }
+});
+const docTep = f => new Promise((ok, loi) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => loi(r.error); r.readAsDataURL(f); });
+async function guiTepNV(the, duong, than, chu) {
+  const dl = the.querySelector(".muc-3d .dang-lam");
+  if (chu && dl) dl.textContent = chu;
+  try {
+    await api(duong + encodeURIComponent(the.dataset.ten), than);
+    delete S.mh?.[the.dataset.ten];
+    await taiKho(); veKho();
+    return true;
+  } catch (err) { if (dl) dl.textContent = ""; bao(err.message, true); return false; }
+}
+$("#kho-luoi").addEventListener("change", async e => {
+  const i = e.target, the = i.closest(".the-nv"); if (!the) return;
+  if (i.dataset.tep === "mo-hinh" && i.files.length) {
+    const ds = [...i.files];
+    if (ds.filter(f => /\.obj$/i.test(f.name)).length !== 1) { bao("Hãy chọn đúng 1 file .obj (kèm .mtl và ảnh texture nếu có)", true); i.value = ""; return; }
+    const dl = the.querySelector(".muc-3d .dang-lam"); if (dl) dl.textContent = "Đang đọc file…";
+    const tep = [];
+    for (const f of ds) tep.push({ ten: f.name, b64: await docTep(f) });
+    await guiTepNV(the, "/api/mo-hinh/", { tep }, "Đang xử lý mô hình…");
+  } else if (i.dataset.tep === "texture" && i.files.length) {
+    const dl = the.querySelector(".muc-3d .dang-lam"); if (dl) dl.textContent = "Đang đọc ảnh…";
+    const tep = [];
+    for (const f of i.files) tep.push({ ten: f.name, b64: await docTep(f) });
+    const ok = await guiTepNV(the, "/api/mo-hinh/", { tep }, "Đang tô màu mô hình…");
+    const nv = S.khoMap[khongDau(the.dataset.ten)];
+    if (ok && nv?.mo_hinh) bao(nv.mo_hinh.co_mau ? `Đã thêm texture cho ${nv.ten}` : "Ảnh đã thêm nhưng mô hình vẫn chưa có màu: file .obj không có toạ độ UV", !nv.mo_hinh.co_mau);
+  } else if (i.dataset.lam === "truc-z") {
+    await guiTepNV(the, "/api/mo-hinh/", { truc_z: i.checked }, "Đang xoay mô hình…");
+  } else if (i.dataset.k === "cao-3d") {
+    await guiTepNV(the, "/api/mo-hinh/", { cao: +i.value / 100 }, "Đang lưu…");
+  }
+});
+$("#kho-luoi").addEventListener("click", async e => {
+  const b = e.target.closest("[data-lam]"), the = e.target.closest(".the-nv"); if (!b || !the) return;
+  const lam = b.dataset.lam;
+  if (lam === "huy-nv") {
+    the.remove(); return;
+  }
+  if (!the.dataset.ten) return;
+  const nv = S.khoMap[khongDau(the.dataset.ten)] || {};
+  if (lam === "chup") batChup([the.dataset.ten]);
+  else if (lam === "chon-mo-hinh") the.querySelector('[data-tep="mo-hinh"]').click();
+  else if (lam === "chon-texture") the.querySelector('[data-tep="texture"]').click();
+  else if (lam === "xoa-mo-hinh") {
+    if (confirm(`Bỏ mô hình 3D của ${the.dataset.ten}? File cũ được cất vào thùng rác của tool.`)) await guiTepNV(the, "/api/mo-hinh/", { xoa: true }, "Đang bỏ…");
+  } else if (lam === "xoay-mo-hinh") await guiTepNV(the, "/api/mo-hinh/", { xoay: ((nv.mo_hinh?.xoay ?? 180) + 90) % 360 }, "Đang xoay mô hình…");
+});
+
+// ============================================================ ảnh xoay 360° (dải 24 ảnh chụp quanh nhân vật / map)
+const SO_XOAY = 24;
+function veXoay(src, nhan) {
+  return `<div class="xoay360" role="img" tabindex="0" data-goc="0" aria-label="${esc(nhan)}. Kéo chuột hoặc bấm phím mũi tên để xoay"
+    style="background-image:url('${src}')"><span class="nhan360" aria-hidden="true">360°</span></div>`;
+}
+function datGoc(el, g) {
+  g = ((g % SO_XOAY) + SO_XOAY) % SO_XOAY;
+  el.dataset.goc = g;
+  el.style.backgroundPositionX = (g / (SO_XOAY - 1) * 100) + "%";
+}
+document.addEventListener("pointerdown", e => {
+  const el = e.target.closest(".xoay360"); if (!el || e.button !== 0) return;
+  e.preventDefault();
+  const x0 = e.clientX, g0 = +el.dataset.goc, rong = el.getBoundingClientRect().width || 240;
+  el.setPointerCapture(e.pointerId); el.classList.add("dang-xoay");
+  // góc tăng = mặt trước quay sang trái màn hình -> kéo sang phải thì lùi góc; kéo hết bề ngang khung = 1 vòng
+  const keo = ev => datGoc(el, g0 - Math.round((ev.clientX - x0) / rong * SO_XOAY));
+  const tha = () => { el.classList.remove("dang-xoay"); el.removeEventListener("pointermove", keo); el.removeEventListener("pointerup", tha); el.removeEventListener("pointercancel", tha); };
+  el.addEventListener("pointermove", keo); el.addEventListener("pointerup", tha); el.addEventListener("pointercancel", tha);
+});
+document.addEventListener("keydown", e => {
+  const el = e.target.closest?.(".xoay360"); if (!el) return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); datGoc(el, +el.dataset.goc + (e.key === "ArrowRight" ? -1 : 1)); }
+});
+
+// xem trước: vẽ tam giác tô bóng trên canvas, kéo chuột để xoay
+async function xemMoHinh(cv, ten) {
+  S.mh = S.mh || {};
+  S.mh[ten] = S.mh[ten] || api("/api/mo-hinh/" + encodeURIComponent(ten));
+  let d;
+  try { d = await S.mh[ten]; } catch { delete S.mh[ten]; return; }
+  if (!cv.isConnected) return;
+  const n = d.f.length / 3, sau = new Float32Array(n), thu = new Uint32Array(n);
+  const mau = d.c.length === d.f.length;
+  // ảnh texture thật (RGB thô) + toạ độ UV theo góc tam giác: vẽ từng tam giác bằng phép biến đổi affine
+  let tex = null;
+  if (d.anh && d.uv && d.fu?.length === d.f.length) {
+    if (!d._tex) {
+      const { rong: W, cao: H } = d.anh, nhi = atob(d.anh.rgb), px = new ImageData(W, H);
+      for (let i = 0, j = 0; i < W * H; i++, j += 3) {
+        px.data[4 * i] = nhi.charCodeAt(j); px.data[4 * i + 1] = nhi.charCodeAt(j + 1); px.data[4 * i + 2] = nhi.charCodeAt(j + 2); px.data[4 * i + 3] = 255;
+      }
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      c.getContext("2d").putImageData(px, 0, 0);
+      d._tex = c;
+    }
+    tex = d._tex;
+  }
+  const nho = cv.classList.contains("anh-3d");
+  let goc = nho ? 0.35 : 0, nghieng = nho ? 0.12 : 0.25, hen = 0;
+  const ve = () => {
+    hen = 0;
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    const g = cv.getContext("2d");
+    const cy = Math.cos(goc), sy = Math.sin(goc), cp = Math.cos(nghieng), sp = Math.sin(nghieng);
+    const v = d.v, m = d.v.length / 3;
+    const X = new Float32Array(m), Y = new Float32Array(m), Z = new Float32Array(m);
+    for (let i = 0; i < m; i++) {
+      const x = v[3 * i], y = v[3 * i + 1], z = v[3 * i + 2];
+      const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+      const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+      X[i] = -x1; Y[i] = -y2; Z[i] = z2;  // nhìn từ phía trước (-Z của Roblox)
+    }
+    // ô ảnh nhỏ ở đầu thẻ: phóng to nửa trên như ảnh chân dung; khung xem trước: cả mô hình
+    const kt = nho ? cv.height * 1.5 / (d.cao_chuan * 1000) : Math.min(cv.width, cv.height) * 0.86 / (d.cao_chuan * 1000 * 1.05);
+    const ox = cv.width / 2, oy = nho ? cv.height * 0.85 : cv.height / 2;
+    for (let t = 0; t < n; t++) { sau[t] = Z[d.f[3 * t]] + Z[d.f[3 * t + 1]] + Z[d.f[3 * t + 2]]; thu[t] = t; }
+    thu.sort((a, b) => sau[b] - sau[a]);
+    for (const t of thu) {
+      const a = d.f[3 * t], b = d.f[3 * t + 1], c = d.f[3 * t + 2];
+      const ux = X[b] - X[a], uy = Y[b] - Y[a], uz = Z[b] - Z[a], wx = X[c] - X[a], wy = Y[c] - Y[a], wz = Z[c] - Z[a];
+      const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+      const dai = Math.hypot(nx, ny, nz) || 1;
+      const sang = 0.45 + 0.55 * Math.abs((nx * -0.3 + ny * -0.5 + nz * -0.8) / dai);
+      let R = 200, G = 200, B = 200;
+      if (mau) {
+        const p0 = d.p[d.c[3 * t]], p1 = d.p[d.c[3 * t + 1]], p2 = d.p[d.c[3 * t + 2]];
+        R = (p0[0] + p1[0] + p2[0]) / 3; G = (p0[1] + p1[1] + p2[1]) / 3; B = (p0[2] + p1[2] + p2[2]) / 3;
+      }
+      g.fillStyle = g.strokeStyle = `rgb(${R * sang | 0},${G * sang | 0},${B * sang | 0})`;
+      g.beginPath();
+      g.moveTo(ox + X[a] * kt, oy + Y[a] * kt); g.lineTo(ox + X[b] * kt, oy + Y[b] * kt); g.lineTo(ox + X[c] * kt, oy + Y[c] * kt);
+      g.closePath(); g.fill(); g.lineWidth = 0.6; g.stroke();
+      if (tex) {
+        const W = tex.width, H = tex.height, uv = d.uv, fu = d.fu;
+        const u0 = uv[2 * fu[3 * t]] / 65535 * W, v0 = uv[2 * fu[3 * t] + 1] / 65535 * H;
+        const u1 = uv[2 * fu[3 * t + 1]] / 65535 * W - u0, v1 = uv[2 * fu[3 * t + 1] + 1] / 65535 * H - v0;
+        const u2 = uv[2 * fu[3 * t + 2]] / 65535 * W - u0, v2 = uv[2 * fu[3 * t + 2] + 1] / 65535 * H - v0;
+        const det = u1 * v2 - u2 * v1;
+        if (Math.abs(det) > 1e-6) {
+          const x0 = ox + X[a] * kt, y0 = oy + Y[a] * kt;
+          const x1 = ox + X[b] * kt - x0, y1 = oy + Y[b] * kt - y0, x2 = ox + X[c] * kt - x0, y2 = oy + Y[c] * kt - y0;
+          const A = (x1 * v2 - x2 * v1) / det, C = (x2 * u1 - x1 * u2) / det;
+          const B = (y1 * v2 - y2 * v1) / det, D = (y2 * u1 - y1 * u2) / det;
+          g.save(); g.clip();
+          g.transform(A, B, C, D, x0 - A * u0 - C * v0, y0 - B * u0 - D * v0);
+          g.drawImage(tex, 0, 0);
+          g.restore();
+        }
+        g.fillStyle = `rgba(0,0,0,${(1 - sang).toFixed(3)})`; g.fill();
+      }
+    }
+  };
+  const xin = () => { if (!hen) hen = requestAnimationFrame(ve); };
+  if (nho) return ve();
+  let keo = null;
+  cv.addEventListener("pointerdown", e => { keo = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", e => {
+    if (!keo) return;
+    goc += (e.clientX - keo[0]) * 0.012; nghieng = Math.max(-1.2, Math.min(1.2, nghieng + (e.clientY - keo[1]) * 0.012));
+    keo = [e.clientX, e.clientY]; xin();
+  });
+  cv.addEventListener("pointerup", () => { keo = null; });
+  cv.addEventListener("keydown", e => {
+    const k = { ArrowLeft: [-0.3, 0], ArrowRight: [0.3, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key];
+    if (!k) return;
+    e.preventDefault(); goc += k[0]; nghieng = Math.max(-1.2, Math.min(1.2, nghieng + k[1])); xin();
+  });
+  ve();
+}
+$("#kho-luoi").addEventListener("input", e => {
+  const i = e.target;
+  if (i.dataset.k === "cao-3d" || i.dataset.bcK) { if (i.type === "range") i.nextElementSibling.textContent = i.value + "%"; return; }
+  if (i.type === "range") i.nextElementSibling.textContent = (i.value >= 0 ? "+" : "") + i.value + (i.dataset.k === "pitch" ? " Hz" : "%");
+  if (i.dataset.k === "clone") {
+    const cd = i.closest(".the-nv").querySelector("[data-cao-do]");
+    cd.classList.toggle("mo", !!i.value); cd.querySelector("input").disabled = !!i.value;
+  }
+  const dl = i.closest(".the-nv")?.querySelector(".da-luu"); if (dl) dl.textContent = "";
+});
+$("#kho-luoi").addEventListener("click", async e => {
+  const the = e.target.closest(".the-nv"); if (!the) return;
+  const doan = e.target.closest(".doan button");
+  if (doan && !doan.closest(".bc")) { doan.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b === doan)); const dl = the.querySelector(".da-luu"); if (dl) dl.textContent = ""; return; }
+  const b = e.target.closest("[data-lam]"); if (!b) return;
+  const ten = the.dataset.ten;
+  if (b.dataset.lam === "luu") {
+    const c = the.querySelector('input[type=color]').value;
+    const than = {
+      mo_ta: the.querySelector("textarea").value,
+      voice: the.querySelector('.doan button[aria-pressed="true"]').dataset.v,
+      pitch: +the.querySelector('[data-k=pitch]').value,
+      rate: +the.querySelector('[data-k=rate]').value,
+      clone: the.querySelector('[data-k=clone]').value,
+      mau_ten: [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)),
+    };
+    try {
+      await api("/api/kho/" + encodeURIComponent(ten), than);
+      if (S.bc) delete S.bc[ten];  // tính cách đổi thì bộ biểu cảm vẽ lại
+      await taiKho();
+      the.querySelector(".da-luu").textContent = "Đã lưu";
+      const dau = the.querySelector(".dau-nv"); const nv = S.khoMap[khongDau(ten)];
+      dau.style.background = mauGoc(nv);
+      dau.querySelector(".gioi").textContent = than.clone ? "Giọng clone" : than.voice.includes("HoaiMy") ? "Giọng nữ" : "Giọng nam";
+    } catch (err) { bao(err.message, true); }
+  } else if (b.dataset.lam === "nghe") {
+    b.disabled = true; b.textContent = "Đang tạo giọng…";
+    try {
+      const r = await api("/api/nghe-thu", { ten });
+      if (S.nghe) S.nghe.am.pause();
+      const am = new Audio(r.nghe); S.nghe = { am, nut: b }; am.play();
+    } catch (err) { bao("Không tạo được giọng: " + err.message, true); }
+    b.disabled = false; b.textContent = "Nghe thử";
+  } else if (b.dataset.lam === "xoa-nv") {
+    if (!b.classList.contains("chac")) {   // bấm 2 lần cho chắc
+      b.classList.add("chac"); b.textContent = "Bấm lần nữa để xoá";
+      setTimeout(() => { if (b.isConnected) { b.classList.remove("chac"); b.textContent = "Xoá"; } }, 4000);
+      return;
+    }
+    try {
+      const r = await api("/api/xoa-nv", { ten });
+      bao(`Đã xoá ${ten} khỏi kho (tệp ở ${r.thung_rac})`);
+      await taiKho(); veKho();
+    } catch (err) { bao(err.message, true); }
+  }
+});
+
+// ============================================================ kho map
+const mapDangMo = () => !$("#khu-map").classList.contains("an");
+const MAU_BV = { trang: "#F4F4F4", den: "#2B2B2B", xam: "#9AA0A6", xam_dam: "#5F6368", do: "#E2463B", cam: "#F39233", vang: "#FFC83A",
+  xanh_la: "#4CAF50", xanh_la_dam: "#2E7D32", xanh_duong: "#2F7DE1", xanh_nhat: "#9FD3F5", nau: "#8D5A3B", nau_nhat: "#C49A6C",
+  kem: "#F3E3C3", hong: "#F7A1C4", tim: "#9B6BD6", be: "#E5CFA8" };
+const NEN_BV = { co: "#8CC96C", nhua: "#6B717C", be_tong: "#BFC3C9", go: "#C99B64", cat: "#E8D39A", tuyet: "#F3F7FB", gach: "#B8644A", da: "#9C9C92" };
+// vật theo đoạn: [màu, bề rộng mặc định]; vật tại điểm: [màu, rộng, sâu, tròn?]
+const DOAN_BV = { duong: ["#4A4F58", 18], via_he: ["#D5D2CA", 6], vach: ["#FFFFFF", 2], tuong: ["#F3E3C3", 1.6], hang_rao: ["#8D5A3B", 0.9], rao_mem: ["#E2463B", 1.2] };
+const DIEM_BV = { nha: ["#F3E3C3", 24, 18], cay: ["#2E7D32", 8, 8, 1], bui: ["#4CAF50", 4, 4, 1], hoa: ["#F7A1C4", 4, 4, 1], da: ["#8E8E86", 4, 3, 1],
+  ho_nuoc: ["#4FA3E8", 20, 12, 1], khan_dai: ["#9AA0A6", 30, 9], san_khau: ["#C49A6C", 20, 12], chot: ["#2F7DE1", 5, 5], xe: ["#E2463B", 4.5, 8],
+  cong: ["#E2463B", 24, 2], bang: ["#F4F4F4", 10, 1.4], co: ["#E2463B", 2, 2, 1], lop_xe: ["#2B2B2B", 3, 3, 1], ban: ["#C49A6C", 4, 3], ghe: ["#8D5A3B", 2.5, 2.5] };
+const mauBV = (m, mac) => (m && (MAU_BV[m] || (/^#[0-9a-f]{6}$/i.test(m) ? m : null))) || mac;
+
+function veSoDo(cv, m) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height;
+  g.fillStyle = "#E9F1F9"; g.fillRect(0, 0, W, H);
+  if (m.loai === "ban_ve") {
+    const bv = m.ban_ve, [bw, bh] = bv.kich_thuoc || [160, 120];
+    const k = Math.min((W - 24 * dpr) / bw, (H - 24 * dpr) / bh);
+    g.save(); g.translate(W / 2, H / 2); g.scale(k, k);
+    g.fillStyle = NEN_BV[bv.nen] || NEN_BV.co; g.fillRect(-bw / 2, -bh / 2, bw, bh);
+    g.lineCap = "butt";
+    for (const v of bv.vat || []) {
+      const d = DOAN_BV[v.loai];
+      if (d && v.tu) {
+        g.strokeStyle = mauBV(v.mau, d[0]); g.lineWidth = v.rong || d[1];
+        g.beginPath(); g.moveTo(v.tu[0], v.tu[1]); g.lineTo(v.den[0], v.den[1]); g.stroke();
+        if (v.loai === "duong") { g.strokeStyle = "#FFD54A"; g.lineWidth = 0.6; g.setLineDash([3, 3]); g.stroke(); g.setLineDash([]); }
+      }
+    }
+    for (const v of bv.vat || []) {
+      if (DOAN_BV[v.loai] || !v.o) continue;
+      const d = DIEM_BV[v.loai] || ["#C49A6C", 3, 3];
+      const w = v.rong || d[1], s = v.sau || d[2];
+      g.save(); g.translate(v.o[0], v.o[1]); g.rotate(-(v.xoay || 0) * Math.PI / 180);
+      g.fillStyle = mauBV(v.mau, d[0]); g.strokeStyle = "rgba(22,41,74,.55)"; g.lineWidth = 0.5;
+      g.beginPath();
+      if (d[3]) g.ellipse(0, 0, w / 2, s / 2, 0, 0, Math.PI * 2); else g.rect(-w / 2, -s / 2, w, s);
+      g.fill(); g.stroke(); g.restore();
+    }
+    for (const n of bv.noi_chon || []) {
+      g.beginPath(); g.arc(n.o[0], n.o[1], 2.4, 0, Math.PI * 2);
+      g.fillStyle = "#FFC83A"; g.fill(); g.lineWidth = 1; g.strokeStyle = "#16294A"; g.stroke();
+    }
+    g.restore();
+  } else if (m.so_do) {
+    const [x0, z0, x1, z1] = m.so_do.kt, bw = Math.max(x1 - x0, 1), bh = Math.max(z1 - z0, 1);
+    const k = Math.min((W - 16 * dpr) / bw, (H - 16 * dpr) / bh);
+    g.save(); g.translate(W / 2, H / 2); g.scale(k, k); g.translate(-(x0 + x1) / 2, -(z0 + z1) / 2);
+    g.strokeStyle = "rgba(22,41,74,.35)"; g.lineWidth = Math.max(0.6 / k * dpr, 0.02);
+    for (const [x, z, w, d, a, c] of m.so_do.h) {
+      g.save(); g.translate(x, z); if (a) g.rotate(a);
+      g.fillStyle = "#" + c; g.fillRect(-w / 2, -d / 2, w, d);
+      if (w * k > 6 && d * k > 6) g.strokeRect(-w / 2, -d / 2, w, d);
+      g.restore();
+    }
+    g.restore();
+  }
+}
+
+function moTaLoaiMap(m) {
+  if (m.loai === "ban_ve") return `Bản vẽ AI, ${m.so_vat} vật${m.tam ? ", bản tạm đơn giản" : ""}`;
+  const mb = m.co >= 1048576 ? (m.co / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(m.co / 1024)) + " KB";
+  return `Tệp .${m.kieu}, ${mb}${m.so_vat ? `, ${soDep(m.so_vat)} khối` : ""}${m.nguon === "studio" ? ", lưu từ Studio" : ""}`;
+}
+function veMap() {
+  const d = S.map; if (!d) return;
+  const moi = $("#map-luoi .the-map.moi");
+  const dangNap = new Set(Object.values(S.mapViec || {}).filter(v => v.loai === "nap").map(v => v.id));
+  $("#map-luoi").innerHTML = (d.ai?.dang ? `<article class="the-map"><div class="so-do"><div class="chua">AI đang thiết kế map “${esc(d.ai.ten)}”…</div></div>
+      <div class="than"><h2>${esc(d.ai.ten)}</h2><span class="loai">Thường mất 20 đến 60 giây</span></div></article>` : "")
+    + d.ds.map(m => `<article class="the-map" data-id="${esc(m.id)}">
+      <div class="so-do">${m.anh_xoay
+        ? veXoay(`/tep/map/anh/${encodeURIComponent(m.anh_xoay)}?v=${m.anh_luc}`, "Ảnh 360° của map " + m.ten)
+        : m.anh
+        ? `<img src="/tep/map/anh/${encodeURIComponent(m.anh)}?v=${m.anh_luc}" alt="Ảnh toàn cảnh map ${esc(m.ten)}">`
+        : m.loai === "ban_ve" || m.so_do
+        ? `<canvas role="img" aria-label="Sơ đồ nhìn từ trên xuống của map ${esc(m.ten)}"></canvas>`
+        : `<div class="chua">Chưa có ảnh map</div>`}
+        ${m.trong_studio ? `<span class="co-studio">Đang có trong Studio</span>` : ""}
+        ${d.chup?.dang && d.chup.ds.includes("@" + m.id)
+          ? `<span class="nut nho nut-chup" role="status">${d.chup.xong.includes("@" + m.id) ? "Đã chụp" : "Đang chụp ảnh 3D…"}</span>`
+          : d.plugin_nghe ? `<button type="button" class="nut nho nut-chup${m.anh && !m.can_chup ? " phu" : ""}" data-lam="chup-map">${
+              !m.anh ? "Chụp ảnh 3D từ Studio" : !m.anh_xoay ? "Chụp ảnh xoay 360°" : m.can_chup ? "Chụp lại ảnh (map đã đổi)" : "Chụp lại ảnh"}</button>` : ""}</div>
+      <div class="than">
+        <h2>${esc(m.ten)}</h2>
+        <span class="loai">${moTaLoaiMap(m)}</span>
+        ${m.mo_ta ? `<p class="mo-ta">${esc(m.mo_ta)}</p>` : ""}
+        ${m.loai === "ban_ve" && m.ban_ve.noi_chon?.length ? `<div class="noi" aria-label="Nơi chốn">${m.ban_ve.noi_chon.map(n => `<span>${esc(n.ten)}</span>`).join("")}</div>` : ""}
+        <div class="nut-ds">
+          ${dangNap.has(m.id) ? `<span class="dang-lam" role="status">Đang nạp vào Studio…</span>`
+            : `<button type="button" class="nut nho chinh" data-lam="nap-map">${m.trong_studio ? "Xem trong Studio" : "Nạp vào Studio"}</button>`}
+          <button type="button" class="nut-xoa-map" data-lam="xoa-map">Xoá</button>
+        </div>
+      </div></article>`).join("")
+    + (!d.ds.length && !d.ai?.dang ? `<div class="trong bang" style="padding:22px">Kho chưa có map nào. Bấm + Map để thêm.</div>` : "");
+  if (moi) $("#map-luoi").prepend(moi);
+  $("#map-luoi").querySelectorAll(".the-map[data-id] canvas").forEach(cv => {
+    const m = d.ds.find(x => x.id === cv.closest(".the-map").dataset.id); if (m) veSoDo(cv, m);
+  });
+  // vật trong Studio chưa có trong kho
+  const st = $("#map-studio");
+  if (!d.plugin_nghe) st.innerHTML = `<h2>Lưu map từ Studio</h2><p class="goi-y">Mở Roblox Studio (có plugin Phim Huyền) để thấy các map đang có trong Studio và lưu chúng vào kho.</p>`;
+  else if (!d.studio_biet) st.innerHTML = `<h2>Lưu map từ Studio</h2><p class="goi-y">Đang đợi Studio gửi danh sách…</p>`;
+  else st.innerHTML = `<h2>Lưu map từ Studio</h2><p class="goi-y">Những thứ đang có trong Studio mà kho chưa có. Lưu vào kho để lần sau nạp lại, kể cả ở place khác.</p>`
+    + (d.studio.length ? `<ul>${d.studio.map(v => {
+        const dang = Object.values(S.mapViec || {}).some(x => x.loai === "lay" && x.ten === v.ten);
+        return `<li><b>${esc(v.ten)}</b><span class="nho-cai">${esc(v.lop)}, ${soDep(v.so)} thành phần</span>${dang
+          ? `<span class="dang-lam" role="status">Đang lưu…</span>` : `<button type="button" class="nut nho" data-lam="lay-map" data-ten="${esc(v.ten)}">Lưu vào kho</button>`}</li>`;
+      }).join("")}</ul>` : `<p class="goi-y">Mọi map trong Studio đều đã có trong kho.</p>`);
+  veTrangMap();
+}
+function veTrangMap() {
+  const ds = Object.values(S.mapViec || {});
+  $("#trang-map").textContent = ds.length
+    ? ds.map(v => v.loai === "nap" ? `Đang nạp “${v.ten}” vào Studio…` : `Đang lưu “${v.ten}” từ Studio vào kho…`).join(" ") + " Map lớn có thể mất một lúc."
+    : "";
+}
+let henMap = null;
+async function taiMap(ve) {
+  clearTimeout(henMap);
+  try {
+    const truoc = S.map;
+    S.map = await api("/api/map");
+    // việc giao cho Studio đã xong?
+    for (const [so, v] of Object.entries(S.mapViec || {})) {
+      const kq = S.map.ket_qua[so];
+      if (!kq) continue;
+      delete S.mapViec[so];
+      if (kq.ok) bao(v.loai === "nap" ? `Đã nạp “${v.ten}” vào Studio` : `Đã lưu “${v.ten}” vào kho map`);
+      else bao(`${v.loai === "nap" ? "Chưa nạp được" : "Chưa lưu được"} “${v.ten}”: ${kq.loi}`, true);
+    }
+    const coMap = c => c?.dang && c.ds.some(t => t.startsWith("@"));
+    if (coMap(truoc?.chup) && !S.map.chup.dang) {
+      if (S.map.chup.loi) bao("Chụp ảnh map chưa xong: " + S.map.chup.loi, true);
+      else bao("Đã chụp ảnh toàn cảnh map");
+    }
+    // map chưa có ảnh (hoặc đã đổi): tự chụp trong Studio, mỗi lần mở trang một lần
+    if (!S.daChupMap && S.map.plugin_nghe && !S.map.chup.dang && S.map.ds.some(m => m.can_chup)) {
+      S.daChupMap = true; chupMap();
+    }
+    if (truoc?.ai?.dang && !S.map.ai.dang) {
+      if (S.map.ai.loi) bao(`Map “${S.map.ai.ten}”: ${S.map.ai.loi}`, true); else bao(`AI đã thiết kế xong map “${S.map.ai.ten}”`);
+    }
+    const dau = x => JSON.stringify(x && [x.ds, x.studio, x.ai?.dang, x.plugin_nghe, x.chup?.dang, x.chup?.xong]);
+    if (ve || dau(truoc) !== dau(S.map) || Object.keys(S.mapViec || {}).length) veMap();
+  } catch (err) { if (ve) bao(err.message, true); }
+  if (mapDangMo()) henMap = setTimeout(taiMap, Object.keys(S.mapViec || {}).length || S.map?.ai?.dang || S.map?.chup?.dang ? 1500 : 4000);
+}
+async function chupMap(ids) {
+  try {
+    await api("/api/map-chup", ids ? { ids } : {});
+    taiMap(true);
+  } catch (err) { bao(err.message, true); }
+}
+async function giaoMap(duong, than, viec) {
+  try {
+    const r = await api(duong, than);
+    (S.mapViec ||= {})[r.so] = viec;
+    veMap(); taiMap();
+  } catch (err) { bao(err.message, true); }
+}
+
+function moFormMap() {
+  const co = $("#map-luoi .the-map.moi");
+  if (co) { co.querySelector("input, button").focus(); return; }
+  const the = document.createElement("article");
+  the.className = "the-map moi";
+  the.innerHTML = `<div class="dau-nv" style="background:var(--vang);padding:14px 16px 12px;border-bottom:2px solid var(--muc)"><h2>Map mới</h2></div>
+    <div class="than">
+      <div class="cach" role="group" aria-label="Cách thêm map">
+        <button type="button" data-cach="tep" aria-pressed="true">Tải file map</button>
+        <button type="button" data-cach="ai" aria-pressed="false">Nhờ AI thiết kế</button>
+      </div>
+      <form data-form="tep" class="than" style="padding:0">
+        <div class="tha"><span>Kéo file map vào đây, hoặc</span>
+          <button type="button" class="nut nho" data-lam="chon-tep-map">Chọn file</button>
+          <input type="file" hidden multiple accept=".obj,.mtl,.zip,.rbxm,.rbxmx,.rbxl,.rbxlx,.fbx,.glb,.gltf" data-tep="map"></div>
+        <span class="nho-cai">File 3D .obj: chọn cùng lúc file .obj và file .mtl (giữ Ctrl) để có màu, hoặc chọn file .zip chứa cả hai. Còn nhận file Roblox .rbxm, .rbxmx, .rbxl, .rbxlx.</span>
+        <div class="nut-ds"><button type="button" class="nut nho" data-lam="huy-map">Huỷ</button><span class="dang-lam" aria-live="polite"></span></div>
+      </form>
+      <form data-form="ai" class="than an" style="padding:0">
+        <label>Tên map<input type="text" name="ten" maxlength="60" required autocomplete="off" placeholder="Ví dụ: công viên nước"></label>
+        <label>Mô tả<textarea name="mo_ta" rows="3" placeholder="Ví dụ: công viên có hồ bơi, cầu trượt xanh, hàng dừa, quầy kem"></textarea></label>
+        <label>Nơi chốn, cách nhau bằng dấu phẩy<input type="text" name="noi_chon" autocomplete="off" placeholder="Ví dụ: cầu trượt, hồ bơi, quầy kem"></label>
+        <span class="nho-cai">${S.ai?.co_key === false ? "Chưa cài AI nên tool dựng bản đơn giản: sân rộng, mỗi nơi chốn một biển tên." : "AI vẽ mặt bằng; Studio dựng map khi bạn bấm Nạp vào Studio."}</span>
+        <div class="nut-ds"><button type="submit" class="nut nho chinh">Thiết kế map</button><button type="button" class="nut nho" data-lam="huy-map">Huỷ</button></div>
+      </form>
+    </div>`;
+  $("#map-luoi").prepend(the);
+  the.querySelector("[data-lam=chon-tep-map]").focus();
+}
+const duoiTep = f => (f.name.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase();
+async function taiMap3D(ds, the) {
+  const tt = the.querySelector("[data-form=tep] .dang-lam");
+  const obj = ds.find(f => duoiTep(f) === "obj") || ds.find(f => duoiTep(f) === "zip");
+  const phien = "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const gui = ds.filter(f => /^(obj|mtl|zip)$/.test(duoiTep(f)));
+  try {
+    for (let i = 0; i < gui.length; i++) {
+      const f = gui[i], cuoi = i === gui.length - 1;
+      tt.textContent = cuoi ? `Đang đổi ${obj.name} thành map…` : `Đang tải ${f.name}…`;
+      const r = await fetch(`/api/map-obj?phien=${phien}&tep=${encodeURIComponent(f.name)}&cuoi=${cuoi ? 1 : 0}`
+        + `&ten=${encodeURIComponent(obj.name.replace(/\.[a-z0-9]+$/i, ""))}`, { method: "POST", body: f });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(/JSONDecodeError/.test(j.loi || "")
+        ? "tool đang chạy bản cũ. Tắt cửa sổ đen GiaoDien, nhấp đúp GiaoDien.bat mở lại, bấm F5 rồi chọn file lại"
+        : j.loi || "Lỗi " + r.status);
+      if (cuoi) { the.remove(); bao(`Đã thêm “${j.ten}” vào kho map. ${j.mo_ta || ""}`); taiMap(true); }
+    }
+  } catch (err) { tt.textContent = ""; bao("Không thêm được: " + err.message, true); }
+}
+async function taiTepMap(files, the) {
+  const ds = [...files];
+  if (ds.some(f => duoiTep(f) === "obj" || duoiTep(f) === "zip")) return taiMap3D(ds, the);
+  if (ds.some(f => duoiTep(f) === "mtl")) { bao("Chọn cả file .obj cùng với file .mtl (giữ Ctrl để chọn nhiều file)", true); return; }
+  const f = ds.find(f => /^rbx[ml]x?$/.test(duoiTep(f))) || ds[0];
+  const duoi = duoiTep(f);
+  if (/^(fbx|glb|gltf|dae|stl|3ds|blend)$/.test(duoi)) {
+    bao(`File .${duoi} chưa đọc thẳng được: hãy xuất ra .obj (kèm .mtl), hoặc trong Studio chọn File > Import 3D rồi bấm Lưu vào kho ở mục Lưu map từ Studio.`, true); return;
+  }
+  if (!/^rbx[ml]x?$/.test(duoi)) { bao("Tool nhận file .obj (kèm .mtl), .zip, .rbxm, .rbxmx, .rbxl, .rbxlx", true); return; }
+  const tt = the.querySelector("[data-form=tep] .dang-lam");
+  tt.textContent = `Đang tải ${f.name}…`;
+  try {
+    const r = await fetch("/api/map-tai?duoi=" + duoi + "&ten=" + encodeURIComponent(f.name.replace(/\.[a-z0-9]+$/i, "")), { method: "POST", body: f });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.loi || "Lỗi " + r.status);
+    the.remove(); bao(`Đã thêm “${j.ten}” vào kho map`);
+    taiMap(true);
+  } catch (err) { tt.textContent = ""; bao("Không thêm được: " + err.message, true); }
+}
+$("#nut-them-map").addEventListener("click", moFormMap);
+$("#khu-map").addEventListener("click", async e => {
+  const c = e.target.closest("[data-cach]");
+  if (c) {
+    const the = c.closest(".the-map");
+    the.querySelectorAll("[data-cach]").forEach(x => x.setAttribute("aria-pressed", x === c));
+    the.querySelectorAll("[data-form]").forEach(f => f.classList.toggle("an", f.dataset.form !== c.dataset.cach));
+    return;
+  }
+  const b = e.target.closest("[data-lam]"); if (!b) return;
+  const the = b.closest(".the-map"), id = the?.dataset.id, m = S.map?.ds.find(x => x.id === id);
+  if (b.dataset.lam === "huy-map") the.remove();
+  else if (b.dataset.lam === "chon-tep-map") the.querySelector("[data-tep=map]").click();
+  else if (b.dataset.lam === "chup-map" && m) chupMap([id]);
+  else if (b.dataset.lam === "nap-map" && m) giaoMap("/api/map-nap", { id }, { loai: "nap", id, ten: m.ten });
+  else if (b.dataset.lam === "lay-map") giaoMap("/api/map-lay", { ten_vat: b.dataset.ten }, { loai: "lay", ten: b.dataset.ten });
+  else if (b.dataset.lam === "xoa-map" && m) {
+    if (!b.classList.contains("chac")) {
+      b.classList.add("chac"); b.textContent = "Bấm lần nữa để xoá";
+      setTimeout(() => { if (b.isConnected) { b.classList.remove("chac"); b.textContent = "Xoá"; } }, 4000);
+      return;
+    }
+    try {
+      const r = await api("/api/map-xoa", { id });
+      bao(`Đã xoá “${m.ten}” khỏi kho (tệp ở ${r.thung_rac})`);
+      taiMap(true);
+    } catch (err) { bao(err.message, true); }
+  }
+});
+$("#khu-map").addEventListener("change", e => {
+  const i = e.target.closest("[data-tep=map]");
+  if (i && i.files.length) { taiTepMap(i.files, i.closest(".the-map")); i.value = ""; }
+});
+$("#khu-map").addEventListener("dragover", e => {
+  const t = e.target.closest(".tha"); if (!t) return;
+  e.preventDefault(); t.classList.add("dang-keo");
+});
+$("#khu-map").addEventListener("dragleave", e => { e.target.closest(".tha")?.classList.remove("dang-keo"); });
+$("#khu-map").addEventListener("drop", e => {
+  const t = e.target.closest(".tha"); if (!t) return;
+  e.preventDefault(); t.classList.remove("dang-keo");
+  if (e.dataTransfer.files.length) taiTepMap(e.dataTransfer.files, t.closest(".the-map"));
+});
+$("#khu-map").addEventListener("submit", async e => {
+  const f = e.target.closest("[data-form=ai]"); if (!f) return;
+  e.preventDefault();
+  const than = Object.fromEntries(new FormData(f));
+  try {
+    await api("/api/map-ai", than);
+    f.closest(".the-map").remove();
+    taiMap(true);
+  } catch (err) { bao(err.message, true); }
+});
+window.addEventListener("resize", () => { if (mapDangMo()) veMap(); });
+
+// ============================================================ chuyển khu
+async function moKhu(khu) {
+  if (S.cur && S.ban !== S.banLuu) await luu();
+  document.querySelectorAll(".the-dau button").forEach(x => x.setAttribute("aria-selected", x.dataset.tab === khu));
+  $("#khu-phim").classList.toggle("an", khu !== "phim");
+  $("#khu-kho").classList.toggle("an", khu !== "kho");
+  $("#khu-cai").classList.toggle("an", khu !== "cai");
+  $("#khu-map").classList.toggle("an", khu !== "map");
+  if (khu === "map") taiMap(true);
+  else if (khu === "kho") {
+    veKho(); taiClone().then(() => { if (!$("#khu-kho").classList.contains("an")) veKho(); });
+    // nhân vật chưa có ảnh hoặc vừa đổi ngoại hình: tự chụp trong Studio (mỗi lần mở trang một lần)
+    taiKho().then(() => {
+      if (khoDangMo()) veKho();
+      if (!S.daTuChup && S.studio?.plugin_nghe && !S.chup?.dang && S.kho.some(n => n.can_chup)) { S.daTuChup = true; batChup(); }
+    });
+  }
+  else if (khu === "cai") veCaiDat();
+  else if (S.cur) { await taiKho(); veTatCa(); }
+}
+document.querySelector(".the-dau").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (b) moKhu(b.dataset.tab);
+});
+window.addEventListener("beforeunload", e => { if (S.cur && S.ban !== S.banLuu) { luu(); e.preventDefault(); } });
+
+// ============================================================ khởi động
+(async function () {
+  try {
+    await taiKho();
+    S.ai = await api("/api/cai-dat").catch(() => ({}));
+    S.nhac = await api("/api/nhac");
+    S.tuy.nhac = S.nhac[0] || "";
+    await taiDsPhim();
+    const cuoi = localStorage.getItem("phim-cuoi");
+    const dau = S.phim.find(p => p.ten === cuoi) || S.phim[0];
+    hoiTrangThai();
+    kiemTraCapNhat(); setInterval(() => kiemTraCapNhat(true), 30 * 60 * 1000);
+    const h = location.hash.match(/buoc=(\d)/);
+    if (dau) { await new Promise(r => setTimeout(r, 300)); await moPhim(dau.ten, h ? +h[1] : undefined, location.hash.includes("ai") ? true : undefined); }
+    if (location.hash.includes("kho")) moKhu("kho");
+    if (location.hash.includes("cai")) moKhu("cai");
+    if (location.hash.includes("map")) moKhu("map");
+  } catch (err) { bao("Không kết nối được tool: " + err.message, true); }
+})();
+</script>
+</body>
+</html>

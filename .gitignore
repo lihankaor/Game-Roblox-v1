@@ -1,0 +1,12 @@
+# Kho ban .exe: chi giu GiaoDien.exe + du lieu di kem. Du lieu nguoi dung va tep tam deu bo qua.
+/nhan_vat/
+/kich_ban/
+/du_an/
+/nhac/
+/thung_rac/
+/cai_dat.json
+/cap_nhat.json
+/GiaoDien_moi.exe
+/_capnhat_exe.bat
+__pycache__/
+*.tam
