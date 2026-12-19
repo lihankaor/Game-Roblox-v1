@@ -235,7 +235,12 @@ local ANH_RIENG: { [string]: { [string]: { string } } } = {
 	},
 }
 M.ANH_RIENG = ANH_RIENG
-M.DUNG_ANH = true -- đặt false để quay về mặt vẽ bằng hình khối
+-- QUAN TRỌNG: bộ mặt ảnh tải lên (ANH/ANH_RIENG) hay bị kiểm duyệt / không tải được
+-- trên MÁY KHÁCH -> khi API tắt, path này xoá mặt mặc định rồi gán Decal chết -> đầu trắng.
+-- Để FALSE: khi không có anime (API tắt / lúc Edit) thì luôn dùng "mặt vẽ bằng hình khối"
+-- (vẽ bằng Frame trên SurfaceGui, LUÔN hiện ở cả Edit lẫn Play, không cần API, không tải mạng).
+-- => TUYỆT ĐỐI không còn đầu trắng. Chỉ đặt true nếu chắc chắn các Decal ảnh còn sống & public.
+M.DUNG_ANH = false
 M.DUNG_KHO = true -- đặt false để bỏ kho biểu cảm anime riêng, dùng bộ mặt cũ
 
 -- tên biểu cảm (không dấu, vd "cuoi toe toet") -> khoá ("cuoitoe")
