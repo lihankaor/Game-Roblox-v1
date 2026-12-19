@@ -235,11 +235,12 @@ local ANH_RIENG: { [string]: { [string]: { string } } } = {
 	},
 }
 M.ANH_RIENG = ANH_RIENG
--- QUAN TRỌNG: bộ mặt ảnh tải lên (ANH/ANH_RIENG) hay bị kiểm duyệt / không tải được
--- trên MÁY KHÁCH -> khi API tắt, path này xoá mặt mặc định rồi gán Decal chết -> đầu trắng.
--- Để FALSE: khi không có anime (API tắt / lúc Edit) thì luôn dùng "mặt vẽ bằng hình khối"
--- (vẽ bằng Frame trên SurfaceGui, LUÔN hiện ở cả Edit lẫn Play, không cần API, không tải mạng).
--- => TUYỆT ĐỐI không còn đầu trắng. Chỉ đặt true nếu chắc chắn các Decal ảnh còn sống & public.
+-- QUAN TRỌNG: MỌI đường dùng ảnh/Decal đã TẢI LÊN Roblox (D_ decal riêng, atlas AnhNgam,
+-- bộ ANH/ANH_RIENG) đều bị khống chế bởi công tắc này. Những asset đó hay bị kiểm duyệt /
+-- không tải được trên MÁY KHÁCH -> chúng xoá mặt mặc định rồi gán Decal chết -> ĐẦU TRẮNG.
+-- Để FALSE: khi không có anime (API tắt / lúc Edit) thì luôn rơi về "mặt vẽ bằng hình khối"
+-- (Frame trên SurfaceGui, LUÔN hiện ở cả Edit lẫn Play, không cần API, không tải mạng).
+-- => TUYỆT ĐỐI không còn đầu trắng. Chỉ đặt true nếu chắc chắn các asset ảnh còn sống & public.
 M.DUNG_ANH = false
 M.DUNG_KHO = true -- đặt false để bỏ kho biểu cảm anime riêng, dùng bộ mặt cũ
 
@@ -416,7 +417,7 @@ function M.dat(head: BasePart, kieu: string?)
 	local kho = khoCua(head)
 	-- 1-0) mỗi mặt là 1 ảnh riêng, dán bằng Decal: Decal bám đúng bề mặt lưới của đầu
 	-- (SurfaceGui nằm trên mặt phẳng hộp bao, lệch khỏi đầu bo tròn -> mắt miệng như tách khỏi người)
-	local cap = kho and ((kho:GetAttribute("D_" .. k) or kho:GetAttribute("D_" .. goc)) :: string?)
+	local cap = M.DUNG_ANH and kho and ((kho:GetAttribute("D_" .. k) or kho:GetAttribute("D_" .. goc)) :: string?)
 	if cap then
 		local ids = string.split(cap, ",")
 		local dc = layDecal(head)
@@ -428,7 +429,7 @@ function M.dat(head: BasePart, kieu: string?)
 		return
 	end
 	-- 1a) tấm ghép 32 mặt đã tải lên Roblox: cắt ô bằng ImageRectOffset (hiện cả lúc Edit lẫn Play)
-	local anhNgam = kho and kho:GetAttribute("AnhNgam")
+	local anhNgam = M.DUNG_ANH and kho and kho:GetAttribute("AnhNgam")
 	if kho and anhNgam then
 		local thuTu = string.split((kho:GetAttribute("ThuTu") :: string?) or "", ",")
 		local vt = table.find(thuTu, k) or table.find(thuTu, goc)

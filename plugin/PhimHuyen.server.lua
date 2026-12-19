@@ -497,6 +497,30 @@ local function nap()
 				bao(string.format("Bối cảnh: %d đã có sẵn", #goi.boi_canh))
 			end
 		end
+		-- vẽ khuôn mặt NGAY trong màn Edit để không bao giờ thấy đầu trắng.
+		-- Lúc Edit, KhuonMat rơi về "mặt vẽ bằng hình khối" (luôn hiện, không cần API);
+		-- khi Play, HanhDong vẽ lại (anime nếu bật Allow Mesh/Image APIs).
+		pcall(function()
+			local km = goc:FindFirstChild("KhuonMat")
+			if not km then
+				return
+			end
+			local KM = require((km :: ModuleScript):Clone()) :: any
+			local dv = workspace:FindFirstChild("DienVien")
+			local soMat = 0
+			for _, m in (if dv then dv:GetChildren() else {}) do
+				if m:IsA("Model") and m:FindFirstChild("BieuCam") then
+					local h = m:FindFirstChild("Head")
+					if h and h:IsA("BasePart") then
+						KM.dat(h, h:GetAttribute("BieuCamRieng") or h:GetAttribute("BieuCam") or "binhthuong")
+						soMat += 1
+					end
+				end
+			end
+			if soMat > 0 then
+				bao(string.format("Đã vẽ khuôn mặt cho %d nhân vật (hiện ngay trong màn dựng)", soMat))
+			end
+		end)
 	end)
 	if ghi then
 		ChangeHistoryService:FinishRecording(ghi, Enum.FinishRecordingOperation.Commit)
