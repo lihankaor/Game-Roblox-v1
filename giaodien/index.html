@@ -1271,26 +1271,16 @@ function veHopCn() {
 }
 function htmlCaiCn() {
   const c = S.cn || {}, v = S.cnViec || {};
-  const ttPh = v.loai === "phat-hanh" ? (v.dang ? "Đang phát hành… " + esc(v.log.at(-1) || "")
+  const dangExe = v.loai === "phat-hanh-exe";
+  const ttPh = dangExe ? (v.dang ? "Đang phát hành… " + esc(v.log.at(-1) || "")
     : v.loi ? `<span style="color:var(--do)">Chưa phát hành được: ${esc(v.loi)}</span>` : esc(v.log.at(-1) || "")) : "";
   return `<h3>Cập nhật online</h3>
-    <p class="goi-y">Bản đang dùng: <b>${esc(c.ban_hien || "chưa có số phiên bản")}</b>. Tool lấy bản mới từ kho GitHub dưới đây; máy khách bấm nút Cập nhật trên đầu trang là nhận.</p>
-    <div class="lua-chon">
-      <label for="cn-repo">Kho GitHub</label>
-      <input class="o-nhap" id="cn-repo" value="${esc(c.repo || "")}" placeholder="ten-tai-khoan/ten-kho">
-      <label for="cn-doc">Token đọc</label>
-      <input class="o-nhap" type="password" id="cn-doc" autocomplete="off" placeholder="${c.co_token_doc ? "Đã lưu. Để trống nếu giữ nguyên" : "Bỏ trống: kho đang công khai"}">
-      <span></span><span class="nho-cai">Chỉ cần khi kho để riêng tư (quyền Contents: Read-only).</span>
-      <span></span><div><button class="nut nho chinh" id="cn-luu">Lưu và kiểm tra</button></div>
-    </div>
-    ${c.ma_khach ? `<h3 style="margin-top:22px">Mã cập nhật cho khách</h3>
-      <p class="goi-y">Gửi mã này cho khách. Khách bấm Cập nhật trên đầu trang, dán mã vào một lần là từ đó tự nhận bản mới.</p>
-      <div class="hang"><input class="o-nhap" id="cn-ma-khach" readonly value="${esc(c.ma_khach)}" style="flex:1" aria-label="Mã cập nhật cho khách">
-        <button class="nut nho" data-cn="chep">Chép mã</button></div>` : ""}
-    ${c.chu_tool ? `<h3 style="margin-top:22px">Phát hành bản mới</h3>
-      <p class="goi-y">Đẩy mã tool trên máy này lên GitHub (không gồm phim, nhân vật, map, cài đặt, khoá API). Máy khách bấm Cập nhật là nhận.</p>
+    <p class="goi-y">Bản đang dùng: <b>${esc(c.ban_hien || "chưa có số phiên bản")}</b>. Khách bấm nút Cập nhật trên đầu trang là tự tải bản mới nhất về.</p>
+    ${c.chu_tool ? `<h3 style="margin-top:22px">Phát hành bản .exe</h3>
+      <p class="goi-y">Đóng gói tool trên máy này thành một bản .exe rồi tự đẩy lên GitHub. Chỉ việc này mất vài phút (chạy nền, xong sẽ báo). Khách bấm Cập nhật là nhận bản .exe mới — không cần cài Python hay xem mã nguồn.</p>
+      ${c.ban_exe ? `<p class="nho-cai">Bản .exe mới nhất đã phát hành: <b>${esc(c.ban_exe)}</b></p>` : `<p class="nho-cai">Chưa phát hành bản .exe nào.</p>`}
       <textarea id="cn-ghi-chu" class="o-nhap" rows="3" style="width:100%" placeholder="Bản này sửa gì? Khách sẽ đọc dòng này trước khi cập nhật."></textarea>
-      <div class="hang" style="margin-top:10px"><button class="nut nho chinh" id="cn-phat" ${v.dang ? "disabled" : ""}>Phát hành bản mới</button>
+      <div class="hang" style="margin-top:10px"><button class="nut nho chinh" id="cn-phat-exe" ${v.dang ? "disabled" : ""}>${v.dang && dangExe ? "Đang phát hành…" : "Phát hành bản .exe"}</button>
       <span class="nho-cai" id="cn-tt" aria-live="polite">${ttPh}</span></div>` : ""}`;
 }
 $("#nut-cap-nhat").addEventListener("click", () => { veHopCn(); $("#hop-cn").showModal(); kiemTraCapNhat(true); });
@@ -1307,10 +1297,6 @@ document.addEventListener("click", async e => {
       try { S.cn = await api("/api/cap-nhat-cai-dat", { ma }); S.cnNhapMa = false; veNutCn(); veHopCn(); }
       catch (err) { bao(err.message, true); n.disabled = false; n.textContent = "Lưu và kiểm tra"; }
     }
-    if (n.dataset.cn === "chep") {
-      try { await navigator.clipboard.writeText(S.cn.ma_khach); bao("Đã chép mã cập nhật, gửi mã này cho khách"); }
-      catch { $("#cn-ma-khach").select(); bao("Bấm Ctrl+C để chép mã", true); }
-    }
     if (n.dataset.cn === "lam") {
       n.disabled = true;
       try { await api("/api/cap-nhat", {}); S.cnViec = { dang: true, loai: "cap-nhat", log: ["Đang bắt đầu…"] }; veHopCn(); }
@@ -1318,19 +1304,14 @@ document.addEventListener("click", async e => {
     }
     return;
   }
-  if (e.target.id === "cn-luu") {
-    const b = e.target; b.disabled = true; b.textContent = "Đang kiểm tra…";
-    const than = { repo: $("#cn-repo").value };
-    if ($("#cn-doc").value.trim()) than.token_doc = $("#cn-doc").value;
-    try {
-      S.cn = await api("/api/cap-nhat-cai-dat", than); veNutCn();
-      bao(S.cn.loi ? "Đã lưu, nhưng chưa đọc được kho: " + S.cn.loi : "Đã lưu cài đặt cập nhật", !!S.cn.loi);
-    } catch (err) { bao(err.message, true); }
-    $("#cai-cn").innerHTML = htmlCaiCn();
-  }
-  if (e.target.id === "cn-phat") {
+  if (e.target.id === "cn-phat-exe") {
     e.target.disabled = true;
-    try { await api("/api/phat-hanh", { ghi_chu: $("#cn-ghi-chu").value }); S.cnViec = { dang: true, loai: "phat-hanh", log: [] }; }
+    try {
+      await api("/api/phat-hanh-exe", { ghi_chu: $("#cn-ghi-chu").value });
+      S.cnViec = { dang: true, loai: "phat-hanh-exe", log: ["Đang bắt đầu đóng gói…"] };
+      bao("Đang phát hành bản .exe, chạy nền — xong sẽ báo. Bạn vẫn dùng tool bình thường.");
+      $("#cai-cn").innerHTML = htmlCaiCn();
+    }
     catch (err) { bao(err.message, true); e.target.disabled = false; }
   }
 });
@@ -1345,11 +1326,11 @@ function capNhatViecCn(r) {
   if (JSON.stringify(truoc) !== JSON.stringify(v)) {
     if (v.loai === "cap-nhat" && truoc?.dang && !v.dang && !(v.xong?.so_tep > 0)) kiemTraCapNhat(true);
     if ($("#hop-cn").open) veHopCn();
-    if (v.loai === "phat-hanh" && $("#cai-cn")) {
+    if (v.loai === "phat-hanh-exe" && $("#cai-cn")) {
       const giu = $("#cn-ghi-chu")?.value;
       $("#cai-cn").innerHTML = htmlCaiCn();
       if (giu && $("#cn-ghi-chu")) $("#cn-ghi-chu").value = giu;
-      if (truoc?.dang && !v.dang) { bao(v.loi ? "Chưa phát hành được" : "Đã phát hành bản mới", !!v.loi); kiemTraCapNhat(true); }
+      if (truoc?.dang && !v.dang) { bao(v.loi ? "Chưa phát hành được bản .exe: " + v.loi : "Đã phát hành bản .exe, khách bấm Cập nhật là nhận.", !!v.loi); kiemTraCapNhat(true); }
     }
   }
 }
