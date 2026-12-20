@@ -56,7 +56,7 @@
  "bieu_cam": {
   "phong_cach": {
    "mat": "du",
-   "rang": "thuong",
+   "rang": "nhon",
    "long_mi": false,
    "ma_hong": false,
    "nanh": true,
