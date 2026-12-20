@@ -267,6 +267,7 @@ end
 -- dữ liệu: base64 của chuỗi lặp [số lần 1-255][r g b a] (tool nén), giải ra RGBA co x co
 local daGiai: { [Instance]: any } = setmetatable({}, { __mode = "k" }) :: any
 local dangDung: { [Instance]: { any } } = setmetatable({}, { __mode = "k" }) :: any
+local demNoi: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 local khongDuocPhep = false -- EditableImage bị tắt trong Game Settings > Security: báo 1 lần rồi dùng bộ mặt cũ
 
@@ -449,14 +450,19 @@ function M.dat(head: BasePart, kieu: string?)
 	end
 	if kho then
 		local co = (kho:GetAttribute("Co") :: number?) or 320
-		local svNgam = (kho:FindFirstChild(k .. "_ngam") or kho:FindFirstChild(goc .. "_ngam")) :: StringValue?
-		local svNoi = (kho:FindFirstChild(k .. "_noi") or kho:FindFirstChild(goc .. "_noi")) :: StringValue?
-		local ngam = svNgam and giaiAnh(svNgam, co)
+		local function lay(ten: string): any?
+			local sv = (kho:FindFirstChild(k .. ten) or kho:FindFirstChild(goc .. ten)) :: StringValue?
+			return sv and giaiAnh(sv, co)
+		end
+		local ngam = lay("_ngam")
 		if ngam then
-			local noi = (svNoi and giaiAnh(svNoi, co)) or ngam
+			-- 4 mức mở miệng: ngậm, nhỏ, vừa, nói (rộng). Thiếu mức nào thì dùng mức gần nhất.
+			local noi = lay("_noi") or ngam
+			local nho = lay("_nho") or noi
+			local vua = lay("_vua") or noi
 			local dc = layDecal(head)
 			dc.TextureContent = ngam
-			dangDung[dc] = { ngam, noi }
+			dangDung[dc] = { ngam, nho, vua, noi }
 			head:SetAttribute("BieuCam", goc)
 			head:SetAttribute("BieuCamRieng", k)
 			return
@@ -490,6 +496,23 @@ function M.dat(head: BasePart, kieu: string?)
 	head:SetAttribute("BieuCamRieng", k)
 end
 
+-- Xoay vòng 3 độ mở miệng khi nói (nhỏ=2, vừa=3, rộng=4) cho khớp miệng tự nhiên như kênh lớn,
+-- thay vì chỉ đóng/mở. DaoDien gọi M.noi(head, mo) đảo mo liên tục; mỗi lần mo=true chọn 1 độ.
+local CHU_KY_NOI = { 4, 3, 2, 4, 3, 4, 2, 3 }
+
+-- cap: {ngậm, nhỏ, vừa, nói}. Trả về ảnh/Content theo mức hiện tại.
+local function mucNoi(head: Instance, cap: { any }, mo: boolean): any
+	if not mo then
+		return cap[1] -- ngậm
+	end
+	if #cap < 4 then
+		return cap[2] or cap[1] -- kho cũ chỉ 2 mức
+	end
+	local n = (demNoi[head] or 0) + 1
+	demNoi[head] = n
+	return cap[CHU_KY_NOI[(n % #CHU_KY_NOI) + 1]]
+end
+
 function M.noi(head: BasePart, mo: boolean)
 	-- đánh dấu "đang nói" để HanhDong thêm cử chỉ đầu/tay khi thoại (giống kênh gốc)
 	head:SetAttribute("NoiLuc", os.clock())
@@ -497,7 +520,7 @@ function M.noi(head: BasePart, mo: boolean)
 	if sg and sg:IsA("Decal") then
 		local cap = dangDung[sg]
 		if cap then
-			sg.TextureContent = if mo then cap[2] else cap[1]
+			sg.TextureContent = mucNoi(head, cap, mo)
 			return
 		end
 		sg.Texture = ((if mo then sg:GetAttribute("Noi") else sg:GetAttribute("Ngam")) :: string?) or sg.Texture
@@ -507,7 +530,7 @@ function M.noi(head: BasePart, mo: boolean)
 	if anh and anh:IsA("ImageLabel") then
 		local cap = dangDung[anh]
 		if cap then
-			anh.ImageContent = if mo then cap[2] else cap[1]
+			anh.ImageContent = mucNoi(head, cap, mo)
 			return
 		end
 		anh.Image = (if mo then anh:GetAttribute("Noi") else anh:GetAttribute("Ngam")) or anh.Image

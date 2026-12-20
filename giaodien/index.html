@@ -2164,20 +2164,21 @@ function veBieuCam(d, b) {
       <img src="${mm.anh}" alt=""><div class="bc-nv-mat" style="--na:url('${mm.na}')"><img src="${anh}" alt="" style="${st}"></div></div>
       <figcaption>${ghi}</figcaption></figure>`;
   };
-  // ô thứ 3: nhép miệng động (ngậm ↔ nói) để xem câu nói hoàn chỉnh
-  const trenDong = (ngam, noi, ghi) => {
+  // ô thứ 3: nhép miệng động (ngậm → nhỏ → vừa → rộng) để xem câu nói hoàn chỉnh, 3 độ mở miệng
+  const trenDong = (x, ghi) => {
     const lab = `${esc(b.ten)} ${esc(x.ten)}, ${ghi.toLowerCase()}`;
-    if (goc === "nghieng") return `<figure class="tren-nv"><div class="bc-nv"><canvas class="bc-ng-dong" data-ngam="${ngam}" data-noi="${noi}" role="img" aria-label="${lab}"></canvas></div><figcaption>${ghi}</figcaption></figure>`;
-    if (!mm) return `<figure><img class="bc-mat-dong" src="${ngam}" data-ngam="${ngam}" data-noi="${noi}" alt="${lab}"><figcaption>${ghi}</figcaption></figure>`;
+    const dm = `data-ngam="${x.ngam}" data-nho="${x.nho || x.noi}" data-vua="${x.vua || x.noi}" data-noi="${x.noi}"`;
+    if (goc === "nghieng") return `<figure class="tren-nv"><div class="bc-nv"><canvas class="bc-ng-dong" ${dm} role="img" aria-label="${lab}"></canvas></div><figcaption>${ghi}</figcaption></figure>`;
+    if (!mm) return `<figure><img class="bc-mat-dong" src="${x.ngam}" ${dm} alt="${lab}"><figcaption>${ghi}</figcaption></figure>`;
     const ty = mm.ty || 1, w = ty >= 1 ? 0.5 : 0.5 * ty, h = ty >= 1 ? 0.5 / ty : 0.5;
     const st = `left:${(50 - 42.5 * w).toFixed(3)}%;top:${(50 - 39.5 * h).toFixed(3)}%;width:${(85 * w).toFixed(3)}%;height:${(85 * h).toFixed(3)}%`;
     return `<figure class="tren-nv"><div class="bc-nv" role="img" aria-label="${lab}">
-      <img src="${mm.anh}" alt=""><div class="bc-nv-mat" style="--na:url('${mm.na}')"><img class="bc-mat-dong" src="${ngam}" data-ngam="${ngam}" data-noi="${noi}" alt="" style="${st}"></div></div>
+      <img src="${mm.anh}" alt=""><div class="bc-nv-mat" style="--na:url('${mm.na}')"><img class="bc-mat-dong" src="${x.ngam}" ${dm} alt="" style="${st}"></div></div>
       <figcaption>${ghi}</figcaption></figure>`;
   };
   d.querySelector(".bc-than").innerHTML = `
     <div class="bc-xem">
-      <div class="bc-cot"><div class="bc-cap">${tren(x.ngam, "Ngậm miệng")}${tren(x.noi, "Đang nói")}${trenDong(x.ngam, x.noi, "Nói (động)")}</div>
+      <div class="bc-cot"><div class="bc-cap">${tren(x.ngam, "Ngậm miệng")}${x.nho ? tren(x.nho, "Miệng nhỏ") : ""}${x.vua ? tren(x.vua, "Miệng vừa") : ""}${tren(x.noi, "Miệng rộng")}${trenDong(x, "Nói (động)")}</div>
         ${ng ? `<div class="doan bc-goc" role="group" aria-label="Góc nhìn">
           <button type="button" data-bc-goc="thang" aria-pressed="${goc === "thang"}">Nhìn thẳng</button>
           <button type="button" data-bc-goc="nghieng" aria-pressed="${goc === "nghieng"}">Góc nghiêng</button></div>` : ""}</div>
@@ -2244,26 +2245,27 @@ async function veNghieng(cv, ng, src) {
   const ra = await veNghiengKhung(ng, src);
   if (ra) cv.getContext("2d").putImageData(ra, 0, 0);
 }
-// nhép miệng động: đổi qua lại giữa ảnh ngậm ↔ nói theo nhịp nói để xem câu nói hoàn chỉnh
-const NHIP_NOI = [1, 0, 1, 1, 0, 1, 0, 0, 1, 0]; // 1 = há miệng (nói), 0 = ngậm
+// nhép miệng động: xoay vòng 3 độ mở miệng (nhỏ/vừa/rộng) xen ngậm, giống khớp miệng ở kênh lớn
+const NHIP_NOI = ["nho", "vua", "noi", "vua", "ngam", "nho", "vua", "noi", "vua", "ngam", "vua", "noi"];
 async function nhepMieng(d, ng) {
   if (d.__nhep) { clearInterval(d.__nhep); d.__nhep = 0; }
   const imgs = [...d.querySelectorAll("img.bc-mat-dong")];
   const cvs = [...d.querySelectorAll("canvas.bc-ng-dong")];
   if (!imgs.length && !cvs.length) return;
+  const MUC = ["ngam", "nho", "vua", "noi"];
   for (const c of cvs) {
     c.width = c.height = 360;
-    c.__fngam = await veNghiengKhung(ng, c.dataset.ngam);
-    c.__fnoi = await veNghiengKhung(ng, c.dataset.noi);
-    if (c.isConnected && c.__fngam) c.getContext("2d").putImageData(c.__fngam, 0, 0);
+    c.__f = {};
+    for (const mu of MUC) c.__f[mu] = await veNghiengKhung(ng, c.dataset[mu]);
+    if (c.isConnected && c.__f.ngam) c.getContext("2d").putImageData(c.__f.ngam, 0, 0);
   }
   let i = 0;
   d.__nhep = setInterval(() => {
     if (!d.isConnected) { clearInterval(d.__nhep); d.__nhep = 0; return; }
-    const noi = NHIP_NOI[i++ % NHIP_NOI.length] === 1;
-    for (const im of imgs) im.src = noi ? im.dataset.noi : im.dataset.ngam;
-    for (const c of cvs) { const f = noi ? c.__fnoi : c.__fngam; if (f) c.getContext("2d").putImageData(f, 0, 0); }
-  }, 180);
+    const mu = NHIP_NOI[i++ % NHIP_NOI.length];
+    for (const im of imgs) im.src = im.dataset[mu];
+    for (const c of cvs) { const f = c.__f && c.__f[mu]; if (f) c.getContext("2d").putImageData(f, 0, 0); }
+  }, 150);
 }
 async function luuBieuCam(d, phongCach) {
   const ten = d.closest(".the-nv").dataset.ten, dl = d.querySelector(".bc-kieu .dang-lam");

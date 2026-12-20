@@ -339,8 +339,9 @@ local function napNhanVat(ds)
 						f:SetAttribute("D_" .. k, cap[1] .. "," .. cap[2])
 					end
 					local so, kb = 0, 0
-					for k, cap in (bc.anh or {}) do
-						for i, kieu in { "ngam", "noi" } do
+					local mucMieng = bc.muc or { "ngam", "noi" }
+						for k, cap in (bc.anh or {}) do
+						for i, kieu in mucMieng do
 							local sv = Instance.new("StringValue")
 							sv.Name = k .. "_" .. kieu
 							sv.Value = cap[i]

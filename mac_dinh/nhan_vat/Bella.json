@@ -61,7 +61,7 @@
  "uv_nghieng": "bella_nghieng_uv.png",
  "bieu_cam": {
   "phong_cach": {
-   "mat": "tron_to",
+   "mat": "sac",
    "rang": "nhon",
    "long_mi": true,
    "ma_hong": true,
