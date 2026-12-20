@@ -14,7 +14,7 @@ local M = {}
 
 local BANG: any = nil
 --[[BANG_BIEU_CAM]]
-BANG = BANG or { ten = {}, goc = {} }
+BANG = BANG or { ten = {}, goc = {}, nhom = {} }
 
 local DEN = Color3.fromRGB(30, 25, 25)
 local HONG = Color3.fromRGB(255, 120, 140)
@@ -268,6 +268,10 @@ end
 local daGiai: { [Instance]: any } = setmetatable({}, { __mode = "k" }) :: any
 local dangDung: { [Instance]: { any } } = setmetatable({}, { __mode = "k" }) :: any
 local demNoi: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- thông tin để "nói trộn biểu cảm": mỗi Decal nhớ kho + biểu cảm gốc; cache ảnh đã giải theo (kho, biểu cảm)
+local tron: { [Instance]: any } = setmetatable({}, { __mode = "k" }) :: any
+local capCache: { [Instance]: { [string]: { any } } } = setmetatable({}, { __mode = "k" }) :: any
+local poolCache: { [string]: { string } } = {}
 
 local khongDuocPhep = false -- EditableImage bị tắt trong Game Settings > Security: báo 1 lần rồi dùng bộ mặt cũ
 
@@ -319,6 +323,57 @@ local function giaiAnh(sv: StringValue, co: number): any?
 	end
 	daGiai[sv] = kq
 	return kq
+end
+
+-- 4 mức mở miệng (ngậm/nhỏ/vừa/nói) của 1 biểu cảm trong kho; thiếu mức nào thì dùng mức gần nhất
+local function capKho(kho: Instance, k: string, co: number): { any }?
+	local goc = M.goc(k) or k
+	local function lay(ten: string): any?
+		local sv = (kho:FindFirstChild(k .. ten) or kho:FindFirstChild(goc .. ten)) :: StringValue?
+		return sv and giaiAnh(sv, co)
+	end
+	local ngam = lay("_ngam")
+	if not ngam then
+		return nil
+	end
+	local noi = lay("_noi") or ngam
+	return { ngam, lay("_nho") or noi, lay("_vua") or noi, noi }
+end
+
+-- như capKho nhưng nhớ lại theo (kho, biểu cảm): lúc nói đổi mặt liên tục mà không giải nén lại
+local function capKhoNho(kho: Instance, k: string, co: number): { any }?
+	local t = capCache[kho]
+	if not t then
+		t = {}
+		capCache[kho] = t
+	end
+	local c = t[k]
+	if c == nil then
+		c = capKho(kho, k, co)
+		if c then
+			t[k] = c
+		end
+	end
+	return c
+end
+
+-- các biểu cảm cùng nhóm cảm xúc với biểu cảm gốc (để trộn khi nói); base đứng đầu danh sách
+local function poolCua(base: string): { string }
+	local p = poolCache[base]
+	if p then
+		return p
+	end
+	p = { base }
+	local nh = BANG.nhom and BANG.nhom[base]
+	if nh then
+		for k, g in BANG.nhom do
+			if g == nh and k ~= base then
+				table.insert(p, k)
+			end
+		end
+	end
+	poolCache[base] = p
+	return p
 end
 
 local function khoCua(head: BasePart): Instance?
@@ -390,6 +445,7 @@ local function layDecal(head: BasePart): Decal
 	end
 	assert(dc)
 	dangDung[dc] = nil
+	tron[dc] = nil
 	return dc
 end
 
@@ -450,19 +506,13 @@ function M.dat(head: BasePart, kieu: string?)
 	end
 	if kho then
 		local co = (kho:GetAttribute("Co") :: number?) or 320
-		local function lay(ten: string): any?
-			local sv = (kho:FindFirstChild(k .. ten) or kho:FindFirstChild(goc .. ten)) :: StringValue?
-			return sv and giaiAnh(sv, co)
-		end
-		local ngam = lay("_ngam")
-		if ngam then
-			-- 4 mức mở miệng: ngậm, nhỏ, vừa, nói (rộng). Thiếu mức nào thì dùng mức gần nhất.
-			local noi = lay("_noi") or ngam
-			local nho = lay("_nho") or noi
-			local vua = lay("_vua") or noi
+		local cap = capKhoNho(kho, k, co)
+		if cap then
+			-- cap = {ngậm, nhỏ, vừa, nói}. Lúc nói, M.noi còn trộn thêm biểu cảm cùng nhóm cho sinh động.
 			local dc = layDecal(head)
-			dc.TextureContent = ngam
-			dangDung[dc] = { ngam, nho, vua, noi }
+			dc.TextureContent = cap[1]
+			dangDung[dc] = cap
+			tron[dc] = { kho = kho, co = co, base = k, eb = 0, mo = 0, ebNext = 3, lastMo = false }
 			head:SetAttribute("BieuCam", goc)
 			head:SetAttribute("BieuCamRieng", k)
 			return
@@ -513,11 +563,53 @@ local function mucNoi(head: Instance, cap: { any }, mo: boolean): any
 	return cap[CHU_KY_NOI[(n % #CHU_KY_NOI) + 1]]
 end
 
+-- "Nói trộn biểu cảm": lúc nói, MẮT/biểu cảm đổi CHẬM hơn miệng nhiều — khoảng 2-3 lần mở miệng
+-- mới đổi 1 biểu cảm mắt (giống kênh Zoomy), còn miệng vẫn nhép nhanh theo giọng. False = chỉ nhép miệng.
+M.NOI_TRON = true
+
+-- chọn biểu cảm theo "nhịp mắt" eb (tăng chậm, mỗi 2-3 lần mở miệng): xen kẽ biểu cảm gốc với cùng nhóm
+local function bieuCamBeat(base: string, pool: { string }, eb: number): string
+	if #pool < 2 then
+		return base
+	end
+	if eb % 2 == 0 then
+		return base
+	end
+	return pool[2 + (math.floor(eb / 2) % (#pool - 1))]
+end
+
 function M.noi(head: BasePart, mo: boolean)
 	-- đánh dấu "đang nói" để HanhDong thêm cử chỉ đầu/tay khi thoại (giống kênh gốc)
 	head:SetAttribute("NoiLuc", os.clock())
 	local sg = head:FindFirstChild("Mat")
 	if sg and sg:IsA("Decal") then
+		local tr = tron[sg]
+		if tr and M.NOI_TRON then
+			-- miệng nhép nhanh theo giọng; MẮT/biểu cảm giữ 2-3 lần mở miệng mới đổi (không đổi mỗi nhịp miệng)
+			local n = (demNoi[head] or 0) + 1
+			demNoi[head] = n
+			local pool = tr.pool
+			if not pool then
+				pool = poolCua(tr.base)
+				tr.pool = pool
+			end
+			-- đếm cạnh lên của "mở miệng" để đổi biểu cảm mắt chậm hơn nhiều so với miệng
+			if mo and not tr.lastMo then
+				tr.mo += 1
+				if tr.mo >= tr.ebNext then
+					tr.eb += 1
+					tr.ebNext = tr.mo + (if tr.eb % 2 == 0 then 3 else 2) -- giữ mỗi biểu cảm 2-3 lần mở miệng
+				end
+			end
+			tr.lastMo = mo
+			local key = bieuCamBeat(tr.base, pool, tr.eb)
+			local cap = capKhoNho(tr.kho, key, tr.co) or dangDung[sg]
+			if cap then
+				local muc = if mo then CHU_KY_NOI[(n % #CHU_KY_NOI) + 1] else 1
+				sg.TextureContent = cap[muc] or cap[1]
+			end
+			return
+		end
 		local cap = dangDung[sg]
 		if cap then
 			sg.TextureContent = mucNoi(head, cap, mo)
