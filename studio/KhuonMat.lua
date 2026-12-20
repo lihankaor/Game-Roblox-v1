@@ -563,9 +563,10 @@ local function mucNoi(head: Instance, cap: { any }, mo: boolean): any
 	return cap[CHU_KY_NOI[(n % #CHU_KY_NOI) + 1]]
 end
 
--- "Nói trộn biểu cảm": lúc nói, MẮT/biểu cảm đổi CHẬM hơn miệng nhiều — khoảng 2-3 lần mở miệng
--- mới đổi 1 biểu cảm mắt (giống kênh Zoomy), còn miệng vẫn nhép nhanh theo giọng. False = chỉ nhép miệng.
-M.NOI_TRON = true
+-- Nói: GIỮ ĐÚNG 1 biểu cảm (mắt/lông mày/lông mi đứng yên), chỉ MIỆNG đổi nhiều kiểu (ngậm/nhỏ/vừa/rộng
+-- là 4 HÌNH miệng khác nhau của cùng cảm xúc đó) — giống kênh Zoomy, không trộn lẫn cảm xúc khác.
+-- Đặt true để bật lại kiểu trộn nhiều biểu cảm cùng nhóm (cũ) nếu muốn.
+M.NOI_TRON = false
 
 -- chọn biểu cảm theo "nhịp mắt" eb (tăng chậm, mỗi 2-3 lần mở miệng): xen kẽ biểu cảm gốc với cùng nhóm
 local function bieuCamBeat(base: string, pool: { string }, eb: number): string
