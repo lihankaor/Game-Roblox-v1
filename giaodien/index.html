@@ -2212,7 +2212,7 @@ function veBieuCam(d, b) {
       </div>
     </fieldset>`;
   if (goc === "nghieng") d.querySelectorAll("canvas.bc-ng").forEach(c => veNghieng(c, ng, c.dataset.mat));
-  nhepMieng(d, ng);
+  nhepMieng(d, ng, b, x);
 }
 
 // góc nghiêng: ảnh nền (đầu để trống mặt, Studio chụp nghiêng 40°) + bản đồ uv (mỗi điểm ảnh -> toạ độ trên Decal mặt,
@@ -2245,27 +2245,40 @@ async function veNghieng(cv, ng, src) {
   const ra = await veNghiengKhung(ng, src);
   if (ra) cv.getContext("2d").putImageData(ra, 0, 0);
 }
-// nhép miệng động: GIỮ 1 biểu cảm, xoay vòng 4 HÌNH miệng khác nhau (ngậm/nhỏ/vừa/rộng) của cùng cảm xúc đó,
-// giống kênh Zoomy (1 cảm xúc nhiều kiểu miệng), không trộn lẫn cảm xúc khác.
+// nhép miệng động: MẮT đổi kiểu (các biểu cảm CÙNG cảm xúc gốc) mỗi 2-3 lần mở miệng + MIỆNG đổi hình mỗi nhịp,
+// phối hợp nhịp nhàng theo giọng nói — cùng 1 cảm xúc, không lẫn cảm xúc khác (giống/hơn kênh Zoomy).
 const NHIP_NOI = ["nho", "vua", "noi", "vua", "ngam", "nho", "vua", "noi", "vua", "ngam", "vua", "noi"];
-async function nhepMieng(d, ng) {
+async function nhepMieng(d, ng, b, x) {
   if (d.__nhep) { clearInterval(d.__nhep); d.__nhep = 0; }
   const imgs = [...d.querySelectorAll("img.bc-mat-dong")];
   const cvs = [...d.querySelectorAll("canvas.bc-ng-dong")];
   if (!imgs.length && !cvs.length) return;
-  const MUC = ["ngam", "nho", "vua", "noi"];
-  for (const c of cvs) {
-    c.width = c.height = 360;
-    c.__f = {};
-    for (const mu of MUC) c.__f[mu] = await veNghiengKhung(ng, c.dataset[mu]);
-    if (c.isConnected && c.__f.ngam) c.getContext("2d").putImageData(c.__f.ngam, 0, 0);
+  // nhóm CÙNG cảm xúc gốc (goc) để đổi kiểu mắt mà không lẫn cảm xúc khác; base đứng đầu, tối đa 5
+  let pool = [x];
+  if (b && b.ds) for (const y of b.ds) if (y.goc === x.goc && y.khoa !== x.khoa) pool.push(y);
+  pool = pool.slice(0, 5);
+  const anhCua = (ex, mu) => ex[mu] || ex.noi || ex.ngam;
+  const matBeat = (eb) => (pool.length < 2 || eb % 2 === 0) ? pool[0] : pool[1 + (Math.floor(eb / 2) % (pool.length - 1))];
+  // chuỗi ảnh: mắt (biểu cảm) đổi chậm theo eb (mỗi 2-3 lần mở miệng), miệng đổi hình mỗi nhịp theo NHIP_NOI
+  const buoc = [];
+  let moCount = 0, eb = 0, ebNext = 3;
+  for (let i = 0; i < NHIP_NOI.length * 3; i++) {
+    const mu = NHIP_NOI[i % NHIP_NOI.length];
+    if (mu !== "ngam") { moCount++; if (moCount >= ebNext) { eb++; ebNext = moCount + (eb % 2 === 0 ? 3 : 2); } }
+    buoc.push(anhCua(matBeat(eb), mu));
   }
-  let i = 0;
+  const kho = {};
+  if (cvs.length) {
+    for (const src of new Set(buoc)) kho[src] = await veNghiengKhung(ng, src);
+    for (const c of cvs) { c.width = c.height = 360; const f = kho[buoc[0]]; if (c.isConnected && f) c.getContext("2d").putImageData(f, 0, 0); }
+  }
+  for (const im of imgs) im.src = buoc[0];
+  let k = 0;
   d.__nhep = setInterval(() => {
     if (!d.isConnected) { clearInterval(d.__nhep); d.__nhep = 0; return; }
-    const mu = NHIP_NOI[i++ % NHIP_NOI.length];
-    for (const im of imgs) im.src = im.dataset[mu];
-    for (const c of cvs) { const f = c.__f && c.__f[mu]; if (f) c.getContext("2d").putImageData(f, 0, 0); }
+    const src = buoc[k++ % buoc.length];
+    for (const im of imgs) im.src = src;
+    for (const c of cvs) { const f = kho[src]; if (f) c.getContext("2d").putImageData(f, 0, 0); }
   }, 150);
 }
 async function luuBieuCam(d, phongCach) {

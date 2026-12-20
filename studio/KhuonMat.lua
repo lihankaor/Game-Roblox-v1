@@ -357,16 +357,17 @@ local function capKhoNho(kho: Instance, k: string, co: number): { any }?
 	return c
 end
 
--- các biểu cảm cùng nhóm cảm xúc với biểu cảm gốc (để trộn khi nói); base đứng đầu danh sách
+-- các biểu cảm CÙNG CẢM XÚC GỐC (goc) với biểu cảm hiện tại -> đổi kiểu mắt khi nói mà KHÔNG lẫn cảm xúc khác.
+-- vd "vui" -> vui/mắt sao/nháy mắt/lè lưỡi/thèm (đều vui); "sợ" -> sợ/hoảng/bối rối/choáng. base đứng đầu.
 local function poolCua(base: string): { string }
 	local p = poolCache[base]
 	if p then
 		return p
 	end
 	p = { base }
-	local nh = BANG.nhom and BANG.nhom[base]
-	if nh then
-		for k, g in BANG.nhom do
+	local nh = (BANG.goc and BANG.goc[base]) or base
+	if BANG.goc then
+		for k, g in BANG.goc do
 			if g == nh and k ~= base then
 				table.insert(p, k)
 			end
@@ -563,10 +564,10 @@ local function mucNoi(head: Instance, cap: { any }, mo: boolean): any
 	return cap[CHU_KY_NOI[(n % #CHU_KY_NOI) + 1]]
 end
 
--- Nói: GIỮ ĐÚNG 1 biểu cảm (mắt/lông mày/lông mi đứng yên), chỉ MIỆNG đổi nhiều kiểu (ngậm/nhỏ/vừa/rộng
--- là 4 HÌNH miệng khác nhau của cùng cảm xúc đó) — giống kênh Zoomy, không trộn lẫn cảm xúc khác.
--- Đặt true để bật lại kiểu trộn nhiều biểu cảm cùng nhóm (cũ) nếu muốn.
-M.NOI_TRON = false
+-- Nói: MẮT/lông mi VÀ miệng cùng đổi cho sinh động, nhưng CHỈ trong cùng 1 cảm xúc (không lẫn cảm xúc khác):
+-- mắt đổi kiểu (các biểu cảm cùng cảm xúc gốc) mỗi 2-3 lần mở miệng, còn miệng đổi hình mỗi nhịp — phối hợp
+-- nhịp nhàng theo giọng nói giống/hơn kênh Zoomy. Đặt false để giữ đúng 1 mặt, chỉ nhép miệng.
+M.NOI_TRON = true
 
 -- chọn biểu cảm theo "nhịp mắt" eb (tăng chậm, mỗi 2-3 lần mở miệng): xen kẽ biểu cảm gốc với cùng nhóm
 local function bieuCamBeat(base: string, pool: { string }, eb: number): string
