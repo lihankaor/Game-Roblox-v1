@@ -2383,19 +2383,32 @@ function moFormNV() {
   if ($("#kho-luoi .the-nv.moi")) { $("#kho-luoi .the-nv.moi input").focus(); return; }
   const the = document.createElement("article");
   the.className = "the-nv moi";
+  const dsCl = [...(S.clone?.giong || [])], tenCl = x => x.replace(/_/g, " ");
+  const optCl = `<option value="">Không dùng, đọc bằng giọng Microsoft</option>` +
+    dsCl.map(x => `<option value="${esc(x)}">${esc(tenCl(x))}</option>`).join("");
+  const ghiCl = S.clone?.chay ? "Giọng clone dùng tốc độ nói bên dưới; cao độ giữ theo giọng mẫu." : "Tool voice chưa chạy nên chưa thấy danh sách giọng. Mở VoiceClone Studio rồi vào lại Kho.";
   the.innerHTML = `<div class="dau-nv" style="background:var(--vang)"><h2>Nhân vật mới</h2></div>
     <form class="than">
       <label>Tên nhân vật<input type="text" name="ten" maxlength="24" required autocomplete="off" placeholder="Ví dụ: Mimi"></label>
+      <div class="nhan" role="group" aria-label="Nạp nhân vật">Nạp nhân vật (không bắt buộc)
+        <div class="hang"><button type="button" class="nut nho" data-lam="chon-mh-moi">Chọn file</button><span class="nho-cai ten-mh-moi">Chưa chọn — dùng thân Roblox mặc định</span></div>
+        <span class="nho-cai">Chọn file mô hình .obj, .fbx, .gltf hoặc .glb. Nếu là .obj hay .gltf thì giữ Ctrl để chọn cùng lúc .mtl, .bin và ảnh texture. Để trống thì dùng thân Roblox đơn giản, nạp sau cũng được.</span></div>
+      <input type="file" hidden multiple accept=".obj,.mtl,.fbx,.gltf,.glb,.bin,.png,.jpg,.jpeg,.tga,.bmp,.webp" data-tep="mo-hinh-moi">
+      <label>Mô tả tính cách<textarea name="mo_ta" rows="2" placeholder="Ví dụ: Cô bé tinh nghịch, hay cười"></textarea></label>
       <div class="nhan" role="group" aria-label="Giọng đọc">Giọng đọc
         <div class="doan" data-k="voice">
           <button type="button" data-v="vi-VN-NamMinhNeural" aria-pressed="true">Nam</button>
           <button type="button" data-v="vi-VN-HoaiMyNeural" aria-pressed="false">Nữ</button>
         </div></div>
-      <label>Mô tả tính cách<textarea name="mo_ta" rows="2" placeholder="Ví dụ: Cô bé tinh nghịch, hay cười"></textarea></label>
-      <div class="nhan" role="group" aria-label="Ngoại hình">Ngoại hình (không bắt buộc)
-        <div class="hang"><button type="button" class="nut nho" data-lam="chon-mh-moi">Chọn file mô hình</button><span class="nho-cai ten-mh-moi">Chưa chọn — dùng thân Roblox mặc định</span></div></div>
-      <input type="file" hidden multiple accept=".obj,.mtl,.fbx,.gltf,.glb,.bin,.png,.jpg,.jpeg,.tga,.bmp,.webp" data-tep="mo-hinh-moi">
-      <span class="nho-cai">Nhân vật mới có thân Roblox đơn giản. Bạn có thể chọn ngay file mô hình (.obj, .fbx, .gltf hoặc .glb) ở trên để thay ngoại hình khi tạo, hoặc để trống rồi nạp sau trong thẻ nhân vật; ảnh tự chụp hoặc tự đổi theo mô hình.</span>
+      <label>Giọng clone từ tool voice
+        <select data-k="clone">${optCl}</select>
+        <span class="nho-cai">${ghiCl}</span></label>
+      <label data-cao-do>Cao độ (trầm hơn hoặc cao hơn)
+        <div class="thanh-truot"><input type="range" min="-40" max="40" step="2" value="0" data-k="pitch"><output>+0 Hz</output></div></label>
+      <label>Tốc độ nói
+        <div class="thanh-truot"><input type="range" min="-30" max="30" step="2" value="0" data-k="rate"><output>+0%</output></div></label>
+      <label>Màu tên trong bong bóng thoại <input type="color" value="#ff7878" data-k="mau_ten"></label>
+      <span class="nho-cai">Bộ biểu cảm khuôn mặt (32 kiểu) sẽ tự vẽ theo tính cách ngay sau khi tạo, mở ra ở thẻ nhân vật để chỉnh thêm.</span>
       <div class="nut-ds">
         <button type="submit" class="nut nho chinh">Tạo nhân vật</button>
         <button type="button" class="nut nho" data-lam="huy-nv">Huỷ</button>
@@ -2410,10 +2423,18 @@ $("#kho-luoi").addEventListener("submit", async e => {
   e.preventDefault();
   const nut = f.querySelector("[type=submit]"); nut.disabled = true;
   try {
-    const nv = await api("/api/nhan-vat-moi", {
-      ten: f.ten.value, mo_ta: f.mo_ta.value,
-      voice: f.querySelector('.doan button[aria-pressed="true"]').dataset.v,
-    });
+    const voice = f.querySelector('.doan button[aria-pressed="true"]').dataset.v;
+    const nv = await api("/api/nhan-vat-moi", { ten: f.ten.value, mo_ta: f.mo_ta.value, voice });
+    try {
+      const c = f.querySelector('input[type=color]').value;
+      await api("/api/kho/" + encodeURIComponent(nv.ten), {
+        mo_ta: f.mo_ta.value, voice,
+        pitch: +f.querySelector('[data-k=pitch]').value,
+        rate: +f.querySelector('[data-k=rate]').value,
+        clone: f.querySelector('[data-k=clone]').value,
+        mau_ten: [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)),
+      });
+    } catch (err) { /* da tao duoc nhan vat, bo qua loi tinh chinh giong */ }
     const fi = f.querySelector('[data-tep="mo-hinh-moi"]');
     if (fi && fi.files.length) {
       nut.textContent = "Đang nạp mô hình…";
