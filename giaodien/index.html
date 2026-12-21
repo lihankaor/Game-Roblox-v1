@@ -2327,10 +2327,10 @@ for (const [ev, k] of [["pointerover", "noi"], ["pointerout", "ngam"], ["focusin
 const soDep = n => Number(n || 0).toLocaleString("vi-VN");
 function veMucMoHinh(nv) {
   const mh = nv.mo_hinh;
-  const chon = `<input type="file" hidden multiple accept=".obj,.mtl,.png,.jpg,.jpeg,.tga,.bmp,.webp" data-tep="mo-hinh">`;
+  const chon = `<input type="file" hidden multiple accept=".obj,.mtl,.fbx,.gltf,.glb,.bin,.png,.jpg,.jpeg,.tga,.bmp,.webp" data-tep="mo-hinh">`;
   if (!mh) return `<div class="muc-3d"><h3>Nạp nhân vật</h3>
       <div class="hang"><button type="button" class="nut nho" data-lam="chon-mo-hinh">Chọn file</button><span class="dang-lam" aria-live="polite"></span></div>
-      <span class="nho-cai">Chọn file .obj, giữ Ctrl để chọn cùng lúc .mtl và ảnh texture. Quên chọn ảnh thì nạp xong vẫn thêm được. Mô hình đi, chạy, bay theo nhân vật nhưng tay chân không cử động.</span>${chon}</div>`;
+      <span class="nho-cai">Chọn file mô hình .obj, .fbx, .gltf hoặc .glb. Nếu là .obj hay .gltf thì giữ Ctrl để chọn cùng lúc .mtl, .bin và ảnh texture. Quên chọn ảnh thì nạp xong vẫn thêm được. Mô hình đi, chạy, bay theo nhân vật nhưng tay chân không cử động.</span>${chon}</div>`;
   const ct = Math.round((mh.cao || 1) * 100);
   const tex = (mh.texture || []).filter(t => !/\.mtl$/i.test(t));
   return `<div class="muc-3d co"><h3>Nạp nhân vật</h3>
@@ -2392,7 +2392,7 @@ function moFormNV() {
           <button type="button" data-v="vi-VN-HoaiMyNeural" aria-pressed="false">Nữ</button>
         </div></div>
       <label>Mô tả tính cách<textarea name="mo_ta" rows="2" placeholder="Ví dụ: Cô bé tinh nghịch, hay cười"></textarea></label>
-      <span class="nho-cai">Nhân vật mới có thân Roblox đơn giản. Tạo xong, bạn nạp file .obj để thay ngoại hình; ảnh tự chụp hoặc tự đổi theo mô hình.</span>
+      <span class="nho-cai">Nhân vật mới có thân Roblox đơn giản. Tạo xong, bạn nạp file mô hình (.obj, .fbx, .gltf hoặc .glb) để thay ngoại hình; ảnh tự chụp hoặc tự đổi theo mô hình.</span>
       <div class="nut-ds">
         <button type="submit" class="nut nho chinh">Tạo nhân vật</button>
         <button type="button" class="nut nho" data-lam="huy-nv">Huỷ</button>
@@ -2431,7 +2431,7 @@ $("#kho-luoi").addEventListener("change", async e => {
   const i = e.target, the = i.closest(".the-nv"); if (!the) return;
   if (i.dataset.tep === "mo-hinh" && i.files.length) {
     const ds = [...i.files];
-    if (ds.filter(f => /\.obj$/i.test(f.name)).length !== 1) { bao("Hãy chọn đúng 1 file .obj (kèm .mtl và ảnh texture nếu có)", true); i.value = ""; return; }
+    if (ds.filter(f => /\.(obj|fbx|gltf|glb)$/i.test(f.name)).length !== 1) { bao("Hãy chọn đúng 1 file mô hình (.obj, .fbx, .gltf hoặc .glb), kèm .mtl/.bin và ảnh texture nếu có", true); i.value = ""; return; }
     const dl = the.querySelector(".muc-3d .dang-lam"); if (dl) dl.textContent = "Đang đọc file…";
     const tep = [];
     for (const f of ds) tep.push({ ten: f.name, b64: await docTep(f) });
@@ -2442,7 +2442,7 @@ $("#kho-luoi").addEventListener("change", async e => {
     for (const f of i.files) tep.push({ ten: f.name, b64: await docTep(f) });
     const ok = await guiTepNV(the, "/api/mo-hinh/", { tep }, "Đang tô màu mô hình…");
     const nv = S.khoMap[khongDau(the.dataset.ten)];
-    if (ok && nv?.mo_hinh) bao(nv.mo_hinh.co_mau ? `Đã thêm texture cho ${nv.ten}` : "Ảnh đã thêm nhưng mô hình vẫn chưa có màu: file .obj không có toạ độ UV", !nv.mo_hinh.co_mau);
+    if (ok && nv?.mo_hinh) bao(nv.mo_hinh.co_mau ? `Đã thêm texture cho ${nv.ten}` : "Ảnh đã thêm nhưng mô hình vẫn chưa có màu: file mô hình không có toạ độ UV", !nv.mo_hinh.co_mau);
   } else if (i.dataset.lam === "truc-z") {
     await guiTepNV(the, "/api/mo-hinh/", { truc_z: i.checked }, "Đang xoay mô hình…");
   } else if (i.dataset.k === "cao-3d") {
