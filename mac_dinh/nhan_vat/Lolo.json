@@ -1,5 +1,5 @@
 {
- "ten": "kkgkg",
+ "ten": "lolo",
  "mo_ta": "",
  "mau_ten": [
   255,
@@ -15,9 +15,9 @@
  },
  "ngoai_hinh": {
   "skin": [
-   204,
-   142,
-   105
+   255,
+   214,
+   170
   ],
   "mat": "vui"
  },
@@ -32,6 +32,18 @@
   "so_tam_giac_goc": 94416,
   "so_dinh": 6672,
   "co_mau": true,
-  "luc": 1797898953.6215389
+  "luc": 1797900426.2240703
+ },
+ "bieu_cam": {
+  "phong_cach": {
+   "mat": "tron_to",
+   "rang": "thuong",
+   "long_mi": false,
+   "ma_hong": true,
+   "nanh": false,
+   "xech": false,
+   "nep": false,
+   "long_day": 1.0
+  }
  }
 }

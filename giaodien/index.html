@@ -2159,7 +2159,7 @@ function veBieuCam(d, b) {
     if (goc === "nghieng") return `<figure class="tren-nv"><div class="bc-nv"><canvas class="bc-ng" data-mat="${anh}" role="img" aria-label="${esc(b.ten)} ${esc(x.ten)}, ${ghi.toLowerCase()}, góc nghiêng"></canvas></div><figcaption>${ghi}</figcaption></figure>`;
     if (!mm) return `<figure><img src="${anh}" alt="${esc(x.ten)}, ${ghi.toLowerCase()}"><figcaption>${ghi}</figcaption></figure>`;
     const ty = mm.ty || 1, w = ty >= 1 ? 0.5 : 0.5 * ty, h = ty >= 1 ? 0.5 / ty : 0.5;
-    const st = `left:${(50 - 42.5 * w).toFixed(3)}%;top:${(50 - 39.5 * h).toFixed(3)}%;width:${(85 * w).toFixed(3)}%;height:${(85 * h).toFixed(3)}%`;
+    const st = mm.o ? `left:${mm.o[0]}%;top:${mm.o[1]}%;width:${mm.o[2]}%;height:${mm.o[2]}%` : `left:${(50 - 42.5 * w).toFixed(3)}%;top:${(50 - 39.5 * h).toFixed(3)}%;width:${(85 * w).toFixed(3)}%;height:${(85 * h).toFixed(3)}%`;
     return `<figure class="tren-nv"><div class="bc-nv" role="img" aria-label="${esc(b.ten)} ${esc(x.ten)}, ${ghi.toLowerCase()}">
       <img src="${mm.anh}" alt=""><div class="bc-nv-mat" style="--na:url('${mm.na}')"><img src="${anh}" alt="" style="${st}"></div></div>
       <figcaption>${ghi}</figcaption></figure>`;
@@ -2171,7 +2171,7 @@ function veBieuCam(d, b) {
     if (goc === "nghieng") return `<figure class="tren-nv"><div class="bc-nv"><canvas class="bc-ng-dong" ${dm} role="img" aria-label="${lab}"></canvas></div><figcaption>${ghi}</figcaption></figure>`;
     if (!mm) return `<figure><img class="bc-mat-dong" src="${x.ngam}" ${dm} alt="${lab}"><figcaption>${ghi}</figcaption></figure>`;
     const ty = mm.ty || 1, w = ty >= 1 ? 0.5 : 0.5 * ty, h = ty >= 1 ? 0.5 / ty : 0.5;
-    const st = `left:${(50 - 42.5 * w).toFixed(3)}%;top:${(50 - 39.5 * h).toFixed(3)}%;width:${(85 * w).toFixed(3)}%;height:${(85 * h).toFixed(3)}%`;
+    const st = mm.o ? `left:${mm.o[0]}%;top:${mm.o[1]}%;width:${mm.o[2]}%;height:${mm.o[2]}%` : `left:${(50 - 42.5 * w).toFixed(3)}%;top:${(50 - 39.5 * h).toFixed(3)}%;width:${(85 * w).toFixed(3)}%;height:${(85 * h).toFixed(3)}%`;
     return `<figure class="tren-nv"><div class="bc-nv" role="img" aria-label="${lab}">
       <img src="${mm.anh}" alt=""><div class="bc-nv-mat" style="--na:url('${mm.na}')"><img class="bc-mat-dong" src="${x.ngam}" ${dm} alt="" style="${st}"></div></div>
       <figcaption>${ghi}</figcaption></figure>`;
@@ -2188,7 +2188,7 @@ function veBieuCam(d, b) {
         <code>${esc(b.ten)}: (${esc(x.ten)}) Câu thoại…</code>
         <code>${esc(b.ten)} &gt; mặt ${esc(x.ten)}</code>
         ${x.goi.length ? `<p class="nho-cai">Cũng hiểu: ${x.goi.map(esc).join(", ")}</p>` : ""}
-        ${mm?.mac_dinh ? `<p class="nho-cai">Đang dán trên khuôn đầu mặc định. Nếu là nhân vật avatar Roblox, bấm “Chụp ảnh từ Studio” ở ảnh nhân vật để dùng đầu thật của ${esc(b.ten)}.</p>` : mm ? "" : `<p class="nho-cai">Bấm “Chụp lại ảnh” ở ảnh nhân vật để xem biểu cảm dán trên chính ${esc(b.ten)}.</p>`}
+        ${mm?.mo_hinh ? `<p class="nho-cai">Xem trước biểu cảm trên nửa người mô hình 3D của ${esc(b.ten)}: mắt, miệng (và miếng dán nếu có) vẽ sẵn trên mặt được ẩn để biểu cảm nằm cân đối. Trong game, mô hình vẫn giữ khuôn mặt vẽ sẵn của nó.</p>` : mm?.mac_dinh ? `<p class="nho-cai">Đang dán trên khuôn đầu mặc định. Nếu là nhân vật avatar Roblox, bấm “Chụp ảnh từ Studio” ở ảnh nhân vật để dùng đầu thật của ${esc(b.ten)}.</p>` : mm ? "" : `<p class="nho-cai">Bấm “Chụp lại ảnh” ở ảnh nhân vật để xem biểu cảm dán trên chính ${esc(b.ten)}.</p>`}
       </div>
     </div>
     ${hop.size ? `<h4 class="bc-nhom">Hợp tính cách ${esc(b.ten)}</h4><div class="bc-luoi">${b.ds.filter(y => hop.has(y.khoa)).map(y => o(y, true)).join("")}</div>` : ""}
