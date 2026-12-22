@@ -56,11 +56,11 @@
  "anh_luc": 1797595556,
  "bieu_cam": {
   "phong_cach": {
-   "mat": "long_lanh",
+   "mat": "anime_nu",
    "rang": "nhon",
    "long_mi": false,
    "ma_hong": false,
-   "nanh": false,
+   "nanh": true,
    "xech": false,
    "nep": false,
    "long_day": 0.9
