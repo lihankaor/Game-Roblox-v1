@@ -2194,7 +2194,8 @@ function veBieuCam(d, b) {
     ${hop.size ? `<h4 class="bc-nhom">Hợp tính cách ${esc(b.ten)}</h4><div class="bc-luoi">${b.ds.filter(y => hop.has(y.khoa)).map(y => o(y, true)).join("")}</div>` : ""}
     ${nhom.map(([n, ds]) => `<h4 class="bc-nhom">${esc(n)}</h4><div class="bc-luoi">${ds.map(y => o(y)).join("")}</div>`).join("")}
     <fieldset class="bc-kieu">
-      <legend>Nét vẽ khuôn mặt ${b.tu_chinh ? "(đã chỉnh tay)" : "(tự chọn theo tính cách)"}</legend>
+      <legend>Nét vẽ khuôn mặt ${b.tu_chinh ? "(đang dùng kiểu bạn chọn)" : "(đang dùng bộ mặt mặc định kiểu video)"}</legend>
+      <p class="nho-cai">Bấm chọn kiểu mắt, răng, lông mi… là 32 biểu cảm ở trên vẽ lại ngay để xem trước. Ưng rồi mới bấm Nạp phim.</p>
       <div class="nhan">Kiểu mắt<div class="doan bc-mat bc-chon" data-bc-chon="mat">${Object.entries(b.kieu_mat || BC_MAT).map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${pc.mat === k}">${t}</button>`).join("")}</div></div>
       <div class="nhan">Kiểu răng<div class="doan bc-chon" data-bc-chon="rang">${Object.entries(b.kieu_rang || {}).map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${(pc.rang || "thuong") === k}">${t}</button>`).join("")}</div></div>
       <div class="hang">
@@ -2207,7 +2208,7 @@ function veBieuCam(d, b) {
       <label>Lông mày
         <div class="thanh-truot"><input type="range" min="60" max="200" step="10" value="${ld}" data-bc-k="long_day"><output>${ld}%</output></div></label>
       <div class="hang">
-        ${b.tu_chinh ? `<button type="button" class="nut nho" data-bc-lam="theo-tinh-cach">Vẽ lại theo tính cách</button>` : ""}
+        ${b.tu_chinh ? `<button type="button" class="nut nho" data-bc-lam="theo-tinh-cach">Về bộ mặt mặc định</button>` : ""}
         <span class="dang-lam" aria-live="polite"></span>
       </div>
     </fieldset>`;
@@ -2288,7 +2289,8 @@ async function luuBieuCam(d, phongCach) {
   try {
     S.bc[ten] = await api("/api/bieu-cam", { ten, phong_cach: phongCach });
     if (d.isConnected) veBieuCam(d, S.bc[ten]);
-    bao(`Đã vẽ lại biểu cảm của ${ten}. Bấm Nạp phim để đưa vào Studio.`);
+    bao(phongCach ? `Đã đổi nét mặt của ${ten}, xem trước ở trên. Ưng rồi mới bấm Nạp phim để đưa vào Studio.`
+                  : `Đã đưa ${ten} về bộ mặt mặc định (kiểu video).`);
   } catch (err) {
     bao(err.message, true);
     if (d.isConnected) veBieuCam(d, S.bc[ten]);
