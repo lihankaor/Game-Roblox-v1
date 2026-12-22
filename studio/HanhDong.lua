@@ -25,10 +25,24 @@ local function dienVienFolder(): Instance?
 end
 
 -- mặt đất ngay dưới một điểm (bỏ qua diễn viên)
+-- những thứ KHÔNG phải mặt đất để đứng: diễn viên + đồ vật cầm được (DoVat: trứng, vương miện, bóng...).
+-- 2026-12-22: mốc "bục chiến thắng" trùng chỗ đặt vương miện -> tia dò đất chạm đỉnh vương miện, Luna bị đặt
+-- ĐỨNG TRÊN quả cầu vương miện (chân lún vào đồ vật). Đồ vật vẫn là VẬT CẢN khi đi/đứng, chỉ không phải sàn.
+function M.khongPhaiNen(): { Instance }
+	local ds = { dienVienFolder() :: Instance }
+	for _, c in workspace:GetChildren() do
+		local dv = c:FindFirstChild("DoVat")
+		if dv then
+			table.insert(ds, dv)
+		end
+	end
+	return ds
+end
+
 function M.matDat(p: Vector3): number
 	local t = RaycastParams.new()
 	t.FilterType = Enum.RaycastFilterType.Exclude
-	t.FilterDescendantsInstances = { dienVienFolder() :: Instance }
+	t.FilterDescendantsInstances = M.khongPhaiNen()
 	t.RespectCanCollide = true
 	local kq = workspace:Raycast(p + Vector3.new(0, 1, 0), Vector3.new(0, -60, 0), t)
 	return if kq then kq.Position.Y else 0
@@ -167,7 +181,8 @@ function M.timDuong(a, tu: Vector3, den: Vector3): { Vector3 }
 	end
 	-- người ngồi trên xe chiếm chỗ rộng hơn
 	-- 2026-12-16: mỗi người một bề ngang thật (Tank to, đầu chibi to): đi sát cột, góc quầy không bị xuyên vào thân
-	local BAN_KINH = if a.trenXe then 2.4 else math.max(BAN_KINH, M.nuaNgang(a) + 0.35)
+	-- 2026-12-22: +0.5 cho tay vung khi chạy (trước chỉ tính đầu + mình -> chạy sát cột cổng thì tay quệt xuyên cột)
+	local BAN_KINH = if a.trenXe then 2.4 else math.max(BAN_KINH, M.nuaNgang(a) + 0.85)
 	local mucChan = math.max(chanTu, chanDen)
 	local minX, maxX = math.min(tu.X, den.X) - 22, math.max(tu.X, den.X) + 22
 	local minZ, maxZ = math.min(tu.Z, den.Z) - 22, math.max(tu.Z, den.Z) + 22
@@ -289,7 +304,7 @@ function M.timDuong(a, tu: Vector3, den: Vector3): { Vector3 }
 			end
 		end
 		if not tot then
-			return { den }
+			return { tu } -- quanh đích toàn vật cản: đứng yên, không đi xuyên vào
 		end
 		gx, gz = tot[1], tot[2]
 		local wx, wz = tamO(gx, gz)
@@ -307,6 +322,8 @@ function M.timDuong(a, tu: Vector3, den: Vector3): { Vector3 }
 	F[bd] = h(sx, sz)
 	heapDay(mo, F, bd)
 	local timThay, dem = false, 0
+	-- ô tới được gần đích nhất: không có đường (đích nằm sau hàng rào kín, trong tường...) thì đi tới đây
+	local ganNhat, hGanNhat = bd, h(sx, sz)
 	local HUONG = { { 1, 0, 1 }, { -1, 0, 1 }, { 0, 1, 1 }, { 0, -1, 1 }, { 1, 1, 1.4142 }, { 1, -1, 1.4142 }, { -1, 1, 1.4142 }, { -1, -1, 1.4142 } }
 	while #mo > 0 do
 		local n = heapLay(mo, F)
@@ -316,6 +333,12 @@ function M.timDuong(a, tu: Vector3, den: Vector3): { Vector3 }
 		if n == kt then
 			timThay = true
 			break
+		end
+		do
+			local hn = h((n - 1) // NZ, (n - 1) % NZ)
+			if hn < hGanNhat then
+				ganNhat, hGanNhat = n, hn
+			end
 		end
 		Dong[n] = true
 		dem += 1
@@ -341,7 +364,14 @@ function M.timDuong(a, tu: Vector3, den: Vector3): { Vector3 }
 		end
 	end
 	if not timThay then
-		return { den }
+		-- 2026-12-22: TRƯỚC ĐÂY trả về { den } = đi thẳng XUYÊN rào/tường tới đích. Giờ: tới ô gần đích nhất
+		-- mà đi được (dừng trước hàng rào), không bao giờ đi xuyên vật cản.
+		if ganNhat == bd then
+			return { tu }
+		end
+		kt = ganNhat
+		local wx, wz = tamO((kt - 1) // NZ, (kt - 1) % NZ)
+		dichMoi = Vector3.new(wx, den.Y, wz)
 	end
 	local o = {}
 	local n = kt
@@ -375,9 +405,10 @@ function M.timDuong(a, tu: Vector3, den: Vector3): { Vector3 }
 		i = j
 	end
 	if #kq == 0 then
-		return { dichMoi }
+		return { if timThay then dichMoi else Vector3.new(dichMoi.X, tu.Y, dichMoi.Z) }
 	end
-	kq[#kq] = if chan[chiSo(oCua(den))] then Vector3.new(kq[#kq].X, den.Y, kq[#kq].Z) else den
+	-- chỉ thay điểm cuối bằng đích thật khi đã TÌM THẤY đường tới đích (đường dở dang: dừng ở ô gần nhất)
+	kq[#kq] = if not timThay or chan[chiSo(oCua(den))] then Vector3.new(kq[#kq].X, den.Y, kq[#kq].Z) else den
 	return kq
 end
 

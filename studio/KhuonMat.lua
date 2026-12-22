@@ -7,6 +7,7 @@
 -- File này do tool gửi vào Studio (Tool\studio\KhuonMat.lua), sửa ở tool rồi Nạp phim.
 
 local AssetService = game:GetService("AssetService")
+local ContentProvider = game:GetService("ContentProvider")
 local EncodingService = game:GetService("EncodingService")
 local RunService = game:GetService("RunService")
 
@@ -243,6 +244,7 @@ M.ANH_RIENG = ANH_RIENG
 -- => TUYỆT ĐỐI không còn đầu trắng. Chỉ đặt true nếu chắc chắn các asset ảnh còn sống & public.
 M.DUNG_ANH = false
 M.DUNG_KHO = true -- đặt false để bỏ kho biểu cảm anime riêng, dùng bộ mặt cũ
+M.MAT_HINH_KHOI = false -- true: dự phòng cuối là mặt hình khối trên SurfaceGui (nổi khỏi đầu tròn khi nhìn nghiêng)
 
 -- tên biểu cảm (không dấu, vd "cuoi toe toet") -> khoá ("cuoitoe")
 function M.tim(tenKhongDau: string?): string?
@@ -325,8 +327,126 @@ local function giaiAnh(sv: StringValue, co: number): any?
 	return kq
 end
 
+-- ẢNH MẶT TRONG THƯ MỤC STUDIO (tool ghi vào content/textures/PhimHuyen/bc/<Bam>/ mỗi lần Nạp):
+-- dán bằng Decal -> chiếu đúng lên bề mặt lưới của đầu (đầu tròn, đầu trụ Lego...), mắt mũi miệng
+-- dính liền vào đầu ở mọi góc nhìn. Không tải lên Roblox, không cần bật API ảnh, hiện cả Edit lẫn Play.
+-- Thiếu file (máy khác / chưa Nạp) -> trả nil -> dùng các cách cũ, không bao giờ đầu trắng.
+M.DUNG_THU_MUC = true
+local coThuMuc: { [string]: boolean } = {}
+-- file có thật trong thư mục Studio? (chỉ gọi lúc Edit; nhớ kết quả trong phiên)
+-- -> true / false / nil = CHƯA BIẾT (PreloadAsync không trả lời kịp, vd Edit đang có phiên Play chạy):
+-- chưa biết thì người gọi giữ dấu cũ, KHÔNG coi là thiếu file (không tự xoá mặt đang đúng).
+local function coFile(tm: string): boolean?
+	local co = coThuMuc[tm]
+	if co == nil then
+		local kq: boolean? = nil
+		task.spawn(function()
+			local ok = pcall(function()
+				ContentProvider:PreloadAsync({ tm .. "binhthuong_ngam.png" }, function(_, st)
+					kq = st == Enum.AssetFetchStatus.Success
+				end)
+			end)
+			if not ok and kq == nil then
+				kq = false
+			end
+		end)
+		local t0 = os.clock()
+		while kq == nil and os.clock() - t0 < 4 do
+			task.wait(0.05)
+		end
+		co = kq
+		if co ~= nil then
+			coThuMuc[tm] = co
+		end
+	end
+	return co
+end
+
+-- BỘ MẶT CHUNG (tool luôn ghi vào bc/chung/): dùng cho diễn viên không có kho riêng (nhân vật đã xoá
+-- khỏi tool, nhân vật khách tự thêm) hoặc kho cũ không còn ảnh -> mọi đầu đều dán Decal sát mặt,
+-- KHÔNG BAO GIỜ rơi về tấm SurfaceGui phẳng (mắt mũi miệng lòi ra khỏi đầu khi nhìn nghiêng).
+local TM_CHUNG = "rbxasset://textures/PhimHuyen/bc/chung/"
+local function thuMucChung(): string?
+	if not M.DUNG_THU_MUC then
+		return nil
+	end
+	if RunService:IsRunning() then
+		return if workspace:GetAttribute("PH_MatChung") == TM_CHUNG then TM_CHUNG else nil
+	end
+	local co = coFile(TM_CHUNG)
+	if co == nil then -- chưa biết: giữ dấu cũ
+		return if workspace:GetAttribute("PH_MatChung") == TM_CHUNG then TM_CHUNG else nil
+	end
+	pcall(function()
+		workspace:SetAttribute("PH_MatChung", if co then TM_CHUNG else nil)
+	end)
+	return if co then TM_CHUNG else nil
+end
+M.thuMucChung = thuMucChung
+
+local function thuMucAnh(kho: Instance): string?
+	local bam = kho:GetAttribute("Bam")
+	if not M.DUNG_THU_MUC or type(bam) ~= "string" then
+		return nil
+	end
+	bam = string.match(bam, "^[^%-]+") or bam
+	local tm = "rbxasset://textures/PhimHuyen/bc/" .. bam .. "/"
+	-- lúc Nạp (Edit) kiểm tra file có thật và ghi dấu lên kho -> khi Play chỉ đọc dấu
+	-- (PreloadAsync trên máy chủ Play có thể treo mãi, nên KHÔNG gọi khi đang chạy).
+	-- Lúc Edit LUÔN kiểm tra lại (không tin dấu cũ): Studio tự cập nhật sang thư mục mới chưa có ảnh
+	-- -> xoá dấu, rơi về bộ mặt chung thay vì dán Decal trỏ vào file không tồn tại (đầu trắng).
+	if RunService:IsRunning() then
+		return if kho:GetAttribute("ThuMucAnh") == tm then tm else nil
+	end
+	local co = coFile(tm)
+	if co == nil then -- chưa biết: giữ dấu cũ
+		return if kho:GetAttribute("ThuMucAnh") == tm then tm else nil
+	end
+	if co then
+		pcall(function()
+			kho:SetAttribute("ThuMucAnh", tm)
+		end)
+		return tm
+	end
+	pcall(function()
+		kho:SetAttribute("ThuMucAnh", nil)
+	end)
+	return nil
+end
+
+-- 4 mức mở miệng của 1 biểu cảm trong BỘ MẶT CHUNG (nil nếu máy này chưa có bộ chung)
+local function capChung(k: string): { any }?
+	local tm = thuMucChung()
+	if not tm then
+		return nil
+	end
+	if not (BANG.goc[k] or MAT[k]) then
+		k = M.goc(k) or "binhthuong"
+		if not (BANG.goc[k] or MAT[k]) then
+			k = "binhthuong"
+		end
+	end
+	local function u(muc: string): any
+		return Content.fromUri(tm .. k .. "_" .. muc .. ".png")
+	end
+	return { u("ngam"), u("nho"), u("vua"), u("noi") }
+end
+
 -- 4 mức mở miệng (ngậm/nhỏ/vừa/nói) của 1 biểu cảm trong kho; thiếu mức nào thì dùng mức gần nhất
 local function capKho(kho: Instance, k: string, co: number): { any }?
+	local tm = thuMucAnh(kho)
+	if tm and (kho:FindFirstChild(k .. "_ngam") or BANG.goc[k] or MAT[k]) then
+		local function u(muc: string): any
+			return Content.fromUri(tm .. k .. "_" .. muc .. ".png")
+		end
+		return { u("ngam"), u("nho"), u("vua"), u("noi") }
+	end
+	-- kho không có thư mục ảnh (kho cũ / nhân vật đã xoá khỏi tool): dùng bộ mặt chung -> Edit và Play
+	-- cùng 1 kiểu mặt (không lúc dựng mặt này, lúc Play lại hiện ảnh nén cũ khác hẳn)
+	local cc = capChung(k)
+	if cc then
+		return cc
+	end
 	local goc = M.goc(k) or k
 	local function lay(ten: string): any?
 		local sv = (kho:FindFirstChild(k .. ten) or kho:FindFirstChild(goc .. ten)) :: StringValue?
@@ -416,6 +536,23 @@ local function layManHinh(head: BasePart): SurfaceGui
 	return sg
 end
 
+-- mặt cũ còn sót NGOÀI đầu (SurfaceGui/Decal "Mat" của bản tool cũ nằm thẳng trong model, hoặc trỏ
+-- Adornee vào đầu) -> 2 mặt chồng lên nhau / mặt phẳng lơ lửng trước đầu. Xoá hết, chỉ giữ 1 mặt trên đầu.
+local function donMatThua(head: BasePart)
+	local m = head.Parent
+	if not m then
+		return
+	end
+	for _, x in m:GetDescendants() do
+		if x.Parent ~= head and (x:IsA("SurfaceGui") or x:IsA("Decal")) and x.Name == "Mat" then
+			local ad = if x:IsA("SurfaceGui") then x.Adornee else nil
+			if x.Parent == m or ad == head then
+				pcall(x.Destroy, x)
+			end
+		end
+	end
+end
+
 -- Decal bám đúng bề mặt lưới của đầu (đầu bo tròn), nên mắt mũi miệng không bị lòi ra khỏi mặt
 -- khi nhìn nghiêng như SurfaceGui (tấm phẳng nằm trên hộp bao của đầu)
 local function layDecal(head: BasePart): Decal
@@ -436,6 +573,7 @@ local function layDecal(head: BasePart): Decal
 	if d and not d:IsA("Decal") then
 		d:Destroy()
 	end
+	donMatThua(head)
 	local dc = head:FindFirstChild("Mat") :: Decal?
 	if not dc then
 		local moi = Instance.new("Decal")
@@ -519,6 +657,19 @@ function M.dat(head: BasePart, kieu: string?)
 			return
 		end
 	end
+	-- 1b) không có kho riêng / kho không còn ảnh -> BỘ MẶT CHUNG, vẫn dán Decal sát đầu
+	do
+		local capC = capChung(k)
+		if capC then
+			local dc = layDecal(head)
+			dc.TextureContent = capC[1]
+			dangDung[dc] = capC
+			tron[dc] = { kho = nil, co = 0, base = k, eb = 0, mo = 0, ebNext = 3, lastMo = false }
+			head:SetAttribute("BieuCam", goc)
+			head:SetAttribute("BieuCamRieng", k)
+			return
+		end
+	end
 	-- 2) ảnh mặt đã tải lên (bộ chung hoặc bộ riêng theo tên)
 	local bo = (head.Parent and ANH_RIENG[head.Parent.Name]) or ANH
 	if M.DUNG_ANH and bo[goc] then
@@ -530,7 +681,18 @@ function M.dat(head: BasePart, kieu: string?)
 		head:SetAttribute("BieuCamRieng", k)
 		return
 	end
-	-- 3) mặt vẽ bằng hình khối
+	-- 3) máy chưa có ảnh mặt nào (chưa từng Nạp từ tool): dán mặt mặc định có sẵn trong mọi bản Roblox
+	-- bằng Decal -> vẫn dính sát đầu. KHÔNG dùng tấm SurfaceGui ghép hình (nổi lơ lửng trước đầu tròn).
+	if not M.MAT_HINH_KHOI then
+		local dc = layDecal(head)
+		dc.Texture = "rbxasset://textures/face.png"
+		dc:SetAttribute("Ngam", dc.Texture)
+		dc:SetAttribute("Noi", dc.Texture)
+		head:SetAttribute("BieuCam", goc)
+		head:SetAttribute("BieuCamRieng", k)
+		return
+	end
+	-- 3b) (tắt mặc định) mặt vẽ bằng hình khối trên SurfaceGui
 	local sg = layManHinh(head)
 	sg:ClearAllChildren()
 	local g = Instance.new("Frame")
@@ -605,7 +767,7 @@ function M.noi(head: BasePart, mo: boolean)
 			end
 			tr.lastMo = mo
 			local key = bieuCamBeat(tr.base, pool, tr.eb)
-			local cap = capKhoNho(tr.kho, key, tr.co) or dangDung[sg]
+			local cap = (if tr.kho then capKhoNho(tr.kho, key, tr.co) else capChung(key)) or dangDung[sg]
 			if cap then
 				local muc = if mo then CHU_KY_NOI[(n % #CHU_KY_NOI) + 1] else 1
 				sg.TextureContent = cap[muc] or cap[1]

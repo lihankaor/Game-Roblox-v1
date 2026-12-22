@@ -1,0 +1,42 @@
+{
+ "ten": "lolo",
+ "mo_ta": "",
+ "mau_ten": [
+  255,
+  120,
+  120
+ ],
+ "lan_x": 3,
+ "bo_mat": "chung",
+ "giong": {
+  "voice": "vi-VN-NamMinhNeural",
+  "pitch": "+0Hz",
+  "rate": "+0%"
+ },
+ "ngoai_hinh": {
+  "skin": [
+   255,
+   214,
+   170
+  ],
+  "mat": "vui"
+ },
+ "mo_hinh": {
+  "tep": "BinKbang_Rig_V3_LegFix.fbx",
+  "ten_goc": "BinKbang_Rig_V3_LegFix.fbx",
+  "texture": [],
+  "xoay": 180,
+  "truc_z": false,
+  "cao": 0.7,
+  "so_tam_giac": 18137,
+  "so_tam_giac_goc": 94416,
+  "so_dinh": 6672,
+  "co_mau": true,
+  "luc": 1797937136.0967155
+ },
+ "anh": "lolo_chan_dung.jpg",
+ "anh_bam": "caaee06e5249",
+ "anh_xoay": "lolo_xoay.jpg",
+ "anh_xoay_bam": "caaee06e5249",
+ "anh_luc": 1797937958
+}

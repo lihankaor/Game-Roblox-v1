@@ -134,7 +134,39 @@ local function kepTrongVat(pos: Vector3, bo: { Instance }): boolean
 	end
 	return false
 end
--- đếm số điểm trên người bị chắn (đầu, tóc, ngực, hai bên vai) + máy kẹt trong vật
+-- 2026-12-22: máy có nằm trong / sát rạt NGƯỜI nào không (kể cả người đang được quay, tóc, mũ, tay chân).
+-- kepTrongVat bỏ qua người được quay và mọi bộ phận không va chạm (tóc, tay chân R15) nên trước đây máy
+-- chui vào tóc người đứng trước, vào nắm tay người đang leo mà không biết -> phạt nặng để chọn góc khác.
+local trongNguoiTham = OverlapParams.new()
+trongNguoiTham.FilterType = Enum.RaycastFilterType.Include
+local function trongNguoi(pos: Vector3): boolean
+	local ds = {}
+	for _, a in coMat() do
+		table.insert(ds, a.model)
+		if a.xe and a.xe.model then
+			table.insert(ds, a.xe.model)
+		end
+	end
+	if #ds == 0 then
+		return false
+	end
+	trongNguoiTham.FilterDescendantsInstances = ds
+	for _, p in workspace:GetPartBoundsInRadius(pos, 0.8, trongNguoiTham) do
+		if p.Transparency < 0.85 and p.LocalTransparencyModifier < 0.85 and p.Name ~= "HumanoidRootPart" then
+			-- hộp bao chạm bán kính: đo kỹ khoảng cách thật tới khối (đầu/tóc tròn thì hộp to hơn thật)
+			local l = p.CFrame:PointToObjectSpace(pos)
+			local h = p.Size / 2
+			local gan = Vector3.new(math.clamp(l.X, -h.X, h.X), math.clamp(l.Y, -h.Y, h.Y), math.clamp(l.Z, -h.Z, h.Z))
+			if (l - gan).Magnitude < 0.6 then
+				return true
+			end
+		end
+	end
+	return false
+end
+M.trongNguoi = trongNguoi
+
+-- đếm số điểm trên người bị chắn (đầu, tóc, ngực, hai bên vai) + máy kẹt trong vật / trong người
 local function soChe(cf: CFrame, diem: { Vector3 }, bo: { Instance }): number
 	tiaChe.FilterDescendantsInstances = bo
 	local cam = cf.Position
@@ -147,6 +179,9 @@ local function soChe(cf: CFrame, diem: { Vector3 }, bo: { Instance }): number
 		end
 	end
 	if kepTrongVat(cam, bo) then
+		n += 10
+	end
+	if trongNguoi(cam) then
 		n += 10
 	end
 	return n
@@ -194,6 +229,13 @@ local function dungGoc(m, lech: number, nang: number): CFrame?
 	local h = a.head.Position
 	local r = a.root.Position
 	local f = huongMat(a)
+	-- 2026-12-22: người đang NẰM (ngã, ngất): góc cận tính theo hướng mặt người đứng nên máy dí sát vào mũ/thân.
+	-- Luôn quay từ trên chéo xuống, đủ xa thấy cả người và mặt (trừ toàn cảnh / two-shot / qua vai)
+	if a.trangThai == "nam" and loai ~= "doi" and loai ~= "quavai" then
+		local tam = (h + r) / 2
+		local hg = xoayY(Vector3.new(0.55 * ben, 0, 1).Unit, quay)
+		return CFrame.lookAt(tam + hg * 4.5 + Vector3.new(0, 6.5, 0) + len, tam)
+	end
 	-- bong bóng thoại tự bám sát đỉnh đầu theo khoảng cách máy (DaoDien) nên chỉ cần chừa ít:
 	-- mặt nằm quanh 1/3 trên khung như kênh gốc, không để trời chiếm nửa hình
 	local nhinLen = if m.noi then 0.5 else 0.2
@@ -246,7 +288,10 @@ local function dungGoc(m, lech: number, nang: number): CFrame?
 		d = d.Unit
 		local phai = Vector3.new(-d.Z, 0, d.X)
 		local benVai = if lech < 0 then -ben else ben -- thử vai bên kia nếu bị che
-		local pos = bh - d * 3.4 + phai * benVai * 2.1 + Vector3.new(0, 0.9, 0) + len
+		-- người đứng trước máy to (Tank...) thì máy ra xa vai hơn, không chui vào tóc/vai
+		local sz = b.model:GetExtentsSize()
+		local nuaB = math.clamp(math.max(sz.X, sz.Z) / 2, 1, 4)
+		local pos = bh - d * (2.6 + nuaB * 0.6) + phai * benVai * math.max(2.1, nuaB + 1.1) + Vector3.new(0, 0.9, 0) + len
 		return CFrame.lookAt(pos, h + Vector3.new(0, nhinLen * 0.7, 0))
 	elseif loai == "lao" then
 		-- máy lao vụt vào mặt rồi dừng

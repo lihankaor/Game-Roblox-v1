@@ -579,15 +579,76 @@ local function khongDauDon(s: string): string
 	return string.lower(s)
 end
 
+-- CHỐNG LOANG MÀU (z-fighting): hai mảng phẳng khác màu có MẶT TRÊN TRÙNG ĐỘ CAO và chồng lên nhau
+-- (vd nền sân 120x88 và mảng màu 48x76 cùng đỉnh 1.3) -> card đồ hoạ không biết mặt nào ở trên, màu
+-- nhấp nháy loang lổ răng cưa theo từng khung hình. Sửa: mảng nhỏ hơn được nâng lên cao hơn mảng bên
+-- dưới 0.02 stud (mắt không thấy, nhưng luôn vẽ đúng thứ tự). Chạy lại nhiều lần không đổi thêm.
+local NANG = 0.02
+function M.chongNhapNhay(goc: Instance): number
+	local ds = {}
+	for _, p in goc:GetDescendants() do
+		if p:IsA("BasePart") and p.Transparency < 0.95 and not p:IsA("Terrain") then
+			local cf, s = p.CFrame, p.Size
+			-- phẳng, nằm ngang (chỉ xoay quanh trục đứng)
+			if math.abs(cf.UpVector.Y) > 0.999 and s.Y <= 3 and math.min(s.X, s.Z) >= 0.5 then
+				local rx = math.abs(cf.RightVector.X) * s.X + math.abs(cf.LookVector.X) * s.Z
+				local rz = math.abs(cf.RightVector.Z) * s.X + math.abs(cf.LookVector.Z) * s.Z
+				table.insert(ds, {
+					p = p, dt = s.X * s.Z,
+					x0 = cf.Position.X - rx / 2, x1 = cf.Position.X + rx / 2,
+					z0 = cf.Position.Z - rz / 2, z1 = cf.Position.Z + rz / 2,
+				})
+			end
+		end
+	end
+	-- mảng to (nền) giữ nguyên; mảng nhỏ hơn đặt lên trên
+	table.sort(ds, function(a, b)
+		return a.dt > b.dt
+	end)
+	local soSua = 0
+	for i, a in ds do
+		local top0 = a.p.Position.Y + a.p.Size.Y / 2
+		local top = top0
+		-- nâng dần cho tới khi KHÔNG còn trùng mặt với mảng nào đã xếp bên dưới (nâng qua B có thể lại trùng A)
+		for _ = 1, 20 do
+			local can = -math.huge
+			for j = 1, i - 1 do
+				local b = ds[j]
+				if a.x0 < b.x1 - 0.01 and b.x0 < a.x1 - 0.01 and a.z0 < b.z1 - 0.01 and b.z0 < a.z1 - 0.01
+					and (a.p.Color ~= b.p.Color or a.p.Material ~= b.p.Material) then
+					local tb = b.p.Position.Y + b.p.Size.Y / 2
+					-- chỉ xét mặt trên gần trùng (lệch < 0.015): lệch nhiều hơn là vật thật cao hơn, không nhấp nháy
+					if math.abs(top - tb) < NANG * 0.75 then
+						can = math.max(can, tb)
+					end
+				end
+			end
+			if can == -math.huge then
+				break
+			end
+			top = can + NANG
+		end
+		local d = top - top0
+		if d > 0.001 then
+			a.p.Position += Vector3.new(0, d, 0)
+			a.p:SetAttribute("ChongNhapNhay", (a.p:GetAttribute("ChongNhapNhay") or 0) + d)
+			soSua += 1
+		end
+	end
+	return soSua
+end
+
 function M.dungMot(bv, tenNV: { string })
 	-- bối cảnh cũ cùng tên: dựng tay thì giữ nguyên, tự dựng mà bản vẽ đổi thì dựng lại
 	for _, c in workspace:GetChildren() do
 		local t = c:GetAttribute("BoiCanh")
 		if t and khongDauDon(t) == khongDauDon(bv.ten) then
 			if not c:GetAttribute("TuDong") then
+				pcall(M.chongNhapNhay, c)
 				return "giu", c
 			end
 			if c:GetAttribute("Bam") == bv.bam .. "/" .. PHIEN_BAN then
+				pcall(M.chongNhapNhay, c)
 				return "co", c
 			end
 			c:Destroy()
@@ -656,6 +717,7 @@ function M.dungMot(bv, tenNV: { string })
 		m.PrimaryPart = p
 		m.Parent = dv
 	end
+	pcall(M.chongNhapNhay, canh)
 	return "moi", canh, loi
 end
 

@@ -363,6 +363,31 @@ local function napNhanVat(ds)
 	return soMoi
 end
 
+-- vẽ lại mặt mọi diễn viên NGAY trong màn Edit: KhuonMat kiểm tra lại ảnh mặt có thật trong thư mục Studio
+-- (Studio tự cập nhật sang thư mục mới -> dấu cũ bị xoá, rơi về bộ mặt chung), xoá mặt cũ còn sót ngoài đầu
+-- (SurfaceGui "Mat" trong model -> 2 mặt chồng nhau / mặt lơ lửng). -> số mặt đã vẽ
+local function veLaiMat(): number
+	local soMat = 0
+	pcall(function()
+		local goc = RS:FindFirstChild("PhimHuyen")
+		local km = goc and goc:FindFirstChild("KhuonMat")
+		if not km then
+			return
+		end
+		local KM = require((km :: ModuleScript):Clone()) :: any
+		local dv = workspace:FindFirstChild("DienVien")
+		for _, m in (if dv then dv:GetChildren() else {}) do
+			local h = m:IsA("Model") and m:FindFirstChild("Head")
+			-- chỉ đầu tool đã vẽ mặt (có kho, hoặc đã có "Mat"); không đụng nhân vật người dùng tự đặt
+			if h and h:IsA("BasePart") and (m:FindFirstChild("BieuCam") or h:FindFirstChild("Mat") or m:FindFirstChild("Mat")) then
+				KM.dat(h, h:GetAttribute("BieuCamRieng") or h:GetAttribute("BieuCam") or "binhthuong")
+				soMat += 1
+			end
+		end
+	end)
+	return soMat
+end
+
 local function nap()
 	if dangNap then
 		return
@@ -427,6 +452,25 @@ local function nap()
 			if da.Source ~= goi.ma_dien_anh then
 				da.Source = goi.ma_dien_anh
 				bao("Đã cập nhật đạo diễn hình ảnh")
+			end
+		end
+		-- đạo diễn chính (diễn, đi, leo, cầm đồ, máy quay): tool gửi bản mới nhất mỗi lần Nạp
+		-- (trước chỉ có trong place gốc nên máy khách không nhận được bản sửa lỗi xuyên vật)
+		if goi.ma_dao_dien and #goi.ma_dao_dien > 1000 then
+			local dd = goc:FindFirstChild("DaoDien")
+			if not dd then
+				dd = Instance.new("ModuleScript")
+				dd.Name = "DaoDien"
+				dd.Parent = goc
+			end
+			if dd.Source ~= goi.ma_dao_dien then
+				if not game:GetService("ServerStorage"):FindFirstChild("DaoDien_SaoLuu_TruocTool") then
+					local sl = dd:Clone()
+					sl.Name = "DaoDien_SaoLuu_TruocTool"
+					sl.Parent = game:GetService("ServerStorage")
+				end
+				dd.Source = goi.ma_dao_dien
+				bao("Đã cập nhật đạo diễn (diễn, máy quay, chống xuyên vật)")
 			end
 		end
 		-- xe của nhân vật theo mô tả bối cảnh (màu, số, ai ngồi trên xe)
@@ -501,27 +545,12 @@ local function nap()
 		-- vẽ khuôn mặt NGAY trong màn Edit để không bao giờ thấy đầu trắng.
 		-- Lúc Edit, KhuonMat rơi về "mặt vẽ bằng hình khối" (luôn hiện, không cần API);
 		-- khi Play, HanhDong vẽ lại (anime nếu bật Allow Mesh/Image APIs).
-		pcall(function()
-			local km = goc:FindFirstChild("KhuonMat")
-			if not km then
-				return
-			end
-			local KM = require((km :: ModuleScript):Clone()) :: any
-			local dv = workspace:FindFirstChild("DienVien")
-			local soMat = 0
-			for _, m in (if dv then dv:GetChildren() else {}) do
-				if m:IsA("Model") and m:FindFirstChild("BieuCam") then
-					local h = m:FindFirstChild("Head")
-					if h and h:IsA("BasePart") then
-						KM.dat(h, h:GetAttribute("BieuCamRieng") or h:GetAttribute("BieuCam") or "binhthuong")
-						soMat += 1
-					end
-				end
-			end
+		do
+			local soMat = veLaiMat()
 			if soMat > 0 then
-				bao(string.format("Đã vẽ khuôn mặt cho %d nhân vật (hiện ngay trong màn dựng)", soMat))
+				bao(string.format("Đã vẽ khuôn mặt cho %d nhân vật (dán sát đầu, hiện ngay trong màn dựng)", soMat))
 			end
-		end)
+		end
 	end)
 	if ghi then
 		ChangeHistoryService:FinishRecording(ghi, Enum.FinishRecordingOperation.Commit)
@@ -548,6 +577,13 @@ if RunService:IsEdit() then
 	local lenhCuoi = { nap = 0, play = 0, chup = 0, sb = 0 }
 	-- dấu chế độ storyboard còn sót (Studio tắt giữa chừng) thì xoá, để Play thường không bị chạy chế độ chụp
 	workspace:SetAttribute("PhimHuyen_Storyboard", nil)
+	workspace:SetAttribute("PhimHuyen_ChiDong", nil) -- dấu quay từng cảnh còn sót: Play thường phải diễn cả phim
+	-- mở Studio (có thể vừa tự cập nhật): kiểm tra & vẽ lại mặt để Play không bao giờ ra đầu trắng / mặt lơ lửng
+	task.delay(8, function()
+		if not dangNap then
+			veLaiMat()
+		end
+	end)
 	local dangSb = false
 	local dangChup = false
 	local napMap -- (khai báo trước, gán ở phần Kho map bên dưới)
@@ -556,17 +592,21 @@ if RunService:IsEdit() then
 			HttpService:GetAsync(DIA_CHI .. duongDan, true)
 		end)
 	end
-	local function batPlay()
+	local function batPlay(chiDong: string?)
 		local ok, loi = pcall(function()
 			local sts = game:GetService("StudioTestService")
 			-- dấu "tool tự bấm Play": GetTestArgs ở máy chủ có lúc trả nil nên đánh dấu thêm bằng thuộc tính
 			-- (Play chép workspace sang nên TuDungPhim đọc được; Play xong thì gỡ)
 			workspace:SetAttribute("PhimHuyen_TuQuay", true)
+			-- quay từng cảnh: "a-b" = DaoDien chỉ diễn các dòng a..b-1 của kịch bản
+			workspace:SetAttribute("PhimHuyen_ChiDong", if type(chiDong) == "string" and chiDong ~= "" then chiDong else nil)
 			task.spawn(function()
 				pcall(function()
 					sts:ExecutePlayModeAsync({ phimHuyen = true })
 				end)
 				workspace:SetAttribute("PhimHuyen_TuQuay", nil)
+				workspace:SetAttribute("PhimHuyen_ChiDong", nil)
+				goiLenh("/play-xong") -- tool chờ Play tắt hẳn rồi mới quay cảnh tiếp theo
 			end)
 		end)
 		goiLenh("/bao-play?ok=" .. (if ok then "1" else "0") .. "&loi=" .. HttpService:UrlEncode(tostring(loi or "")))
@@ -1324,7 +1364,7 @@ if RunService:IsEdit() then
 				if (kq.play or 0) > lenhCuoi.play then
 					lenhCuoi.play = kq.play
 					if kq.play_moi then
-						batPlay()
+						batPlay(kq.chi_dong)
 					end
 				end
 				if (kq.sb or 0) > lenhCuoi.sb then
@@ -1423,4 +1463,31 @@ elseif RunService:IsRunning() and workspace:GetAttribute("PhimHuyen_ChupAnh") th
 			end)
 		end)
 	end
+end
+
+-- ===== mọi lần Play: máy khách (MoHinh3D) báo mô hình 3D dựng được hay không -> plugin máy chủ chuyển cho tool
+-- (Roblox chặn EditableMesh khi Play nếu chưa bật Game Settings > Security > Allow Mesh / Image APIs:
+-- nhân vật mô hình 3D lúc đó hiện thân Roblox cũ, tool phải nói cho người dùng biết cách bật)
+if RunService:IsRunning() and RunService:IsServer() and not RunService:IsEdit() then
+	task.spawn(function()
+		local goc = RS:WaitForChild("PhimHuyen", 30)
+		if not goc then
+			return
+		end
+		local sk = goc:FindFirstChild("BaoTool") or Instance.new("RemoteEvent")
+		sk.Name = "BaoTool"
+		sk.Parent = goc
+		local daBao = {}
+		sk.OnServerEvent:Connect(function(_, loai, ten, loi)
+			if (loai ~= "mo_hinh_loi" and loai ~= "mo_hinh_ok") or daBao[loai] then
+				return
+			end
+			daBao[loai] = true
+			pcall(function()
+				HttpService:GetAsync(DIA_CHI .. "/bao-mo-hinh?ok=" .. (if loai == "mo_hinh_ok" then "1" else "0")
+					.. "&ten=" .. HttpService:UrlEncode(tostring(ten or ""))
+					.. "&loi=" .. HttpService:UrlEncode(string.sub(tostring(loi or ""), 1, 300)), true)
+			end)
+		end)
+	end)
 end

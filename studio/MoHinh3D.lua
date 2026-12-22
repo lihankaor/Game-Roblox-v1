@@ -190,6 +190,8 @@ function M.apDung(thuMuc: Instance?): number
 	if not thuMuc then
 		return 0
 	end
+	local hong = {}
+	local loiDau = nil
 	for _, m in thuMuc:GetChildren() do
 		if m:IsA("Model") and m:FindFirstChild("MoHinh3D") then
 			local ok, loi = pcall(apMot, m)
@@ -197,9 +199,23 @@ function M.apDung(thuMuc: Instance?): number
 				so += 1
 			else
 				warn("[PHIM] Không dựng được mô hình 3D của " .. m.Name .. ": " .. tostring(loi))
+				table.insert(hong, m.Name)
+				loiDau = loiDau or tostring(loi)
 			end
 		end
 	end
+	-- báo tool (qua plugin phía máy chủ): mô hình không hiện -> tool hướng dẫn bật Allow Mesh / Image APIs
+	task.spawn(function()
+		local goc = game:GetService("ReplicatedStorage"):FindFirstChild("PhimHuyen")
+		local sk = goc and goc:WaitForChild("BaoTool", 5)
+		if sk and sk:IsA("RemoteEvent") then
+			if #hong > 0 then
+				sk:FireServer("mo_hinh_loi", table.concat(hong, ", "), loiDau)
+			elseif so > 0 then
+				sk:FireServer("mo_hinh_ok", "", "")
+			end
+		end
+	end)
 	return so
 end
 
