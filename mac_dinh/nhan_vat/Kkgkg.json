@@ -1,5 +1,5 @@
 {
- "ten": "LYLY",
+ "ten": "kkgkg",
  "mo_ta": "",
  "mau_ten": [
   255,
@@ -10,14 +10,14 @@
  "bo_mat": "chung",
  "giong": {
   "voice": "vi-VN-NamMinhNeural",
-  "pitch": "+18Hz",
+  "pitch": "+0Hz",
   "rate": "+0%"
  },
  "ngoai_hinh": {
   "skin": [
-   234,
-   192,
-   134
+   204,
+   142,
+   105
   ],
   "mat": "vui"
  },
@@ -32,6 +32,6 @@
   "so_tam_giac_goc": 94416,
   "so_dinh": 6672,
   "co_mau": true,
-  "luc": 1797868799.28921
+  "luc": 1797898953.6215389
  }
 }

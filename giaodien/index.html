@@ -2188,7 +2188,7 @@ function veBieuCam(d, b) {
         <code>${esc(b.ten)}: (${esc(x.ten)}) Câu thoại…</code>
         <code>${esc(b.ten)} &gt; mặt ${esc(x.ten)}</code>
         ${x.goi.length ? `<p class="nho-cai">Cũng hiểu: ${x.goi.map(esc).join(", ")}</p>` : ""}
-        ${mm ? "" : `<p class="nho-cai">Bấm “Chụp lại ảnh” ở ảnh nhân vật để xem biểu cảm dán trên chính ${esc(b.ten)}.</p>`}
+        ${mm?.mac_dinh ? `<p class="nho-cai">Đang dán trên khuôn đầu mặc định. Nếu là nhân vật avatar Roblox, bấm “Chụp ảnh từ Studio” ở ảnh nhân vật để dùng đầu thật của ${esc(b.ten)}.</p>` : mm ? "" : `<p class="nho-cai">Bấm “Chụp lại ảnh” ở ảnh nhân vật để xem biểu cảm dán trên chính ${esc(b.ten)}.</p>`}
       </div>
     </div>
     ${hop.size ? `<h4 class="bc-nhom">Hợp tính cách ${esc(b.ten)}</h4><div class="bc-luoi">${b.ds.filter(y => hop.has(y.khoa)).map(y => o(y, true)).join("")}</div>` : ""}
