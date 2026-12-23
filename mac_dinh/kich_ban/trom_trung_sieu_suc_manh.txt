@@ -17,7 +17,9 @@ Luna > đứng ở bục chiến thắng
 Max > đứng ở tổ trứng
 Duke > đứng ở tổ trứng
 Tank > đứng ở bụi cây
+Camera: góc riêng Duke (xoay -15.8, dốc -1, xa 10.3, ống 52, tâm -39.43 0.81 -11.18)
 Camera: nhịp nhanh
+Camera: tự động
 # [SHOT 1] Lao vào Luna. Khung hình: Luna trước bục vàng, máy đà điểu phía sau. Diễn: Luna gọi lớn, chỉ về quả trứng.
 Camera: lao vào Luna
 # [ĐỒ HỌA] người chơi: Max, Duke, Tank

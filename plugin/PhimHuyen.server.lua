@@ -9,6 +9,8 @@ local ChangeHistoryService = game:GetService("ChangeHistoryService")
 -- nhưng vẫn cho gọi tên "localhost" (Rojo cũng dùng cách này). Thử localhost trước, giữ địa chỉ nào chạy được.
 local CAC_DIA_CHI = { "http://localhost:8787", "http://127.0.0.1:8787" }
 local DIA_CHI = CAC_DIA_CHI[1]
+-- số phiên bản plugin: tool so với bản nó cần, plugin cũ (Studio chưa mở lại) thì tool báo rõ thay vì chờ mãi
+local PLUGIN_BAN = 4
 
 local toolbar = plugin:CreateToolbar("Phim Huyền")
 local nutNap = toolbar:CreateButton("PhimHuyenNap", "Nạp kịch bản, giọng đọc và nhân vật từ tool", "rbxassetid://4458901886", "Nạp phim")
@@ -574,7 +576,7 @@ end)
 -- chỉ chạy ở cửa sổ soạn thảo (không chạy trong lúc Play)
 local RunService = game:GetService("RunService")
 if RunService:IsEdit() then
-	local lenhCuoi = { nap = 0, play = 0, chup = 0, sb = 0 }
+	local lenhCuoi = { nap = 0, play = 0, chup = 0, sb = 0, c3d = 0 }
 	-- dấu chế độ storyboard còn sót (Studio tắt giữa chừng) thì xoá, để Play thường không bị chạy chế độ chụp
 	workspace:SetAttribute("PhimHuyen_Storyboard", nil)
 	workspace:SetAttribute("PhimHuyen_ChiDong", nil) -- dấu quay từng cảnh còn sót: Play thường phải diễn cả phim
@@ -611,25 +613,16 @@ if RunService:IsEdit() then
 		end)
 		goiLenh("/bao-play?ok=" .. (if ok then "1" else "0") .. "&loi=" .. HttpService:UrlEncode(tostring(loi or "")))
 	end
-	-- chụp storyboard: DÀN CẢNH NGAY TRONG CHẾ ĐỘ EDIT (không bấm Play, nhân vật không diễn).
-	-- DaoDien.danCanh đặt bối cảnh, chỗ đứng, hướng nhìn, biểu cảm, góc máy của từng shot rồi gọi lại đây để tool chụp.
-	-- Xong thì huỷ mọi thay đổi (ChangeHistory) + tự trả lại vị trí nhân vật, ánh sáng, máy quay như trước khi chụp.
-	local function chupStoryboard()
-		if dangSb or dangNap or dangChup then
-			return
-		end
-		if RunService:IsRunning() then
-			goiLenh("/sb-het?loi=" .. HttpService:UrlEncode("Studio đang Play: bấm Stop rồi chụp lại"))
-			return
-		end
+	-- dàn cảnh NGAY TRONG CHẾ ĐỘ EDIT (không bấm Play, nhân vật không diễn), dùng chung cho chụp storyboard
+	-- và ô chỉnh góc máy 3D của tool. DaoDien.danCanh đặt bối cảnh, chỗ đứng, hướng nhìn, biểu cảm, góc máy
+	-- của từng shot rồi gọi moiShot(dong, so, cam, dau); moiShot trả true để dừng sớm.
+	-- Xong thì huỷ mọi thay đổi (ChangeHistory) + tự trả lại vị trí nhân vật, ánh sáng, máy quay như trước.
+	local DUNG_SOM = "__PHIMHUYEN_DUNG_SOM__"
+	local function danCanhEdit(moTa: string, moiShot: (number, number, Camera, ScreenGui) -> boolean?): (boolean, string?, number)
 		local okBo, loiBo = pcall(damBaoBoPhim)
 		if not okBo then
-			hien(tostring(loiBo), true)
-			goiLenh("/sb-het?loi=" .. HttpService:UrlEncode(tostring(loiBo)))
-			return
+			return false, tostring(loiBo), 0
 		end
-		dangSb = true
-		hien("Đang dàn cảnh và chụp storyboard từng shot...")
 		local Selection = game:GetService("Selection")
 		local Lighting = game:GetService("Lighting")
 		local cam = workspace.CurrentCamera
@@ -677,9 +670,34 @@ if RunService:IsEdit() then
 			d.Parent = dau
 		end
 		dau.Parent = game:GetService("CoreGui")
-		local ghi = ChangeHistoryService:TryBeginRecording("PhimHuyenStoryboard", "Dàn cảnh storyboard (tự huỷ)")
+		-- khối chọn hướng nhìn của Studio (View Selector) có thể bị kéo vào giữa khung nhìn: ẩn khi chụp / giữ cảnh
+		local anGui = {}
+		for _, ten in { "ViewSelectorScreenGui" } do
+			local sg = game:GetService("CoreGui"):FindFirstChild(ten)
+			if sg and sg:IsA("ScreenGui") and sg.Enabled then
+				if pcall(function()
+					sg.Enabled = false
+				end) then
+					table.insert(anGui, sg)
+				end
+			end
+		end
+		local ghi = ChangeHistoryService:TryBeginRecording("PhimHuyenDanCanh", moTa)
+		-- ẩn ký hiệu khớp xương / điểm gắn Studio vẽ đè lên nhân vật ở chế độ Edit (khi Play không có),
+		-- để ảnh chụp và hình thật trong tool giống hệt lúc quay; huỷ ghi là trả lại như cũ
+		local anCu = {}
+		if dv then
+			for _, d in dv:GetDescendants() do
+				if (d:IsA("Attachment") or d:IsA("Constraint")) and (d :: any).Visible then
+					anCu[d] = true
+					pcall(function()
+						(d :: any).Visible = false
+					end)
+				end
+			end
+		end
 		local goc = RS:FindFirstChild("PhimHuyen") :: Instance
-		-- bản sao riêng của bộ module: trạng thái sạch mỗi lần chụp, không đụng bản thật
+		-- bản sao riêng của bộ module: trạng thái sạch mỗi lần dàn, không đụng bản thật
 		local ban = goc:Clone()
 		ban.Name = "_PhimHuyen_Storyboard"
 		ban.Parent = game:GetService("ServerStorage")
@@ -689,16 +707,15 @@ if RunService:IsEdit() then
 			local vanBan = require(ban:WaitForChild("KichBan")) :: any
 			assert(type(D.danCanh) == "function", "DaoDien chưa có chế độ dàn cảnh")
 			soAnh = D.danCanh(vanBan, function(dong: number, so: number)
-				cam.CameraType = Enum.CameraType.Scriptable
-				dau.Enabled = true
-				task.wait(0.7) -- mặt, ánh sáng, khung nhìn vẽ xong
-				pcall(function()
-					HttpService:GetAsync(DIA_CHI .. "/sb-anh?the=" .. HttpService:UrlEncode(dong .. "#" .. so), true)
-				end)
-				dau.Enabled = false
-				hien(string.format("Storyboard: đã chụp %d shot...", so))
+				soAnh = so
+				if moiShot(dong, so, cam, dau) then
+					error(DUNG_SOM, 0)
+				end
 			end)
 		end)
+		if not ok and tostring(e):find(DUNG_SOM, 1, true) then
+			ok, e = true, nil
+		end
 		-- dọn: huỷ mọi thay đổi, rồi tự trả lại phần quan trọng
 		ban:Destroy()
 		dau:Destroy()
@@ -740,12 +757,252 @@ if RunService:IsEdit() then
 				end
 			end)
 		end
+		for _, sg in anGui do
+			pcall(function()
+				sg.Enabled = true
+			end)
+		end
+		for d in anCu do
+			if d.Parent then
+				pcall(function()
+					(d :: any).Visible = true
+				end)
+			end
+		end
 		cam.CameraType = kieuCu
 		cam.CFrame, cam.FieldOfView = camCu, fovCu
 		Selection:Set(chonCu)
+		return ok, (if ok then nil else tostring(e)), soAnh
+	end
+
+	local function chupStoryboard()
+		if dangSb or dangNap or dangChup then
+			return
+		end
+		if RunService:IsRunning() then
+			goiLenh("/sb-het?loi=" .. HttpService:UrlEncode("Studio đang Play: bấm Stop rồi chụp lại"))
+			return
+		end
+		dangSb = true
+		hien("Đang dàn cảnh và chụp storyboard từng shot...")
+		local ok, e, soAnh = danCanhEdit("Dàn cảnh storyboard (tự huỷ)", function(dong, so, cam, dau)
+			cam.CameraType = Enum.CameraType.Scriptable
+			dau.Enabled = true
+			task.wait(0.7) -- mặt, ánh sáng, khung nhìn vẽ xong
+			pcall(function()
+				HttpService:GetAsync(DIA_CHI .. "/sb-anh?the=" .. HttpService:UrlEncode(dong .. "#" .. so), true)
+			end)
+			dau.Enabled = false
+			hien(string.format("Storyboard: đã chụp %d shot...", so))
+			return false
+		end)
 		goiLenh("/sb-het" .. (if ok then "" else "?loi=" .. HttpService:UrlEncode("dàn cảnh lỗi: " .. tostring(e))))
 		hien(if ok then string.format("Đã chụp xong storyboard (%d shot)", soAnh) else "Chụp storyboard lỗi: " .. tostring(e), not ok)
 		dangSb = false
+	end
+
+	-- ===== ô chỉnh góc máy 3D trong tool: gửi cảnh của một shot (khối hình gọn) để tool vẽ và xoay máy như phần mềm 3D
+	-- một khối = "x y z  r00 r01 r02 r10 r11 r12 r20 r21 r22  sx sy sz  R G B  hinh  trong"
+	-- hinh: 0 hộp, 1 cầu, 2 trụ (trục X), 3 nêm, 4 nêm góc, 5 lưới/khối ghép (vẽ hộp)
+	local function soKhoi(p: BasePart): string
+		local cf, s, c = p.CFrame, p.Size, p.Color
+		local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = cf:GetComponents()
+		local hinh = 0
+		if p:IsA("Part") then
+			local sh = (p :: Part).Shape
+			hinh = if sh == Enum.PartType.Ball then 1 elseif sh == Enum.PartType.Cylinder then 2 else 0
+		elseif p:IsA("WedgePart") then
+			hinh = 3
+		elseif p:IsA("CornerWedgePart") then
+			hinh = 4
+		elseif p:IsA("MeshPart") or p:IsA("UnionOperation") then
+			hinh = 5
+		end
+		return string.format("%.2f %.2f %.2f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.2f %.2f %.2f %d %d %d %d %.2f",
+			x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22, s.X, s.Y, s.Z,
+			math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5), hinh,
+			math.max(p.Transparency, p.LocalTransparencyModifier))
+	end
+	local function soCF(cf: CFrame): string
+		local t = { cf:GetComponents() }
+		for i, v in t do
+			t[i] = string.format("%.3f", v)
+		end
+		return table.concat(t, " ")
+	end
+	local function xuatCanh3D(cam: Camera): any
+		local dv = workspace:FindFirstChild("DienVien")
+		local nv = {}
+		local tam, so = Vector3.zero, 0
+		for _, m in (if dv then dv:GetChildren() else {}) do
+			local root = m:IsA("Model") and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local head = m:FindFirstChild("Head") :: BasePart?
+			if root and head and head.LocalTransparencyModifier < 0.99 then
+				local phan = {}
+				for _, p in m:GetDescendants() do
+					if p:IsA("BasePart") and p ~= root and p.Transparency < 0.95 and p.LocalTransparencyModifier < 0.95
+						and p.Size.Magnitude < 40 then
+						table.insert(phan, soKhoi(p))
+					end
+				end
+				local mt = m:GetAttribute("MauTen")
+				table.insert(nv, {
+					ten = m.Name, cf = soCF(root.CFrame), phan = table.concat(phan, "\n"),
+					mau = if typeof(mt) == "Color3" then { math.floor(mt.R * 255), math.floor(mt.G * 255), math.floor(mt.B * 255) } else nil,
+				})
+				tam += root.Position
+				so += 1
+			end
+		end
+		tam /= math.max(so, 1)
+		-- vật quanh chỗ diễn (bán kính 180 stud), gần trước; tối đa 6000 khối để tool vẽ mượt
+		local ds = {}
+		for _, p in workspace:GetDescendants() do
+			if p:IsA("BasePart") and not p:IsA("Terrain") and p.Transparency < 0.9 and not (dv and p:IsDescendantOf(dv))
+				and not p:IsDescendantOf(cam) then
+				local d = (p.Position - tam).Magnitude - p.Size.Magnitude / 2
+				if d < 180 then
+					table.insert(ds, { p, d })
+				end
+			end
+		end
+		table.sort(ds, function(a, b)
+			return a[2] < b[2]
+		end)
+		local khoi = {}
+		for i = 1, math.min(#ds, 6000) do
+			khoi[i] = soKhoi(ds[i][1])
+		end
+		return {
+			nv = nv, canh = table.concat(khoi, "\n"), so_khoi = #ds,
+			cam = soCF(cam.CFrame), fov = cam.FieldOfView,
+			tam = { tam.X, tam.Y, tam.Z },
+		}
+	end
+	-- "hình thật trực tiếp": giữ nguyên cảnh đã dàn, đặt máy theo góc tool gửi (lướt mượt tới góc mới),
+	-- bật 4 dấu tím để tool cắt đúng khung khi truyền hình cửa sổ Studio. Tool báo hết (đóng ô 3D / đổi shot
+	-- / quá 10 giây không thấy giao diện) thì thoát, danCanhEdit huỷ mọi thay đổi.
+	local function giuCanhSong(id: string, cam: Camera, dau: ScreenGui)
+		cam.CameraType = Enum.CameraType.Scriptable
+		dau.Enabled = true
+		hien("Đang giữ cảnh cho ô Góc máy 3D trong tool (xoay máy ở tool, Studio vẽ hình thật)...")
+		local dich, fovDich = cam.CFrame, cam.FieldOfView
+		local het, so, loiLien = false, 0, 0
+		local batDau = os.clock()
+		task.spawn(function()
+			while not het do
+				local ok, kq = pcall(layJson, "/c3d-song?id=" .. HttpService:UrlEncode(id) .. "&so=" .. so)
+				if ok and typeof(kq) == "table" then
+					loiLien = 0
+					if kq.het then
+						het = true
+						break
+					end
+					local c = kq.cam
+					if kq.so and kq.so ~= so and typeof(c) == "table" and #c == 6 then
+						so = kq.so
+						local mat, nhin = Vector3.new(c[1], c[2], c[3]), Vector3.new(c[4], c[5], c[6])
+						if (nhin - mat).Magnitude > 1e-3 then
+							dich = CFrame.lookAt(mat, nhin)
+						end
+						if type(kq.fov) == "number" then
+							fovDich = math.clamp(kq.fov, 5, 120)
+						end
+					end
+					task.wait(0.12) -- tối đa ~8 lần/giây khi đang kéo
+				else
+					loiLien += 1
+					if loiLien >= 5 then
+						het = true
+						break
+					end
+					task.wait(1)
+				end
+			end
+		end)
+		while not het and os.clock() - batDau < 1800 do
+			local dt = task.wait()
+			local a = 1 - math.exp(-math.min(dt, 0.1) * 16)
+			cam.CameraType = Enum.CameraType.Scriptable
+			cam.CFrame = cam.CFrame:Lerp(dich, a)
+			cam.FieldOfView += (fovDich - cam.FieldOfView) * a
+		end
+		het = true
+		dau.Enabled = false
+		goiLenh("/c3d-song-het?id=" .. HttpService:UrlEncode(id))
+	end
+	local dangC3d = false
+	local function motCanh3D(): boolean
+		local okV, v = pcall(layJson, "/c3d-viec")
+		if not okV or typeof(v) ~= "table" or not v.id then
+			return false
+		end
+		if RunService:IsRunning() then
+			goiLenh("/c3d-het?id=" .. HttpService:UrlEncode(v.id) .. "&loi=" .. HttpService:UrlEncode("Studio đang Play: tool chưa dừng được, bấm Stop rồi thử lại"))
+			return true
+		end
+		dangSb = true
+		hien(if v.cam then "Đang chụp thử góc máy bạn chỉnh..." else "Đang dựng cảnh 3D của shot để chỉnh góc máy...")
+		local daGui = false
+		local ok, e = danCanhEdit("Dựng cảnh 3D để chỉnh góc máy (tự huỷ)", function(dong, _, cam, dau)
+			if dong < (v.tu or 0) then
+				return false
+			end
+			if v.cam then
+				local c = v.cam
+				cam.CameraType = Enum.CameraType.Scriptable
+				cam.CFrame = CFrame.lookAt(Vector3.new(c[1], c[2], c[3]), Vector3.new(c[4], c[5], c[6]))
+				cam.FieldOfView = v.fov or 60
+				dau.Enabled = true
+				task.wait(0.8)
+				pcall(function()
+					HttpService:GetAsync(DIA_CHI .. "/c3d-anh?id=" .. HttpService:UrlEncode(v.id), true)
+				end)
+				dau.Enabled = false
+			else
+				local du = xuatCanh3D(cam)
+				du.id = v.id
+				du.dong = dong
+				HttpService:PostAsync(DIA_CHI .. "/c3d-len", HttpService:JSONEncode(du), Enum.HttpContentType.ApplicationJson)
+				if v.song then
+					daGui = true
+					giuCanhSong(v.id, cam, dau)
+				end
+			end
+			daGui = true
+			return true
+		end)
+		if not daGui then
+			goiLenh("/c3d-het?id=" .. HttpService:UrlEncode(v.id) .. "&loi=" .. HttpService:UrlEncode(
+				if ok then "Studio dàn cảnh không tới được shot này (shot chưa có thoại hay hành động)" else "dàn cảnh lỗi: " .. tostring(e)))
+		end
+		hien(if daGui then "Xong, xem trong tool" else "Dựng cảnh 3D lỗi: " .. tostring(e), not daGui)
+		dangSb = false
+		return true
+	end
+	-- việc 3D không bị bỏ khi plugin đang bận (nạp / storyboard / chụp): chờ rảnh rồi làm hết các việc tool gửi
+	local function lamCanh3D()
+		if dangC3d then
+			return
+		end
+		dangC3d = true
+		local moc = os.clock()
+		while (dangSb or dangNap or dangChup) and os.clock() - moc < 120 do
+			task.wait(0.3)
+		end
+		if not (dangSb or dangNap or dangChup) then
+			for _ = 1, 20 do
+				local ok, coViec = pcall(motCanh3D)
+				if not ok then
+					dangSb = false
+					warn("[PhimHuyen] dựng cảnh 3D lỗi: " .. tostring(coViec))
+				end
+				if ok and not coViec then
+					break
+				end
+			end
+		end
+		dangC3d = false
 	end
 	-- chụp ảnh chân dung: dựng nhân vật cần chụp, bật Play chế độ chụp (DaoDien chạy ChupAnh thay cho phim)
 	local function chupAnh()
@@ -1342,7 +1599,8 @@ if RunService:IsEdit() then
 		local lanGuiBo = -1e9
 		while true do
 			task.wait(nghi)
-			local ok, kq = pcall(layJson, "/lenh")
+			-- kèm mã place: Studio bị tắt thì tool tự mở lại đúng place này
+			local ok, kq = pcall(layJson, "/lenh?place=" .. tostring(game.PlaceId) .. "&uni=" .. tostring(game.GameId) .. "&ban=" .. PLUGIN_BAN)
 			if ok and typeof(kq) == "table" then
 				nghi = 1.5
 				if daNoi ~= true then
@@ -1372,6 +1630,14 @@ if RunService:IsEdit() then
 					if kq.sb_moi then
 						task.spawn(chupStoryboard)
 					end
+				end
+				if (kq.c3d or 0) > lenhCuoi.c3d then
+					lenhCuoi.c3d = kq.c3d
+					if kq.c3d_moi then
+						task.spawn(lamCanh3D)
+					end
+				elseif kq.c3d_cho then -- còn việc 3D đang chờ (lệnh trước bị lỡ): làm luôn
+					task.spawn(lamCanh3D)
 				end
 				if (kq.chup or 0) > lenhCuoi.chup then
 					lenhCuoi.chup = kq.chup
@@ -1469,6 +1735,21 @@ end
 -- (Roblox chặn EditableMesh khi Play nếu chưa bật Game Settings > Security > Allow Mesh / Image APIs:
 -- nhân vật mô hình 3D lúc đó hiện thân Roblox cũ, tool phải nói cho người dùng biết cách bật)
 if RunService:IsRunning() and RunService:IsServer() and not RunService:IsEdit() then
+	-- nhịp Play: báo tool "Studio đang Play"; tool cần nạp / quay lại thì bảo dừng -> tự bấm Stop (không cần người bấm)
+	task.spawn(function()
+		local batDau = os.time()
+		while true do
+			local ok, kq = pcall(layJson, "/play-nhip?tu=" .. batDau)
+			if ok and typeof(kq) == "table" and kq.dung then
+				print("[Phim Huyền] Tool bảo dừng Play")
+				pcall(function()
+					game:GetService("StudioTestService"):EndTest("tool dung")
+				end)
+				return
+			end
+			task.wait(if ok and typeof(kq) == "table" then 1 else 3)
+		end
+	end)
 	task.spawn(function()
 		local goc = RS:WaitForChild("PhimHuyen", 30)
 		if not goc then

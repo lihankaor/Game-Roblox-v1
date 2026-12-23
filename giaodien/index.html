@@ -52,6 +52,49 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .qc-khung video, .qc-khung img { width: 100%; height: 100%; display: block; object-fit: contain; background: #0E1A2B; }
 .qc-khung .canh-trong { height: 100%; display: flex; gap: 8px; align-items: center; justify-content: center; color: #C9D8EA; font-size: 16px; }
 .qc-nhan { position: absolute; left: 10px; bottom: 10px; background: rgba(14,26,43,.8); color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 6px; }
+/* màn hình chính: chuyển Xem / Góc máy 3D */
+.qc-che { position: absolute; top: 10px; left: 10px; z-index: 4; display: flex; background: rgba(14,26,43,.85); border-radius: 999px; padding: 3px; gap: 2px; }
+.qc-che button { font: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: 999px; padding: 5px 12px; background: transparent; color: #C9D8EA; cursor: pointer; }
+.qc-che button[aria-pressed="true"] { background: #fff; color: var(--muc); }
+.qc-che button:focus-visible { outline: 3px solid #7FB2F0; outline-offset: 1px; }
+/* ô 3D chỉnh góc máy */
+.c3d { position: absolute; inset: 0; }
+.c3d canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.c3d canvas:focus-visible { outline: 3px solid #7FB2F0; outline-offset: -3px; }
+.c3d.dang-keo canvas { cursor: grabbing; }
+/* phủ kín khung như máy quay thật (cùng góc dọc với khung 3D); thắng luật .qc-khung img (contain) */
+.qc-khung .c3d img.c3d-song, .c3d img.c3d-song,
+.qc-khung .c3d img.c3d-tam, .c3d img.c3d-tam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; background: #0E1A2B; }
+.c3d-song[hidden], .c3d-tam[hidden] { display: none; }
+.c3d.that .c3d-nhan { display: none; }   /* hình thật: không cần tên nổi (đã thấy nhân vật thật) */
+.c3d-huy { position: absolute; left: 10px; bottom: 12px; z-index: 3; font-size: 12px; font-weight: 700; color: #fff;
+  background: rgba(14, 26, 43, .72); padding: 4px 9px; border-radius: 999px; pointer-events: none; }
+.c3d-huy::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3BD16F; margin-right: 6px; vertical-align: 0; }
+.c3d-huy.cho::before { background: #F6C343; }
+.c3d-huy[hidden] { display: none; }
+.c3d-nhan { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.c3d-nhan span { position: absolute; transform: translate(-50%, -100%); font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap;
+  background: rgba(14,26,43,.72); border-left: 3px solid var(--mau); padding: 1px 7px; border-radius: 4px; }
+.c3d-nhan span.dich { background: var(--muc); outline: 2px solid #fff; }
+/* khung phim: chia ba (ngang) hoặc vùng 9:16 (dọc) */
+.c3d-ba { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+    linear-gradient(0deg, transparent calc(33.33% - .5px), rgba(255,255,255,.35) calc(33.33% - .5px) calc(33.33% + .5px), transparent calc(33.33% + .5px) calc(66.66% - .5px), rgba(255,255,255,.35) calc(66.66% - .5px) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+.c3d-doc { position: absolute; top: 0; bottom: 0; left: 50%; width: calc(100% * 9 / 16 * 9 / 16); transform: translateX(-50%); pointer-events: none;
+  box-shadow: 0 0 0 100vmax rgba(14,26,43,.55); outline: 2px solid rgba(255,255,255,.7); }
+.c3d-tt { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 80%; text-align: center;
+  background: rgba(14,26,43,.88); color: #fff; font-size: 14px; padding: 10px 16px; border-radius: 8px; }
+.c3d-tt.loi { background: #8C1D1D; }
+.c3d-tt[hidden] { display: none; }
+.c3d-cong { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; z-index: 3; }
+.c3d-anh { position: absolute; inset: 0; z-index: 5; background: #0E1A2B; }
+.c3d-anh[hidden] { display: none; }
+.c3d-anh button { position: absolute; right: 10px; bottom: 10px; }
+.qc-f-3d { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+.qc-f-so { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
+.qc-f-so input { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; font-size: 14px; font-variant-numeric: tabular-nums;
+  border: 2px solid var(--vien); border-radius: 8px; padding: 5px 8px; }
+.qc-f-so input:focus { border-color: var(--muc); outline: none; }
 .qc-chuyen { display: flex; gap: 8px; align-items: center; }
 .qc-tabs { flex: 1; display: flex; gap: 6px; overflow-x: auto; justify-content: center; }
 .qc-tab { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--vien);
@@ -1851,9 +1894,9 @@ function veQuay(o) {
   o.innerHTML = `
     <h3>Quay phim</h3>
     ${chay ? "" : veCheDoQuay()}
-    <p class="goi-y">${S.studio?.plugin_nghe ? "Bấm Bắt đầu quay: tool tự nạp bản mới nhất vào Studio, đưa cửa sổ Studio lên to và tự bấm Play. Phim chạy hết thì tool tự dừng quay." : "Bấm Bắt đầu quay, tool sẽ đưa cửa sổ Studio lên to. Sau đó bấm Play trong Studio. Phim chạy hết thì tool tự dừng."}</p>
-    ${S.studio?.plugin_nghe ? "" : '<p class="goi-y">Studio chưa kết nối tự động: khi bấm Bắt đầu quay, hãy bấm <span class="duong-dan">Plugins</span> > <span class="duong-dan">Phim Huyền</span> > <span class="duong-dan">Nạp phim</span> trong Studio rồi bấm Play.</p>'}
-    ${chay ? `<div class="cho-play"><span class="cham-do"></span>${daBatDau ? "Đang quay phim trong Studio" : "Bấm Play trong Roblox Studio"}</div>`
+    <p class="goi-y">Bấm Bắt đầu quay là xong, không cần đụng vào Studio: tool tự mở Studio nếu chưa mở, tự bấm Stop nếu Studio đang Play dở, tự nạp bản mới nhất, tự bấm Play, quay, rồi tự dừng và dựng video ngay trên tool.</p>
+    ${S.studio?.plugin_nghe ? "" : '<p class="goi-y">Studio chưa kết nối: tool sẽ tự mở Studio khi bạn bấm quay. Lần đầu tiên trên máy mới thì cần mở place phim trong Studio một lần để tool nhớ place.</p>'}
+    ${chay ? `<div class="cho-play"><span class="cham-do"></span>${daBatDau ? "Đang quay phim trong Studio" : "Tool đang điều khiển Studio…"}</div>`
       : `${veTuyChon(true)}<button class="nut quay" id="nut-quay" ${S.viec?.dang_chay ? "disabled" : ""}><span class="cham-quay"></span>Bắt đầu quay</button>`}
     <div id="viec-o"></div>`;
   if (!chay) { ganCheDoQuay(); ganTuyChon(); $("#nut-quay").onclick = () => chayViec("quay"); }
@@ -1878,12 +1921,17 @@ const GOC_MAY = [
   { g: "lao vào", nv: true, mo: "máy phóng nhanh vào mặt" }, { g: "sau lưng", nv: true, mo: "đuổi theo sau lưng" },
   { g: "trước mặt", nv: true, mo: "chạy lùi trước mặt" }, { g: "bên cạnh", nv: true, mo: "chạy song song bên cạnh" },
   { g: "hai người", nv: true, mo: "hai người trong khung" },
+  { g: "góc riêng", nv: true, mo: "tự xoay máy trong ô 3D" },
 ];
 const GOC_BIET_DANH = { "can": "cận cảnh", "sat": "sát mặt", "thap": "góc thấp", "zoom": "lao vào", "duoi theo": "sau lưng", "ca nguoi": "trung", "doi thoai": "hai người" };
 const CAM_PHU_JS = /^(rung|nhip|khoa|tu dong|mo khoa|dao dien|tat dao dien|bat dao dien)/;
 const nvKho = ten => S.khoMap?.[khongDau(ten)]?.ten;
 function docCam(raw) {
   const tu = raw.trim().split(/\s+/), k = khongDau(raw);
+  if (k.startsWith("goc rieng")) {   // "góc riêng Max (xoay 35, dốc 12, xa 9, ống 50, tâm 0 1.5 0)"
+    const r = raw.trim().match(/^\S+\s+\S+\s*([^(]*?)\s*\((.*)\)\s*$/);
+    return { goc: "góc riêng", nhin: r ? nvKho(r[1]) || r[1] : "", rieng: docRieng(r ? r[2] : ""), la: false };
+  }
   const ds = [...GOC_MAY.map(x => [khongDau(x.g), x.g]), ...Object.entries(GOC_BIET_DANH)].sort((a, b) => b[0].length - a[0].length);
   const hit = ds.find(([kk]) => k === kk || k.startsWith(kk + " "));
   if (!hit) return { goc: raw.trim(), nhin: "", la: true };
@@ -1908,22 +1956,36 @@ function tachShot(doan) {
     if ((r = d.match(/^(\s*\+?\s*)([^:]+?)\s*:\s*(?:\((.*?)\)\s*)?(.*)$/)) && nvKho(r[2]))
       m.muc.push({ i, loai: "thoai", dau: r[1], ai: nvKho(r[2]), cx: r[3] || "", chu: r[4].trim() });
   });
-  m.goc0 = m.goc; m.nhin0 = m.nhin; m.khung0 = m.khung; m.dien0 = m.dien;
+  m.goc0 = m.goc; m.nhin0 = m.nhin; m.khung0 = m.khung; m.dien0 = m.dien; m.cam0 = camChu(m);
   m.muc.forEach(x => { x.cu = JSON.stringify([x.ai, x.cx, x.chu]); });
   return m;
 }
-const camChu = m => m.goc + (m.nhin ? " " + m.nhin : "");
+const camChu = m => !m.goc ? "" : m.goc === "góc riêng"
+  ? `góc riêng ${m.nhin} (${chuRieng(m.rieng || C3D_MAC_DINH)})` : m.goc + (m.nhin ? " " + m.nhin : "");
 const hoaDau = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 function ghepShot(m) {
   const dongs = [...m.dongs];
-  const doiCam = m.goc !== m.goc0 || m.nhin !== m.nhin0;
-  if (m.cam >= 0 && doiCam) dongs[m.cam] = `${m.camDau}${m.camTu}: ${camChu(m)}`;
+  const doiCam = camChu(m) !== m.cam0;
+  const sau = new Map(), truoc = new Map(), xoa = new Set();
+  const them = (bang, i, d) => (bang.get(i) || bang.set(i, []).get(i)).push(d);
+  if (doiCam) {
+    if (m.cam >= 0 && m.goc) dongs[m.cam] = `${m.camDau}${m.camTu}: ${camChu(m)}`;
+    else if (m.cam >= 0) xoa.add(m.cam);   // về "tự động": bỏ dòng Camera, đạo diễn tự chọn góc
+    else if (m.goc) {
+      // shot chưa có dòng Camera: chèn ngay trước câu thoại / hành động đầu tiên (sau phần dàn cảnh "đứng ở")
+      const dau = m.muc.find(x => x.i != null && (x.loai === "thoai" || !/^(dung o|vang mat|vao vi tri)/.test(khongDau(x.chu))));
+      if (dau) them(truoc, dau.i, `Camera: ${camChu(m)}`);
+      else {
+        const cuoi = Math.max(m.note, ...m.muc.filter(x => x.i != null).map(x => x.i));
+        if (cuoi >= 0) them(sau, cuoi, `Camera: ${camChu(m)}`); else them(truoc, 0, `Camera: ${camChu(m)}`);
+      }
+    }
+  }
   if (m.note >= 0 && (doiCam || m.khung !== m.khung0 || m.dien !== m.dien0)) {
-    const goc = doiCam ? hoaDau(camChu(m)) : m.ghiGoc;
+    const goc = !doiCam ? m.ghiGoc : m.goc === "góc riêng" ? `Góc riêng ${m.nhin}` : m.goc ? hoaDau(camChu(m)) : "Máy tự động";
     dongs[m.note] = `# [SHOT ${m.so}] ${goc}.${m.khung ? ` Khung hình: ${m.khung.replace(/\.$/, "")}.` : ""}${m.dien ? ` Diễn: ${m.dien.replace(/\.$/, "")}.` : ""}`;
   }
   const dongMuc = x => x.loai === "thoai" ? `${x.dau}${x.ai}: ${x.cx ? `(${x.cx}) ` : ""}${x.chu}` : `${x.dau}${x.ai} > ${x.chu}`;
-  const sau = new Map(), xoa = new Set();
   m.muc.forEach(x => {
     if (x.i == null) return;
     if (x.xoa) xoa.add(x.i);
@@ -1933,20 +1995,31 @@ function ghepShot(m) {
   let neo = Math.max(m.cam, ...m.muc.filter(x => x.i != null).map(x => x.i));
   if (neo < 0) neo = dongs.length - 1 - (dongs.slice().reverse().findIndex(d => d.trim()) || 0);
   m.muc.filter(x => x.i == null && !x.xoa && x.chu.trim()).forEach(x => { (sau.get(neo) || sau.set(neo, []).get(neo)).push(dongMuc(x)); });
+  // góc riêng chỉ giữ trong shot này: cuối shot (sau mọi câu mới) trả máy cho đạo diễn tự động
+  if (m.goc === "góc riêng" && !dongs.some(d => /^\s*\+?\s*camera\s*:\s*(tu dong|mo khoa)/.test(khongDau(d)))) {
+    const cuoi = dongs.length - 1 - [...dongs].reverse().findIndex(d => d.trim());
+    if (cuoi >= 0 && cuoi < dongs.length) them(sau, cuoi, "Camera: tự động");
+  }
   const kq = [];
-  dongs.forEach((d, i) => { if (!xoa.has(i)) kq.push(d); (sau.get(i) || []).forEach(n => kq.push(n)); });
+  dongs.forEach((d, i) => { (truoc.get(i) || []).forEach(n => kq.push(n)); if (!xoa.has(i)) kq.push(d); (sau.get(i) || []).forEach(n => kq.push(n)); });
   return kq.join("\n");
 }
 function htmlFormShot(m, khoa) {
   const ds = S.kho?.length ? S.kho.map(n => n.ten) : [];
   const chonNV = (v, rong) => `${rong ? `<option value="">${rong}</option>` : ""}${(ds.includes(v) || !v ? ds : [v, ...ds]).map(n => `<option ${n === v ? "selected" : ""}>${esc(n)}</option>`).join("")}`;
   const gocCo = GOC_MAY.find(x => x.g === m.goc);
-  const cam = m.cam < 0 ? '<p class="qc-f-ghi">Shot này chưa có dòng Camera (máy quay tự chọn góc). Muốn chọn góc riêng thì sửa dạng chữ, thêm dòng <code>Camera: sát mặt Max</code>.</p>' : `
+  const khongNV = !m.goc || (gocCo && !gocCo.nv);
+  const r = m.rieng || C3D_MAC_DINH;
+  const o3 = (k, nhan, buoc, don) => `<label>${nhan}<span class="qc-f-so"><input type="number" step="${buoc}" data-r="${k}" value="${soTron(r[k])}">${don}</span></label>`;
+  const cam = `
     <div class="qc-f-hang">
-      <label>Góc máy<select data-f="goc">${m.la ? `<option selected>${esc(m.goc)}</option>` : ""}${GOC_MAY.map(x => `<option value="${x.g}" ${x.g === m.goc ? "selected" : ""}>${x.g}: ${x.mo}</option>`).join("")}</select></label>
-      <label>Quay vào<select data-f="nhin" ${gocCo && !gocCo.nv ? "disabled" : ""}>${chonNV(m.nhin, gocCo && !gocCo.nv ? "(không cần)" : "Chọn nhân vật")}</select></label>
+      <label>Góc máy<select data-f="goc"><option value="" ${m.goc ? "" : "selected"}>tự động: đạo diễn tự chọn góc</option>${m.la ? `<option selected>${esc(m.goc)}</option>` : ""}${GOC_MAY.map(x => `<option value="${x.g}" ${x.g === m.goc ? "selected" : ""}>${x.g}: ${x.mo}</option>`).join("")}</select></label>
+      <label>Quay vào<select data-f="nhin" ${khongNV ? "disabled" : ""}>${chonNV(m.nhin, khongNV ? "(không cần)" : "Chọn nhân vật")}</select></label>
     </div>
-    <p class="qc-f-ghi">Lệnh sẽ ghi: <code>Camera: ${esc(camChu(m))}</code></p>`;
+    ${m.goc === "góc riêng" ? `<div class="qc-f-3d">${o3("xoay", "Xoay quanh", 1, "°")}${o3("doc", "Độ cao (dốc)", 1, "°")}${o3("xa", "Khoảng cách", 0.5, "")}${o3("ong", "Ống kính", 1, "°")}</div>
+      <p class="qc-f-ghi">Chỉnh bằng chuột ngay trên màn hình 3D bên trái: kéo chuột trái để xoay quanh, kéo chuột phải để dời khung, lăn chuột để tiến lùi, giữ Shift khi lăn để đổi ống kính.</p>`
+      : `<button class="nut nho" data-lam3d="mo">Chỉnh góc máy bằng 3D</button>`}
+    ${m.goc ? `<p class="qc-f-ghi">Lệnh sẽ ghi: <code class="qc-f-lenh">Camera: ${esc(camChu(m))}</code></p>` : ""}`;
   const muc = m.muc.map((x, k) => x.xoa ? "" : x.loai === "thoai" ? `
     <div class="qc-f-muc" data-m="${k}">
       <div class="qc-f-hang"><select data-f="ai" aria-label="Ai nói">${chonNV(x.ai)}</select>
@@ -1967,6 +2040,481 @@ function htmlFormShot(m, khoa) {
     ${muc || '<p class="qc-f-ghi">Shot này chưa có thoại.</p>'}
     <div class="hang"><button class="nut nho" data-them="thoai">+ Thêm câu thoại</button><button class="nut nho" data-them="hd">+ Thêm hành động</button></div>
   </div>`;
+}
+// ============================================================ ô chỉnh góc máy 3D (như C4D) trong bước Quay
+// Studio dàn cảnh shot ngay trong Edit rồi gửi khối hình gọn của cảnh + diễn viên; tool vẽ bằng WebGL.
+// Góc máy lưu thành "Camera: góc riêng Tên (xoay, dốc, xa, ống, tâm)" theo hệ toạ độ của nhân vật,
+// đúng công thức DaoDien.lua tinhCam (kieu "rieng") để phim quay ra y như ô này.
+const C3D_MAC_DINH = { xoay: 20, doc: 8, xa: 10, ong: 50, tam: [0, 1.5, 0] };
+const soTron = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
+function docRieng(chu) {   // "xoay 35, dốc 12, xa 9, ống 50, tâm 0 1.5 0"
+  const k = khongDau(chu), so = "(-?\\d+(?:\\.\\d+)?)";
+  const lay = t => { const r = k.match(new RegExp("\\b" + t + "\\s+" + so)); return r ? +r[1] : null; };
+  const t3 = k.match(new RegExp("\\btam\\s+" + so + "\\s+" + so + "\\s+" + so));
+  return { xoay: lay("xoay") ?? 0, doc: lay("doc") ?? 0, xa: lay("xa") ?? 10, ong: lay("ong") ?? 60,
+    tam: t3 ? [+t3[1], +t3[2], +t3[3]] : [0, 1.5, 0] };
+}
+const chuRieng = r => `xoay ${soTron(r.xoay)}, dốc ${soTron(r.doc)}, xa ${soTron(r.xa)}, ống ${soTron(r.ong)}, tâm ${r.tam.map(v => soTron(v, 2)).join(" ")}`;
+
+// ---- toán vector / ma trận (cột chính như WebGL)
+const v3 = {
+  cong: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], tru: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  nhan: (a, k) => [a[0] * k, a[1] * k, a[2] * k], cham: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  cheo: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  dai: a => Math.hypot(a[0], a[1], a[2]), don: a => { const d = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / d, a[1] / d, a[2] / d]; },
+};
+function m4PhoiCanh(fovDo, ti, gan, xa) {
+  const f = 1 / Math.tan(fovDo * Math.PI / 360), n = 1 / (gan - xa);
+  return [f / ti, 0, 0, 0, 0, f, 0, 0, 0, 0, (xa + gan) * n, -1, 0, 0, 2 * xa * gan * n, 0];
+}
+function m4Nhin(mat, dich) {
+  const z = v3.don(v3.tru(mat, dich)), x = v3.don(v3.cheo([0, 1, 0], z)), y = v3.cheo(z, x);
+  return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -v3.cham(x, mat), -v3.cham(y, mat), -v3.cham(z, mat), 1];
+}
+function m4Nhan(a, b) {
+  const r = new Array(16);
+  for (let c = 0; c < 4; c++) for (let h = 0; h < 4; h++)
+    r[c * 4 + h] = a[h] * b[c * 4] + a[4 + h] * b[c * 4 + 1] + a[8 + h] * b[c * 4 + 2] + a[12 + h] * b[c * 4 + 3];
+  return r;
+}
+
+// hệ toạ độ của nhân vật (giống DaoDien: theo hướng mặt, bỏ nghiêng): gốc ở tâm HumanoidRootPart
+function heNV(cf) {   // cf: 12 số CFrame của HumanoidRootPart
+  const p = [cf[0], cf[1], cf[2]];
+  let lv = [-cf[5], 0, -cf[11]];   // LookVector = -cột Z, bỏ thành phần đứng
+  lv = v3.dai(lv) > 0.01 ? v3.don(lv) : [0, 0, -1];
+  const phai = v3.don(v3.cheo(lv, [0, 1, 0]));
+  return { p, phai, len: [0, 1, 0], sau: v3.nhan(lv, -1) };
+}
+const raThe = (h, l) => v3.cong(h.p, v3.cong(v3.cong(v3.nhan(h.phai, l[0]), v3.nhan(h.len, l[1])), v3.nhan(h.sau, l[2])));
+const vaoHe = (h, w) => { const d = v3.tru(w, h.p); return [v3.cham(d, h.phai), v3.cham(d, h.len), v3.cham(d, h.sau)]; };
+// tham số góc riêng -> vị trí máy + điểm nhìn (toạ độ thế giới)
+function mayTuRieng(h, r) {
+  const x = r.xoay * Math.PI / 180, d = r.doc * Math.PI / 180;
+  const huong = [-Math.sin(x) * Math.cos(d), Math.sin(d), -Math.cos(x) * Math.cos(d)];
+  return { mat: raThe(h, v3.cong(r.tam, v3.nhan(huong, r.xa))), dich: raThe(h, r.tam) };
+}
+// máy bất kỳ (vị trí + hướng nhìn) -> tham số góc riêng quanh nhân vật
+function riengTuMay(h, mat, nhin, ong, diemNV) {
+  const l = v3.don(nhin);
+  const t = Math.max(2, v3.cham(v3.tru(diemNV, mat), l));
+  const dich = v3.cong(mat, v3.nhan(l, t));
+  const tam = vaoHe(h, dich), ve = vaoHe(h, mat);
+  const hu = v3.don(v3.tru(ve, tam));
+  return { xoay: soTron(Math.atan2(-hu[0], -hu[2]) * 180 / Math.PI), doc: soTron(Math.asin(Math.max(-1, Math.min(1, hu[1]))) * 180 / Math.PI),
+    xa: soTron(t), ong: soTron(ong), tam: tam.map(v => soTron(v, 2)) };
+}
+
+// ---- dựng lưới tam giác (một bộ đệm cho cả cảnh: xoay máy mượt dù 6000 khối)
+const HINH = (() => {
+  const hop = [];
+  const mat = (n, a, b, c, d) => hop.push([n, [a, b, c, a, c, d]]);
+  mat([1, 0, 0], [.5, -.5, .5], [.5, -.5, -.5], [.5, .5, -.5], [.5, .5, .5]);
+  mat([-1, 0, 0], [-.5, -.5, -.5], [-.5, -.5, .5], [-.5, .5, .5], [-.5, .5, -.5]);
+  mat([0, 1, 0], [-.5, .5, .5], [.5, .5, .5], [.5, .5, -.5], [-.5, .5, -.5]);
+  mat([0, -1, 0], [-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5]);
+  mat([0, 0, 1], [-.5, -.5, .5], [.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5]);
+  mat([0, 0, -1], [.5, -.5, -.5], [-.5, -.5, -.5], [-.5, .5, -.5], [.5, .5, -.5]);
+  // nêm Roblox: cạnh cao ở phía sau (+Z), dốc xuống phía trước (-Z)
+  const nem = [];
+  const n0 = v3.don([0, 1, -1]);
+  nem.push([[0, -1, 0], [[-.5, -.5, -.5], [.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, -.5], [.5, -.5, .5], [-.5, -.5, .5]]]);
+  nem.push([[0, 0, 1], [[-.5, -.5, .5], [.5, -.5, .5], [.5, .5, .5], [-.5, -.5, .5], [.5, .5, .5], [-.5, .5, .5]]]);
+  nem.push([n0, [[.5, -.5, -.5], [-.5, -.5, -.5], [-.5, .5, .5], [.5, -.5, -.5], [-.5, .5, .5], [.5, .5, .5]]]);
+  nem.push([[1, 0, 0], [[.5, -.5, -.5], [.5, .5, .5], [.5, -.5, .5]]]);
+  nem.push([[-1, 0, 0], [[-.5, -.5, -.5], [-.5, -.5, .5], [-.5, .5, .5]]]);
+  return { hop, nem };
+})();
+function dungLuoi(ds) {   // ds: [{cf:[12], co:[3], mau:[r,g,b], a, hinh}] -> Float32Array (x y z nx ny nz r g b a)
+  const out = [];
+  const day = (cf, co, mau, a, l, n) => {
+    const x = l[0] * co[0], y = l[1] * co[1], z = l[2] * co[2];
+    out.push(cf[0] + cf[3] * x + cf[4] * y + cf[5] * z, cf[1] + cf[6] * x + cf[7] * y + cf[8] * z, cf[2] + cf[9] * x + cf[10] * y + cf[11] * z,
+      cf[3] * n[0] + cf[4] * n[1] + cf[5] * n[2], cf[6] * n[0] + cf[7] * n[1] + cf[8] * n[2], cf[9] * n[0] + cf[10] * n[1] + cf[11] * n[2],
+      mau[0], mau[1], mau[2], a);
+  };
+  for (const k of ds) {
+    const mau = k.mau.map(v => v / 255), a = k.a;
+    if (k.hinh === 1 || k.hinh === 2 || k.hinh === 6) {
+      // cầu / trụ (trục X): vòng 14 cạnh; 6 = khối bầu dục theo khung bao (lưới của nhân vật: tóc, mũ, tay chân)
+      const N = 14;
+      if (k.hinh !== 2) {
+        const r = k.hinh === 6 ? null : k.co[0];
+        for (let i = 0; i < 8; i++) for (let j = 0; j < N; j++) {
+          const p = (t, f) => { const th = Math.PI * t / 8, ph = 2 * Math.PI * f / N; return [Math.sin(th) * Math.cos(ph) / 2, Math.cos(th) / 2, Math.sin(th) * Math.sin(ph) / 2]; };
+          const q = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)];
+          const co = r === null ? k.co : [r, r, r];
+          for (const t of [0, 1, 2, 0, 2, 3]) day(k.cf, co, mau, a, q[t], v3.don([q[t][0] / co[0], q[t][1] / co[1], q[t][2] / co[2]]));
+        }
+      } else {
+        const r = Math.min(k.co[1], k.co[2]), L = k.co[0];
+        for (let j = 0; j < N; j++) {
+          const g0 = 2 * Math.PI * j / N, g1 = 2 * Math.PI * (j + 1) / N;
+          const c0 = [Math.cos(g0) / 2, Math.sin(g0) / 2], c1 = [Math.cos(g1) / 2, Math.sin(g1) / 2];
+          const q = [[-.5, c0[0], c0[1]], [.5, c0[0], c0[1]], [.5, c1[0], c1[1]], [-.5, c1[0], c1[1]]];
+          for (const t of [0, 1, 2, 0, 2, 3]) day(k.cf, [L, r, r], mau, a, q[t], v3.don([0, q[t][1], q[t][2]]));
+          for (const s of [-.5, .5]) for (const p of [[s, 0, 0], [s, c0[0], c0[1]], [s, c1[0], c1[1]]]) day(k.cf, [L, r, r], mau, a, p, [Math.sign(s), 0, 0]);
+        }
+      }
+      continue;
+    }
+    for (const [n, ps] of (k.hinh === 3 ? HINH.nem : HINH.hop)) for (const p of ps) day(k.cf, k.co, mau, a, p, n);
+  }
+  return new Float32Array(out);
+}
+// dòng "x y z r00..r22 sx sy sz R G B hinh trong" -> khối (dời về gốc cho số nhỏ)
+// mauNV: đang đọc thân một nhân vật -> lưới vẽ bầu dục đặc (không mờ), phần xám mặc định (áo/tóc dán ảnh) tô màu nhân vật
+function docKhoi(chu, goc, mauNV) {
+  const ds = [];
+  for (const d of (chu || "").split("\n")) {
+    const s = d.trim().split(/\s+/).map(Number);
+    if (s.length < 20 || s.some(isNaN)) continue;
+    let hinh = s[18], mau = s.slice(15, 18), co = s.slice(12, 15);
+    let a = 1 - s[19];
+    if (mauNV) {
+      const xam = Math.abs(mau[0] - 163) < 10 && Math.abs(mau[1] - 162) < 10 && Math.abs(mau[2] - 165) < 10;
+      if (xam) mau = mauNV;
+      if (hinh === 5) { hinh = 6; co = co.map(v => v * 0.92); }
+    } else if (hinh === 5 || hinh === 4) a = Math.min(a, 0.6);   // lưới / khối ghép của cảnh chỉ biết khung bao: vẽ mờ cho khỏi che máy
+    ds.push({ cf: [s[0] - goc[0], s[1] - goc[1], s[2] - goc[2], ...s.slice(3, 12)], co, mau, hinh, a });
+  }
+  return ds;
+}
+
+const C3 = { canh: null, gl: null };   // cảnh đang mở + trình vẽ
+function c3dDung(cv) {
+  const gl = cv.getContext("webgl", { antialias: true, alpha: false, preserveDrawingBuffer: false });
+  if (!gl) return null;
+  const bien = (loai, ma) => { const s = gl.createShader(loai); gl.shaderSource(s, ma); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, bien(gl.VERTEX_SHADER, `attribute vec3 p; attribute vec3 n; attribute vec4 c; uniform mat4 mvp;
+    varying vec3 vn; varying vec4 vc; void main(){ gl_Position = mvp * vec4(p, 1.0); vn = n; vc = c; }`));
+  gl.attachShader(pr, bien(gl.FRAGMENT_SHADER, `precision mediump float; varying vec3 vn; varying vec4 vc; uniform float duong;
+    void main(){ vec3 L = normalize(vec3(0.35, 0.85, 0.4)); float d = max(dot(normalize(vn), L), 0.0);
+      float k = duong > 0.5 ? 1.0 : 0.5 + 0.5 * d; gl_FragColor = vec4(vc.rgb * k, vc.a); }`));
+  gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  return { gl, pr, viTri: { p: gl.getAttribLocation(pr, "p"), n: gl.getAttribLocation(pr, "n"), c: gl.getAttribLocation(pr, "c"),
+    mvp: gl.getUniformLocation(pr, "mvp"), duong: gl.getUniformLocation(pr, "duong") } };
+}
+function c3dDem(g, du) {
+  const gl = g.gl, b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, du, gl.STATIC_DRAW);
+  return { b, so: du.length / 10 };
+}
+// mở cảnh 3D của shot vào khung #c3d; m = mô hình form shot (m.nhin, m.rieng);
+// doi(xong, tuNguoi) gọi khi góc máy đổi (tuNguoi: người dùng vừa xoay / kéo -> shot thành "góc riêng")
+function moC3D(o, shot, m, doi, khoaNho) {
+  const khung = o.querySelector("#c3d"); if (!khung) return;
+  const cv = khung.querySelector("canvas"), tt = khung.querySelector(".c3d-tt"), nhan = khung.querySelector(".c3d-nhan");
+  const ten = S.cur.ten;
+  const bao3 = (chu, loi) => { tt.hidden = !chu; tt.className = "c3d-tt" + (loi ? " loi" : ""); tt.textContent = chu || ""; };
+  const g = c3dDung(cv);
+  if (!g) return bao3("Máy này không vẽ được 3D (trình duyệt tắt WebGL).", true);
+  const st = { du: null, khoi: null, nv: [], dem: null, luoi: null, h: null, goc: [0, 0, 0], san: 0, hen: 0 };
+  C3.canh = st;
+  const conMo = () => cv.isConnected && C3.canh === st;
+
+  // ---- hình thật trực tiếp: Studio giữ cảnh shot, máy trong Studio đi theo góc đang chỉnh ở đây,
+  // tool truyền hình cửa sổ Studio về (nhân vật, map, ánh sáng y như lúc quay). Khung 3D giản lược nằm dưới để kéo chuột.
+  const imgSong = khung.querySelector(".c3d-song"), imgTam = khung.querySelector(".c3d-tam"), huy = khung.querySelector(".c3d-huy"), nutKieu = khung.querySelector('[data-c3d="kieu"]');
+  const song = { id: null, that: false, an: !!S.c3dKhung, gui: 0, hen: 0, nhip: 0, cuoi: null, noi: [] };
+  const hienHuy = (chu, cho) => { huy.hidden = !chu; huy.textContent = chu || ""; huy.classList.toggle("cho", !!cho); };
+  // ảnh thật chờ sẵn (khung hình thật lần trước của shot này, không có thì ảnh storyboard): mở ô là thấy nhân vật thật ngay
+  S.c3dAnh = S.c3dAnh || {};
+  // thứ tự: khung vừa xem (trong trang) -> khung thật cuối cùng tool đã lưu cho shot -> ảnh storyboard
+  const anhCho = (khoaNho && S.c3dAnh[khoaNho]) || `/api/c3d-cuoi?ten=${encodeURIComponent(S.cur.ten)}&tu=${shot.tu}`;
+  imgTam.onerror = () => { imgTam.onerror = null; if (shot.anh) imgTam.src = shot.anh; else imgTam.removeAttribute("src"); };
+  imgTam.src = anhCho;
+  const veSong = () => {
+    const hien = song.that && !song.an;
+    imgSong.hidden = !hien;
+    imgTam.hidden = song.an || song.that;   // chưa có hình trực tiếp: ảnh chờ (hoặc nền tối), không hiện khung giản lược
+    khung.classList.toggle("that", !song.an);
+    nutKieu.hidden = false;
+    nutKieu.textContent = song.an ? "Xem hình thật" : "Xem khung 3D";
+    nutKieu.setAttribute("aria-pressed", String(song.an));
+  };
+  veSong();
+  const nhoKhung = () => {   // giữ khung hình thật đang thấy làm ảnh chờ cho lần mở sau
+    if (!khoaNho || !song.that || !imgSong.naturalWidth) return;
+    try {
+      const c = document.createElement("canvas"), w = Math.min(960, imgSong.naturalWidth);
+      c.width = w; c.height = Math.round(imgSong.naturalHeight * w / imgSong.naturalWidth);
+      c.getContext("2d").drawImage(imgSong, 0, 0, c.width, c.height);
+      S.c3dAnh[khoaNho] = c.toDataURL("image/jpeg", 0.75);
+    } catch (e) { /* bỏ qua */ }
+  };
+  // Studio thả cảnh (tool khởi động lại, Studio mở lại, tab khác vừa mở ô 3D...): tự nối lại, không bắt bấm
+  const noiLai = () => {
+    if (!conMo()) return;
+    if (document.visibilityState !== "visible") { song.choHien = true; return; }   // tab ẩn: nối khi quay lại
+    const bayGio = Date.now();
+    song.noi = song.noi.filter(t => bayGio - t < 60000);
+    if (song.noi.length >= 4) {   // bị giành liên tục: có tab tool khác cũng đang mở ô 3D
+      hienHuy("");
+      return bao3("Studio đang bị một cửa sổ tool khác dùng cho ô Góc máy 3D. Đóng cửa sổ kia rồi bấm Dựng lại cảnh.", true);
+    }
+    song.noi.push(bayGio);
+    hienHuy("Đang nối lại hình thật từ Studio…", true);
+    setTimeout(() => { if (conMo() && !song.id) st.tai(false); }, 800);
+  };
+  const khiHien = () => {
+    if (!cv.isConnected) return document.removeEventListener("visibilitychange", khiHien);
+    if (document.visibilityState === "visible" && C3.canh === st && song.choHien && !song.id) { song.choHien = false; noiLai(); }
+  };
+  document.addEventListener("visibilitychange", khiHien);
+  const guiMay = (may) => {   // gửi góc máy cho Studio (tối đa ~12 lần/giây, lần cuối luôn được gửi)
+    if (!song.id) return;
+    song.cuoi = { id: song.id, cam: [...v3.cong(may.mat, st.goc), ...v3.cong(may.dich, st.goc)].map(v => Math.round(v * 1000) / 1000), fov: m.rieng.ong };
+    if (song.hen) return;
+    const di = () => {
+      song.hen = 0;
+      const t = song.cuoi; if (!t || !conMo()) return;
+      song.cuoi = null; song.gui = performance.now();
+      api("/api/c3d-may", t).catch(() => {});
+    };
+    const cho = 80 - (performance.now() - song.gui);
+    if (cho <= 0) di(); else song.hen = setTimeout(di, cho);
+  };
+  const tatSong = (baoTool) => {
+    if (song.id && baoTool) api("/api/c3d-may", { id: song.id, het: 1 }).catch(() => {});
+    nhoKhung();
+    if (song.that && imgSong.naturalWidth && khoaNho && S.c3dAnh[khoaNho]) imgTam.src = S.c3dAnh[khoaNho];   // giữ khung cuối trong lúc nối lại
+    clearInterval(song.nhip); song.nhip = 0;
+    song.id = null; song.that = false;
+    imgSong.removeAttribute("src"); veSong(); hienHuy("");
+  };
+  const batSong = (id) => {
+    if (song.id === id && imgSong.getAttribute("src")) return;
+    song.id = id; song.that = false; veSong();
+    hienHuy("Đang nối hình thật từ Studio…", true);
+    clearInterval(song.nhip);
+    song.nhip = setInterval(async () => {   // nhịp: báo tool ô 3D còn mở; tool / Studio thả cảnh thì về khung 3D
+      if (!conMo()) return tatSong(true);
+      try {
+        const r = await api("/api/c3d-may", { id });
+        if (r.het && song.id === id) { tatSong(false); return noiLai(); }
+      } catch (e) { /* tool bận: thử lại nhịp sau */ }
+      nhoKhung();
+      // ảnh chưa lên (Studio đang dàn) hoặc luồng đứt: nối lại
+      if (song.id === id && !song.that && imgSong.naturalWidth > 0) { song.that = true; veSong(); hienHuy("Hình thật từ Studio"); }
+    }, 2000);
+    imgSong.onload = () => { if (song.id !== id) return; song.that = true; veSong(); hienHuy("Hình thật từ Studio"); };
+    imgSong.onerror = () => {
+      if (song.id !== id) return;
+      song.that = false; veSong(); hienHuy("Đang nối lại hình thật…", true);
+      setTimeout(() => { if (song.id === id && conMo()) imgSong.src = `/api/c3d-hinh?id=${encodeURIComponent(id)}&t=${Date.now()}`; }, 2500);
+    };
+    imgSong.src = `/api/c3d-hinh?id=${encodeURIComponent(id)}&t=${Date.now()}`;
+    if (st.du && m.rieng) guiMay(mayTuRieng(dichNV().h, m.rieng));
+  };
+  st.doiKieu = () => { song.an = !song.an; S.c3dKhung = song.an; veSong(); ve(); };
+  // chưa có hình trực tiếp mà người dùng đã xoay / kéo: hiện tạm khung 3D để thấy máy đang đi đâu (hình thật lên sẽ phủ lại)
+  const hienTamKhung = () => { if (!song.that && !song.an) { imgTam.hidden = true; khung.classList.remove("that"); } };
+
+  const timNV = t => st.nv.find(n => khongDau(n.ten) === khongDau(t || ""));
+  const dichNV = () => timNV(m.nhin) || timNV(shot.ai) || st.nv[0];
+  st.tenDich = () => dichNV()?.ten;
+  const ve = () => {
+    if (st.hen) return;
+    st.hen = requestAnimationFrame(() => {
+      st.hen = 0;
+      if (!st.dem || !cv.isConnected) return;
+      const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+      const gl = g.gl, vt = g.viTri, nv = dichNV();
+      const may = mayTuRieng(nv.h, m.rieng);
+      guiMay(may);
+      const mvp = m4Nhan(m4PhoiCanh(m.rieng.ong, cv.width / cv.height, 0.2, 3000), m4Nhin(may.mat, may.dich));
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.clearColor(0.70, 0.82, 0.93, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST); gl.useProgram(g.pr);
+      gl.uniformMatrix4fv(vt.mvp, false, new Float32Array(mvp));
+      const gan = (dem, kieu, duong) => {
+        gl.bindBuffer(gl.ARRAY_BUFFER, dem.b);
+        gl.enableVertexAttribArray(vt.p); gl.vertexAttribPointer(vt.p, 3, gl.FLOAT, false, 40, 0);
+        gl.enableVertexAttribArray(vt.n); gl.vertexAttribPointer(vt.n, 3, gl.FLOAT, false, 40, 12);
+        gl.enableVertexAttribArray(vt.c); gl.vertexAttribPointer(vt.c, 4, gl.FLOAT, false, 40, 24);
+        gl.uniform1f(vt.duong, duong ? 1 : 0); gl.drawArrays(kieu, 0, dem.so);
+      };
+      gl.disable(gl.BLEND); gl.depthMask(true);
+      gan(st.dem, gl.TRIANGLES, false);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+      if (st.demMo) gan(st.demMo, gl.TRIANGLES, false);
+      gan(st.luoi, gl.LINES, true);
+      gl.depthMask(true);
+      // tên diễn viên nổi trên đầu
+      nhan.innerHTML = st.nv.map(n => {
+        const p = raThe(n.h, [0, 3.4, 0]), c = m4Nhan(mvp, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, p[0], p[1], p[2], 1]);
+        if (c[15] <= 0.1) return "";
+        const x = (c[12] / c[15] + 1) / 2 * 100, y = (1 - c[13] / c[15]) / 2 * 100;
+        if (x < -10 || x > 110 || y < -10 || y > 110) return "";
+        return `<span style="left:${x}%;top:${y}%;--mau:${n.mau}" class="${n === nv ? "dich" : ""}">${esc(n.ten)}</span>`;
+      }).join("");
+    });
+  };
+  st.ve = ve;
+
+  const dung = du => {
+    st.du = du;
+    st.goc = du.tam || [0, 0, 0];
+    const doi = cf => [cf[0] - st.goc[0], cf[1] - st.goc[1], cf[2] - st.goc[2], ...cf.slice(3)];
+    st.nv = (du.nv || []).map(n => {
+      const cf = doi(n.cf.split(/\s+/).map(Number));
+      return { ten: n.ten, cf, h: heNV(cf), mau: n.mau ? `rgb(${n.mau.join(",")})` : "#fff" };
+    });
+    if (!st.nv.length) return bao3("Shot này chưa có nhân vật nào đứng trong cảnh.", true);
+    const khoi = docKhoi(du.canh, st.goc), kNV = st.nv.flatMap((n, i) => docKhoi(du.nv[i].phan, st.goc, du.nv[i].mau || [120, 140, 200]));
+    const tat = [...khoi, ...kNV];
+    const dac = tat.filter(k => k.a >= 0.99), mo = tat.filter(k => k.a < 0.99 && k.a > 0.02);
+    st.dem = c3dDem(g, dungLuoi(dac));
+    st.demMo = mo.length ? c3dDem(g, dungLuoi(mo)) : null;
+    // lưới sàn ở chân diễn viên
+    const san = Math.min(...st.nv.map(n => n.cf[1] - 3)), tamX = st.nv[0].cf[0], tamZ = st.nv[0].cf[2], L = [];
+    const mauL = [0.25, 0.32, 0.42, 0.35];
+    for (let i = -40; i <= 40; i++) {
+      const v = i * 4;
+      L.push(tamX + v, san, tamZ - 160, 0, 1, 0, ...mauL, tamX + v, san, tamZ + 160, 0, 1, 0, ...mauL);
+      L.push(tamX - 160, san, tamZ + v, 0, 1, 0, ...mauL, tamX + 160, san, tamZ + v, 0, 1, 0, ...mauL);
+    }
+    st.luoi = c3dDem(g, new Float32Array(L));
+    // góc ban đầu: chưa có góc riêng thì lấy đúng góc máy Studio đang đặt ở shot này (tự động / góc có sẵn)
+    if (!m.rieng || m.goc !== "góc riêng") { gocStudio(); if (m.goc === "góc riêng") doi(true, false); }
+    bao3("");
+    ve();
+  };
+  const gocStudio = () => {
+    const cf = st.du.cam.split(/\s+/).map(Number), nv = dichNV();
+    const mat = [cf[0] - st.goc[0], cf[1] - st.goc[1], cf[2] - st.goc[2]];
+    m.rieng = riengTuMay(nv.h, mat, [-cf[5], -cf[8], -cf[11]], st.du.fov || 60, raThe(nv.h, [0, 1.5, 0]));
+  };
+  // "Về góc tự động": bỏ góc riêng, xem lại góc Studio tự chọn
+  st.datLai = () => {
+    if (!st.du) return;
+    m.goc = ""; m.nhin = "";
+    gocStudio(); doi(true, false); ve();
+    globalThis.bao("Shot này về lại góc máy tự động. Bấm Lưu để ghi vào kịch bản.");
+  };
+  // đổi người được quay: giữ nguyên chỗ đặt máy, tính lại theo người mới
+  st.doiNguoi = (cu) => {
+    if (!st.du) return;
+    const nvCu = timNV(cu) || st.nv[0], nvMoi = dichNV();
+    if (nvCu === nvMoi) return ve();
+    const may = mayTuRieng(nvCu.h, m.rieng);
+    m.rieng = riengTuMay(nvMoi.h, may.mat, v3.tru(may.dich, may.mat), m.rieng.ong, raThe(nvMoi.h, [0, 1.5, 0]));
+    doi(true, false); ve();
+  };
+
+  // ---- chuột như C4D: kéo trái = xoay quanh điểm nhìn, kéo phải / giữa (hoặc Alt + giữa) = dời, lăn = tiến lùi,
+  // Alt + kéo phải = tiến lùi, Shift + lăn = đổi ống kính (độ rộng khung)
+  let keo = null;
+  cv.addEventListener("contextmenu", e => e.preventDefault());
+  cv.addEventListener("pointerdown", e => {
+    if (!st.dem) return;
+    hienTamKhung();
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); cv.focus();
+    keo = { x: e.clientX, y: e.clientY, kieu: e.button === 0 ? "xoay" : (e.altKey && e.button === 2) ? "tien" : "doi", r: JSON.parse(JSON.stringify(m.rieng)) };
+    khung.classList.add("dang-keo");
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!keo) return;
+    const dx = e.clientX - keo.x, dy = e.clientY - keo.y, r = m.rieng, r0 = keo.r;
+    if (keo.kieu === "xoay") {
+      r.xoay = soTron(((r0.xoay - dx * 0.35) % 360 + 540) % 360 - 180);
+      r.doc = soTron(Math.max(-85, Math.min(85, r0.doc + dy * 0.3)));
+    } else if (keo.kieu === "tien") {
+      r.xa = soTron(Math.max(0.5, Math.min(400, r0.xa * Math.exp(dx * 0.006))));
+    } else {
+      // dời: điểm nhìn trượt theo mặt phẳng màn hình, đổi về hệ toạ độ nhân vật
+      const nv = dichNV(), may = mayTuRieng(nv.h, r0);
+      const toi = v3.don(v3.tru(may.dich, may.mat)), phai = v3.don(v3.cheo(toi, [0, 1, 0])), len = v3.cheo(phai, toi);
+      const k = 2 * r0.xa * Math.tan(r0.ong * Math.PI / 360) / (cv.getBoundingClientRect().height || 1);
+      const w = v3.cong(may.dich, v3.cong(v3.nhan(phai, -dx * k), v3.nhan(len, dy * k)));
+      r.tam = vaoHe(nv.h, w).map(v => soTron(v, 2));
+    }
+    doi(false, true); ve();
+  });
+  const tha = () => { if (!keo) return; keo = null; khung.classList.remove("dang-keo"); doi(true, true); };
+  cv.addEventListener("pointerup", tha); cv.addEventListener("pointercancel", tha);
+  cv.addEventListener("wheel", e => {
+    if (!st.dem) return;
+    hienTamKhung();
+    e.preventDefault();
+    const r = m.rieng;
+    if (e.shiftKey) r.ong = soTron(Math.max(5, Math.min(120, r.ong + Math.sign(e.deltaY || e.deltaX) * 2)));
+    else r.xa = soTron(Math.max(0.5, Math.min(400, r.xa * Math.exp(e.deltaY * 0.0012))));
+    doi(false, true); ve();
+    clearTimeout(st.henLan); st.henLan = setTimeout(() => doi(true, true), 350);
+  }, { passive: false });
+  // phím: mũi tên xoay, +/- tiến lùi (đi được bằng bàn phím)
+  cv.addEventListener("keydown", e => {
+    const r = m.rieng; if (!st.dem || !r) return;
+    const b = { ArrowLeft: () => r.xoay = soTron(r.xoay + 5), ArrowRight: () => r.xoay = soTron(r.xoay - 5),
+      ArrowUp: () => r.doc = Math.min(85, soTron(r.doc + 3)), ArrowDown: () => r.doc = Math.max(-85, soTron(r.doc - 3)),
+      "+": () => r.xa = Math.max(0.5, soTron(r.xa * 0.9)), "=": () => r.xa = Math.max(0.5, soTron(r.xa * 0.9)), "-": () => r.xa = Math.min(400, soTron(r.xa * 1.1)) }[e.key];
+    if (!b) return;
+    e.preventDefault(); b(); doi(true, true); ve();
+  });
+  new ResizeObserver(ve).observe(cv);
+
+  // ---- lấy cảnh từ Studio (tool nhớ sẵn nếu kịch bản chưa đổi)
+  const cho = async (id, chu) => {
+    for (let i = 0; i < 400; i++) {
+      const r = await api("/api/c3d?id=" + encodeURIComponent(id));
+      if (!cv.isConnected || C3.canh !== st) return null;   // đã chuyển shot / đóng ô 3D: bỏ kết quả cũ
+      if (r.xong) { if (r.loi) throw new Error(r.loi); return r; }
+      bao3(r.buoc || chu);
+      await new Promise(k => setTimeout(k, 600));
+    }
+    throw new Error("Studio dựng cảnh lâu quá");
+  };
+  st.tai = async (moi) => {
+    S.c3dNho = S.c3dNho || {};
+    const coSan = !moi && khoaNho && S.c3dNho[khoaNho];
+    if (coSan) dung(S.c3dNho[khoaNho]);   // khung 3D (nằm dưới ảnh chờ) sẵn để kéo, hình thật Studio lên sau
+    else if (!anhCho) bao3("Đang nhờ Studio dàn cảnh shot này…");
+    if (moi) tatSong(true);
+    hienHuy("Studio đang dàn cảnh để hiện hình thật…", true);
+    try {
+      const { id } = await api("/api/c3d", { ten, tu: shot.tu, den: shot.den, moi: !!moi, song: true });
+      if (!conMo()) return;
+      const r = await cho(id, "Studio đang dàn cảnh shot này…");
+      if (r && khoaNho) S.c3dNho[khoaNho] = r.du;
+      if (r && conMo()) { if (!coSan || moi) dung(r.du); else bao3(""); batSong(id); }
+    } catch (err) {
+      hienHuy("");
+      if (coSan && !moi) { bao3(""); hienHuy("Chưa có hình thật: " + err.message, true); return; }
+      bao3(err.message, true);
+      // Studio chưa mở lại với plugin mới: tự thử lại tới khi được, người dùng không phải bấm gì
+      if (/bản cũ/.test(err.message)) { clearTimeout(st.henThu); st.henThu = setTimeout(() => { if (cv.isConnected && C3.canh === st && !st.du) st.tai(false); }, 4000); }
+    }
+  };
+  // chụp thật trong Studio đúng góc đang chỉnh để so với bản vẽ
+  st.chupThat = async () => {
+    if (!st.du) return;
+    const nv = dichNV(), may = mayTuRieng(nv.h, m.rieng);
+    const the = p => v3.cong(p, st.goc);
+    if (song.that) {   // đang có hình thật: lưu luôn khung đang thấy, không phải dàn lại
+      try {
+        const r = await api("/api/c3d-luu?id=" + encodeURIComponent(song.id));
+        const a = khung.querySelector(".c3d-anh");
+        a.querySelector("img").src = r.anh; a.hidden = false;
+      } catch (err) { bao3(err.message, true); }
+      return;
+    }
+    bao3("Studio đang đặt máy và chụp thử…");
+    try {
+      const { id } = await api("/api/c3d", { ten, tu: shot.tu, den: shot.den, cam: [...the(may.mat), ...the(may.dich)], fov: m.rieng.ong });
+      const r = await cho(id, "Studio đang đặt máy và chụp thử…");
+      if (!r || !cv.isConnected) return;
+      bao3("");
+      const a = khung.querySelector(".c3d-anh");
+      a.querySelector("img").src = r.anh; a.hidden = false;
+    } catch (err) { bao3(err.message, true); }
+  };
+  st.tai(false);
+  return st;
 }
 function veChiTietShot(x, s) {
   if (!s) return '<section class="qc-ct" id="qc-ct"><p class="shot-trong">Cảnh này chưa ghi góc máy (dòng Camera:) trong kịch bản.</p></section>';
@@ -2025,9 +2573,31 @@ function veQC(o, r) {
   if (cs.shot >= x.shots.length) cs.shot = 0;
   let s = x.shots[cs.shot];
   const khoa = () => s ? `${c.ten}|${x.so}|${s.tu}|${s.doan}` : "";
-  const htmlKhung = () => x.video ? `<video id="qc-video" controls preload="metadata" src="${x.video}"></video>`
+  // màn hình chính: video / ảnh của cảnh, hoặc ô 3D để tự xoay máy quay của shot đang chọn
+  const htmlChe = () => s ? `<div class="qc-che" role="group" aria-label="Màn hình chính">
+      <button data-che="xem" aria-pressed="${!cs.che3d}">${x.video ? "Video" : "Xem"}</button>
+      <button data-che="3d" aria-pressed="${!!cs.che3d}">Góc máy 3D</button></div>` : "";
+  const html3D = () => `<div class="c3d" id="c3d">
+      <canvas tabindex="0" aria-label="Cảnh 3D của shot ${s.so}: kéo chuột để xoay máy, lăn chuột để tiến lùi"></canvas>
+      <img class="c3d-tam" alt="">
+      <img class="c3d-song" hidden alt="Hình thật trong Roblox Studio đúng góc máy đang chỉnh">
+      <div class="c3d-nhan" aria-hidden="true"></div>
+      <span class="c3d-huy" hidden></span>
+      <div class="${S.tuy?.doc ? "c3d-doc" : "c3d-ba"}" aria-hidden="true"></div>
+      <div class="c3d-tt" role="status"></div>
+      <div class="c3d-cong">
+        <button class="nut nho chinh" data-c3d="luu" title="Ghi góc máy đang thấy vào kịch bản của shot này">Lưu góc quay</button>
+        <button class="nut nho" data-c3d="kieu" hidden aria-pressed="false">Xem khung 3D</button>
+        <button class="nut nho" data-c3d="chup">Chụp thật trong Studio</button>
+        <button class="nut nho" data-c3d="datlai">Về góc tự động</button>
+        <button class="nut nho" data-c3d="tailai" title="Studio dàn lại cảnh (khi vừa sửa vị trí đứng hoặc map)">Dựng lại cảnh</button>
+      </div>
+      <div class="c3d-anh" hidden><img alt="Ảnh chụp thật trong Studio đúng góc đang chỉnh"><span class="qc-nhan">Ảnh chụp thật trong Studio</span>
+        <button class="nut nho" data-c3d="dong-anh">Quay lại 3D</button></div>
+    </div>`;
+  const htmlKhung = () => htmlChe() + (cs.che3d && s ? html3D() : x.video ? `<video id="qc-video" controls preload="metadata" src="${x.video}"></video>`
     : s?.anh ? `<img src="${s.anh}" alt="Ảnh storyboard shot ${s.so}"><span class="qc-nhan">Cảnh chưa quay · ảnh storyboard của shot ${s.so}</span>`
-    : `<div class="canh-trong">${dangQuay === x.so ? '<span class="quay-vong"></span>Đang quay cảnh này…' : "Cảnh này chưa quay"}</div>`;
+    : `<div class="canh-trong">${dangQuay === x.so ? '<span class="quay-vong"></span>Đang quay cảnh này…' : "Cảnh này chưa quay"}</div>`);
   const htmlSua = () => {
     if (!s) return '<div class="qc-sua" id="qc-sua"></div>';
     const k = khoa();
@@ -2104,8 +2674,28 @@ function veQC(o, r) {
     o.querySelector(".qc-nav-shot").innerHTML = htmlShotNav();
     $("#qc-sua").outerHTML = htmlSua(); ganSua();
     $("#qc-ct").outerHTML = veChiTietShot(x, s);
-    if (!v) o.querySelector(".qc-khung").innerHTML = htmlKhung();
+    if (!v || cs.che3d) veKhung();
   };
+  // vẽ lại màn hình chính (đổi shot / bật tắt ô 3D)
+  function veKhung() {
+    o.querySelector(".qc-khung").innerHTML = htmlKhung();
+    if (cs.che3d && s) moC3D(o, s, cs.nhap.m, doi3D, `${c.ten}|${x.so}|${s.so}`);
+  }
+  // góc máy trong ô 3D đổi: số trong ô sửa + dòng lệnh cập nhật ngay; thả chuột thì ghi lại cả dạng chữ
+  function doi3D(xong, tuNguoi) {
+    const n = cs.nhap; if (!n) return;
+    let veLai = false;
+    if (tuNguoi && n.m.goc !== "góc riêng") {
+      n.m.nhin = nvKho(C3.canh?.tenDich?.()) || n.m.nhin || s.ai || "";
+      n.m.goc = "góc riêng"; veLai = true;
+    }
+    if (!tuNguoi && xong) veLai = true;   // về góc tự động / đổi người
+    if (veLai) { cs.veForm?.(); cs.capNhat?.(); return; }
+    const r = n.m.rieng;
+    o.querySelectorAll("#qc-sua [data-r]").forEach(i => { if (document.activeElement !== i) i.value = soTron(r[i.dataset.r]); });
+    const l = o.querySelector("#qc-sua .qc-f-lenh"); if (l) l.textContent = "Camera: " + camChu(n.m);
+    if (xong) cs.capNhat?.();
+  }
   // video đang phát tới shot nào thì shot đó tự được chọn và đẩy lên
   if (v) v.addEventListener("timeupdate", () => {
     if (v.paused || $("#qc-sua")?.contains(document.activeElement) || cs.nhap?.sua) return;
@@ -2126,22 +2716,39 @@ function veQC(o, r) {
       const b = $("#qc-duyet-shot"); if (b && !sh.duyet) b.textContent = n.sua ? "Lưu và duyệt shot" : "Duyệt shot";
     };
     const veForm = () => { $("#qc-form-o").innerHTML = htmlFormShot(n.m, n.khoa); };
+    cs.capNhat = () => capNhat(); cs.veForm = veForm;   // ô 3D gọi khi xoay máy
+    const nvMacDinh = () => sh.ai || sh.nhan_vat?.[0] || S.kho?.[0]?.ten || "";
+    const mo3D = () => { if (!cs.che3d) { cs.che3d = true; veKhung(); } };
     box.querySelector("details").addEventListener("toggle", cao);
     box.addEventListener("input", e => {
       const el = e.target;
       if (el === ta) { n.m = tachShot(ta.value); capNhat(true); cao(); return; }   // ô điền lại theo chữ khi rời ô chữ
+      if (el.dataset.r) {   // số của góc riêng gõ tay -> ô 3D vẽ theo ngay
+        const v = parseFloat(el.value); if (!isFinite(v)) return;
+        n.m.rieng = { ...(n.m.rieng || C3D_MAC_DINH), [el.dataset.r]: v };
+        const l = box.querySelector(".qc-f-lenh"); if (l) l.textContent = "Camera: " + camChu(n.m);
+        capNhat(); C3.canh?.ve?.(); return;
+      }
       const f = el.dataset.f; if (!f) return;
       const mm = el.closest("[data-m]");
+      const nhinCu = n.m.nhin;
       if (mm) n.m.muc[+mm.dataset.m][f] = el.value; else n.m[f] = el.value;
       if (f === "goc") {
         const g = GOC_MAY.find(k => k.g === n.m.goc); n.m.la = false;
-        if (g && !g.nv) n.m.nhin = ""; else if (!n.m.nhin) n.m.nhin = sh.ai || sh.nhan_vat?.[0] || S.kho?.[0]?.ten || "";
+        if (!n.m.goc || (g && !g.nv)) n.m.nhin = ""; else if (!n.m.nhin) n.m.nhin = nvMacDinh();
       }
+      if (f === "nhin" && n.m.goc === "góc riêng") C3.canh?.doiNguoi?.(nhinCu);   // giữ chỗ đặt máy, đổi người nhìn vào
       capNhat();
       if (f === "goc" || f === "nhin") veForm();
+      if (f === "goc" && n.m.goc === "góc riêng") mo3D();
     });
-    ta.addEventListener("change", veForm);
+    ta.addEventListener("change", () => { veForm(); if (cs.che3d) veKhung(); });   // sửa dạng chữ xong: ô 3D theo bản mới
     box.addEventListener("click", e => {
+      if (e.target.closest('[data-lam3d="mo"]')) {   // chuyển shot sang góc riêng, mở ô 3D (lấy góc Studio đang đặt làm gốc)
+        n.m.goc = "góc riêng"; n.m.nhin = n.m.nhin || nvMacDinh(); n.m.la = false;
+        if (C3.canh?.du && cs.che3d) C3.canh.ve();
+        veForm(); capNhat(); mo3D(); return;
+      }
       const bx = e.target.closest("[data-xoa]");
       if (bx) { n.m.muc[+bx.dataset.xoa].xoa = true; veForm(); capNhat(); return; }
       const bt = e.target.closest("[data-them]");
@@ -2195,10 +2802,28 @@ function veQC(o, r) {
     };
   }
   ganSua();
+  if (cs.che3d && s) moC3D(o, s, cs.nhap.m, doi3D, `${c.ten}|${x.so}|${s.so}`);
 
   o.querySelector("#qc-man").onclick = o.querySelector(".qc-nav-canh").onclick = async e => {
     const sh = e.target.closest("[data-shot]");
     if (sh) return chonShot(+sh.dataset.shot, true);
+    const che = e.target.closest("[data-che]");
+    if (che) { const bat = che.dataset.che === "3d"; if (bat !== !!cs.che3d) { cs.che3d = bat; veQC(o, r); } return; }
+    const b3 = e.target.closest("[data-c3d]");
+    if (b3) {
+      const st = C3.canh, k = b3.dataset.c3d;
+      if (k === "chup") st?.chupThat?.();
+      else if (k === "luu") {   // lưu góc máy đang chỉnh = bấm Lưu của shot (ghi dòng Camera vào kịch bản)
+        const nut = $("#qc-luu");
+        if (!nut || nut.disabled) bao("Đang quay hoặc dựng phim, đợi xong rồi lưu góc quay.", true);
+        else nut.click();
+      }
+      else if (k === "kieu") st?.doiKieu?.();
+      else if (k === "datlai") st?.datLai?.();
+      else if (k === "tailai") st?.tai?.(true);
+      else if (k === "dong-anh") o.querySelector(".c3d-anh").hidden = true;
+      return;
+    }
     const ch = e.target.closest("[data-chuyen]");
     if (ch) { const k = ds[+ch.dataset.chuyen]; if (k) { cs.canh = k.so; cs.shot = 0; veQC(o, r); } return; }
     const mo = e.target.closest("[data-mo-dong]");
@@ -2501,6 +3126,15 @@ async function hoiTrangThai() {
       Cách sửa (làm 1 lần cho place này): trong Roblox Studio bấm <span class="duong-dan">Home</span> > <span class="duong-dan">Game Settings</span> > <span class="duong-dan">Security</span>,
       bật <b>Allow Mesh / Image APIs</b>, bấm <b>Save</b>, rồi quay lại. Thông báo này tự tắt khi Studio dựng được mô hình.`;
     else if (mh) mh.remove();
+    // Studio còn chạy plugin bản cũ (chưa mở lại sau khi tool cập nhật) -> các việc tự động / góc máy 3D không chạy
+    let pc = $("#plugin-cu");
+    if (st.plugin_cu && !pc) {
+      pc = document.createElement("div"); pc.id = "plugin-cu"; pc.setAttribute("role", "alert");
+      pc.style.cssText = "position:fixed;left:16px;right:16px;top:16px;z-index:998;background:#fff4d6;color:#1d2640;padding:12px 16px;border:2px solid #1d2640;border-radius:10px;line-height:1.5;box-shadow:0 4px 0 #1d2640";
+      pc.innerHTML = `<b>Roblox Studio đang dùng plugin Phim Huyền bản cũ.</b> Góc máy 3D và tự bấm Play / Stop chưa chạy được.
+        Làm 1 lần: trong Studio bấm <b>Ctrl+S</b>, đóng Studio rồi mở lại (hoặc chỉ cần đóng, tool sẽ tự mở lại). Thông báo này tự tắt khi xong.`;
+      document.body.append(pc);
+    } else if (!st.plugin_cu && pc) pc.remove();
     // thanh Studio
     const el = $("#studio");
     el.className = "studio" + (st.dang_nap ? " cho" : st.da_nap ? " ok" : "");

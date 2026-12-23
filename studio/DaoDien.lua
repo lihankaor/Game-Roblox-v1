@@ -322,6 +322,8 @@ type CheDo = { kieu: string, a: DienVien? }
 local camCoSo: CheDo = { kieu = "toan" }
 local camTam: CheDo? = nil
 local camKhoa = false
+-- "Camera: góc riêng ..." (người dùng tự xoay máy trong tool): giữ đúng góc đó tới shot sau, đạo diễn không tự cắt
+local camRieng = false
 local snap = true
 local camGoc: CFrame = camera.CFrame
 
@@ -358,6 +360,21 @@ local function neVatCan(cf: CFrame, tam: Vector3): CFrame
 end
 
 local function tinhCam(m: CheDo): CFrame
+	if m.kieu == "rieng" then
+		-- góc riêng: máy đặt theo hệ toạ độ của nhân vật (xoay theo hướng mặt nhân vật, đi theo người)
+		-- xoay 0 = trước mặt, dương = vòng sang trái nhân vật; dốc dương = máy cao nhìn xuống; tâm = điểm nhìn so với HumanoidRootPart
+		local r = m :: any
+		if r.a then
+			local a = r.a
+			local lv = phang(a.root.CFrame.LookVector)
+			local yaw = if lv.Magnitude > 0.01 then CFrame.lookAt(Vector3.zero, lv.Unit) else CFrame.new()
+			local goc = CFrame.new(a.root.Position) * yaw
+			local x, d = math.rad(r.xoay), math.rad(r.doc)
+			local huong = Vector3.new(-math.sin(x) * math.cos(d), math.sin(d), -math.cos(x) * math.cos(d))
+			return CFrame.lookAt(goc * (r.tam + huong * r.xa), goc * r.tam)
+		end
+		return CFrame.lookAt(r.dat, r.nhin)
+	end
 	if m.kieu == "da" and DienAnh.tinhCam then
 		local ok, cf = pcall(DienAnh.tinhCam, m)
 		if ok and cf then
@@ -469,7 +486,7 @@ local mayMua: Part? = nil
 local function vongLapCamera(dt: number)
 	camera.CameraType = Enum.CameraType.Scriptable
 	local m = camTam or camCoSo
-	camera.FieldOfView = if m.kieu == "da" and DienAnh.fov then DienAnh.fov(m) else 60
+	camera.FieldOfView = if m.kieu == "da" and DienAnh.fov then DienAnh.fov(m) elseif m.kieu == "rieng" then (m :: any).ong else 60
 	local dich = tinhCam(m)
 	if snap or (m :: any).truc then
 		camGoc = dich
@@ -1638,7 +1655,7 @@ if DienAnh.khoiTao then
 			snap = true
 		end,
 		camKhoa = function()
-			return camKhoa
+			return camKhoa or camRieng
 		end,
 	})
 end
@@ -1998,8 +2015,67 @@ local function phanTich(vanBan: string): { Lenh }
 	return ds
 end
 
+-- "góc riêng max (xoay 35, doc 12, xa 9, ong 50, tam 0 1.5 0)" | "góc riêng (dat x y z, nhin x y z, ong 50)"
+local function docGocRieng(k: string): CheDo?
+	local ten, ts = k:match("^goc rieng%s*([^%(]-)%s*%((.*)%)%s*$")
+	if not ts then
+		return nil
+	end
+	local SO = "(%-?[%d%.]+)"
+	local function so1(khoa: string): number?
+		local v = ts:match(khoa .. "%s+" .. SO)
+		return if v then tonumber(v) else nil
+	end
+	local function so3(khoa: string): Vector3?
+		local a, b, c = ts:match(khoa .. "%s+" .. SO .. "%s+" .. SO .. "%s+" .. SO)
+		if a and tonumber(a) and tonumber(b) and tonumber(c) then
+			return Vector3.new(tonumber(a) :: number, tonumber(b) :: number, tonumber(c) :: number)
+		end
+		return nil
+	end
+	local m: any = { kieu = "rieng", ong = math.clamp(so1("ong") or 60, 5, 120) }
+	if ten ~= "" then
+		m.a = dienVien[ten]
+		if not m.a then
+			return nil
+		end
+		m.xoay = so1("xoay") or 0
+		m.doc = math.clamp(so1("doc") or 0, -89, 89)
+		m.xa = math.clamp(so1("xa") or 10, 0.5, 400)
+		m.tam = so3("tam") or Vector3.new(0, 1.5, 0)
+	else
+		m.dat, m.nhin = so3("dat"), so3("nhin")
+		if not (m.dat and m.nhin) or (m.dat - m.nhin).Magnitude < 0.01 then
+			return nil
+		end
+	end
+	return m
+end
+
+local CAM_PHU_DAU = { "rung", "nhip", "khoa", "tu dong", "mo khoa", "dao dien", "tat dao dien", "bat dao dien" }
 local function lenhCamera(s: string)
 	local k = khongDau(s)
+	if k:match("^goc rieng") then
+		local m = docGocRieng(k)
+		if not m then
+			warn("[PHIM] Góc riêng viết chưa đúng: " .. s)
+			return
+		end
+		camRieng = true
+		camTam = nil
+		return datCam(m :: CheDo)
+	end
+	-- lệnh máy quay mở shot khác: thôi giữ góc riêng của shot trước
+	local phu = false
+	for _, p in CAM_PHU_DAU do
+		if k:sub(1, #p) == p then
+			phu = true
+			break
+		end
+	end
+	if not phu or k:match("^tu dong") or k:match("^mo khoa") then
+		camRieng = false
+	end
 	if DienAnh.lenhCamera then
 		local ok, xong = pcall(DienAnh.lenhCamera, k)
 		if ok and xong then
@@ -2568,7 +2644,7 @@ function D.danCanh(vanBan: string, chup: (number, number) -> ())
 			local ok, cf = pcall(tinhCam, m)
 			if ok and cf then
 				camera.CFrame = cf
-				camera.FieldOfView = if m.kieu == "da" and DienAnh.fov then DienAnh.fov(m) else 60
+				camera.FieldOfView = if m.kieu == "da" and DienAnh.fov then DienAnh.fov(m) elseif m.kieu == "rieng" then (m :: any).ong else 60
 			end
 			soAnh += 1
 			chup(dien1.dong, soAnh)
