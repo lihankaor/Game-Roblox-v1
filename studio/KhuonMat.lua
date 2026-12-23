@@ -268,10 +268,28 @@ end
 ---------------------------------------------------------------- ảnh kho biểu cảm (giải nén khi cần)
 -- dữ liệu: base64 của chuỗi lặp [số lần 1-255][r g b a] (tool nén), giải ra RGBA co x co
 local daGiai: { [Instance]: any } = setmetatable({}, { __mode = "k" }) :: any
-local dangDung: { [Instance]: { any } } = setmetatable({}, { __mode = "k" }) :: any
-local demNoi: { [Instance]: number } = setmetatable({}, { __mode = "k" }) :: any
+-- KHÔNG dùng bảng khoá yếu (__mode "k") cho trạng thái mặt: lúc Play, Luau có thể thu gom vỏ Lua của
+-- Instance dù Decal vẫn còn -> mất "đang dùng bộ mặt nào" giữa câu thoại -> rơi về mặt mặc định Roblox.
+-- Giữ khoá mạnh, tự dọn khi Decal/đầu bị xoá (theoDoi).
+local dangDung: { [Instance]: { any } } = {}
+local demNoi: { [Instance]: number } = {}
 -- thông tin để "nói trộn biểu cảm": mỗi Decal nhớ kho + biểu cảm gốc; cache ảnh đã giải theo (kho, biểu cảm)
-local tron: { [Instance]: any } = setmetatable({}, { __mode = "k" }) :: any
+local tron: { [Instance]: any } = {}
+local daTheoDoi: { [Instance]: boolean } = {}
+local daPhucHoi: { [Instance]: boolean } = {} -- Decal đã thử dán lại 1 lần (xem phucHoi)
+local function theoDoi(x: Instance)
+	if daTheoDoi[x] then
+		return
+	end
+	daTheoDoi[x] = true
+	x.Destroying:Connect(function()
+		dangDung[x] = nil
+		demNoi[x] = nil
+		tron[x] = nil
+		daTheoDoi[x] = nil
+		daPhucHoi[x] = nil
+	end)
+end
 local capCache: { [Instance]: { [string]: { any } } } = setmetatable({}, { __mode = "k" }) :: any
 local poolCache: { [string]: { string } } = {}
 
@@ -585,7 +603,22 @@ local function layDecal(head: BasePart): Decal
 	assert(dc)
 	dangDung[dc] = nil
 	tron[dc] = nil
+	theoDoi(dc)
+	theoDoi(head)
 	return dc
+end
+
+-- ghi luôn đường dẫn ảnh ngậm/nói lên Decal: nếu vì lý do nào mất bảng dangDung thì M.noi vẫn đọc
+-- đúng bộ mặt hiện tại (không còn dấu "face.png" cũ từ bản trước làm mặt nhảy về mặt mặc định)
+local function ghiDau(dc: Decal, cap: { any })
+	local function uri(c: any): string?
+		if typeof(c) == "Content" then
+			return (c :: any).Uri
+		end
+		return if type(c) == "string" then c else nil
+	end
+	dc:SetAttribute("Ngam", uri(cap[1]))
+	dc:SetAttribute("Noi", uri(cap[#cap]) or uri(cap[1]))
 end
 
 local function anhLabel(sg: SurfaceGui): ImageLabel
@@ -650,7 +683,9 @@ function M.dat(head: BasePart, kieu: string?)
 			-- cap = {ngậm, nhỏ, vừa, nói}. Lúc nói, M.noi còn trộn thêm biểu cảm cùng nhóm cho sinh động.
 			local dc = layDecal(head)
 			dc.TextureContent = cap[1]
+			ghiDau(dc, cap)
 			dangDung[dc] = cap
+			daPhucHoi[dc] = nil
 			tron[dc] = { kho = kho, co = co, base = k, eb = 0, mo = 0, ebNext = 3, lastMo = false }
 			head:SetAttribute("BieuCam", goc)
 			head:SetAttribute("BieuCamRieng", k)
@@ -663,7 +698,9 @@ function M.dat(head: BasePart, kieu: string?)
 		if capC then
 			local dc = layDecal(head)
 			dc.TextureContent = capC[1]
+			ghiDau(dc, capC)
 			dangDung[dc] = capC
+			daPhucHoi[dc] = nil
 			tron[dc] = { kho = nil, co = 0, base = k, eb = 0, mo = 0, ebNext = 3, lastMo = false }
 			head:SetAttribute("BieuCam", goc)
 			head:SetAttribute("BieuCamRieng", k)
@@ -729,7 +766,9 @@ end
 -- Nói: MẮT/lông mi VÀ miệng cùng đổi cho sinh động, nhưng CHỈ trong cùng 1 cảm xúc (không lẫn cảm xúc khác):
 -- mắt đổi kiểu (các biểu cảm cùng cảm xúc gốc) mỗi 2-3 lần mở miệng, còn miệng đổi hình mỗi nhịp — phối hợp
 -- nhịp nhàng theo giọng nói giống/hơn kênh Zoomy. Đặt false để giữ đúng 1 mặt, chỉ nhép miệng.
-M.NOI_TRON = true
+-- TẮT (false): trộn làm mặt đổi sang biểu cảm khác giữa câu (đang giận lại nhắm mắt cười) -> không khớp
+-- cảm xúc giọng đọc. Giữ ĐÚNG biểu cảm ghi ở câu thoại suốt câu, chỉ miệng nhép theo giọng.
+M.NOI_TRON = false
 
 -- chọn biểu cảm theo "nhịp mắt" eb (tăng chậm, mỗi 2-3 lần mở miệng): xen kẽ biểu cảm gốc với cùng nhóm
 local function bieuCamBeat(base: string, pool: { string }, eb: number): string
@@ -742,11 +781,68 @@ local function bieuCamBeat(base: string, pool: { string }, eb: number): string
 	return pool[2 + (math.floor(eb / 2) % (#pool - 1))]
 end
 
+-- mặt đang dán mà mất bảng trạng thái (Decal bị thay / script khác dán) -> dán lại đúng biểu cảm câu đang nói
+local function phucHoi(head: BasePart, sg: Instance)
+	if dangDung[sg] or tron[sg] or daPhucHoi[sg] then
+		return
+	end
+	-- chỉ thử 1 lần cho mỗi Decal (mặt kiểu ảnh tải lên / mặt mặc định không có bảng -> khỏi dán lại mỗi nhịp)
+	daPhucHoi[sg] = true
+	theoDoi(sg)
+	local k = head:GetAttribute("BieuCamRieng")
+	if type(k) == "string" and k ~= "" then
+		pcall(M.dat, head, k)
+	end
+end
+
+-- Nhép miệng THEO GIỌNG THẬT: DaoDien đọc chuỗi độ to giọng đọc (tool đo) và đặt thẳng mức miệng
+-- muc: 1 ngậm, 2 hé nhỏ, 3 vừa, 4 mở rộng. Biểu cảm (mắt, lông mày) giữ nguyên đúng cảm xúc câu thoại.
+function M.nhep(head: BasePart, muc: number)
+	head:SetAttribute("NoiLuc", os.clock())
+	muc = math.clamp(math.floor(muc), 1, 4)
+	local sg = head:FindFirstChild("Mat")
+	if sg and sg:IsA("Decal") then
+		phucHoi(head, sg)
+		local dcNow = head:FindFirstChild("Mat")
+		if dcNow and dcNow:IsA("Decal") then
+			sg = dcNow
+		end
+		local cap = dangDung[sg]
+		if cap then
+			local c = if #cap >= 4 then cap[muc] else (if muc > 1 then (cap[2] or cap[1]) else cap[1])
+			sg.TextureContent = c or cap[1]
+			return
+		end
+		sg.Texture = ((if muc > 1 then sg:GetAttribute("Noi") else sg:GetAttribute("Ngam")) :: string?) or sg.Texture
+		return
+	end
+	local anh = sg and sg:FindFirstChild("Anh")
+	if anh and anh:IsA("ImageLabel") then
+		local cap = dangDung[anh]
+		if cap then
+			anh.ImageContent = (if #cap >= 4 then cap[muc] else (if muc > 1 then (cap[2] or cap[1]) else cap[1])) or cap[1]
+			return
+		end
+		anh.Image = (if muc > 1 then anh:GetAttribute("Noi") else anh:GetAttribute("Ngam")) or anh.Image
+		return
+	end
+	local g = sg and sg:FindFirstChild("Goc")
+	local m = g and g:FindFirstChild("MiengNoi")
+	if m and m:IsA("Frame") then
+		m.Visible = muc > 1
+	end
+end
+
 function M.noi(head: BasePart, mo: boolean)
 	-- đánh dấu "đang nói" để HanhDong thêm cử chỉ đầu/tay khi thoại (giống kênh gốc)
 	head:SetAttribute("NoiLuc", os.clock())
 	local sg = head:FindFirstChild("Mat")
 	if sg and sg:IsA("Decal") then
+		phucHoi(head, sg)
+		local dcNow = head:FindFirstChild("Mat")
+		if dcNow and dcNow:IsA("Decal") then
+			sg = dcNow
+		end
 		local tr = tron[sg]
 		if tr and M.NOI_TRON then
 			-- miệng nhép nhanh theo giọng; MẮT/biểu cảm giữ 2-3 lần mở miệng mới đổi (không đổi mỗi nhịp miệng)

@@ -117,6 +117,37 @@ local function dungLuoi(d: any, k: number): MeshPart
 	return mp
 end
 
+-- CÁCH CHÍNH: tool đã ghi lưới thành file .mesh + ảnh màu vào thư mục Studio (rbxasset://) -> MeshPart đọc thẳng file,
+-- KHÔNG cần bật Game Settings > Security > Allow Mesh / Image APIs (EditableMesh bị Roblox chặn khi Play nếu chưa bật).
+-- Trả về (part, chiều cao studs) hoặc nil nếu không có file.
+local function dungTep(d: any, tiLe: number): (BasePart?, number)
+	if type(d.tep_mesh) ~= "string" or d.tep_mesh == "" then
+		return nil, 0
+	end
+	-- đọc file .mesh thành MeshPart (lỗi nếu file không có: Studio vừa cập nhật sang thư mục mới chưa Nạp lại)
+	local ok, mp = pcall(function()
+		return AssetService:CreateMeshPartAsync(Content.fromUri(d.tep_mesh), {
+			CollisionFidelity = Enum.CollisionFidelity.Box,
+		})
+	end)
+	if not ok or not mp then
+		warn("[PHIM] Không đọc được file mô hình 3D " .. tostring(d.tep_mesh) .. ": " .. tostring(mp))
+		return nil, 0
+	end
+	mp.Name = "MoHinh3D_Luoi"
+	mp.Size = mp.MeshSize * tiLe
+	mp.Color = Color3.new(1, 1, 1)
+	if type(d.tep_anh) == "string" and d.tep_anh ~= "" then
+		mp.TextureID = d.tep_anh
+	end
+	mp.Material = Enum.Material.SmoothPlastic
+	mp.Anchored = false
+	mp.CanCollide, mp.CanQuery, mp.CanTouch = false, false, false
+	mp.Massless = true
+	mp.CastShadow = true
+	return mp, mp.Size.Y
+end
+
 local THAN = {}
 for _, t in { "Head", "UpperTorso", "LowerTorso", "Torso", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm",
 	"RightLowerArm", "RightHand", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot",
@@ -125,7 +156,7 @@ for _, t in { "Head", "UpperTorso", "LowerTorso", "Torso", "LeftUpperArm", "Left
 end
 
 -- ẩn thân Roblox (giữ bong bóng thoại, đồ cầm tay vẫn hiện)
-local function anThan(m: Model, luoi: MeshPart)
+local function anThan(m: Model, luoi: BasePart)
 	local function an(x: Instance)
 		if x == luoi or x:IsDescendantOf(luoi) then
 			return
@@ -171,12 +202,20 @@ local function apMot(m: Model)
 	local cao, chan = soDoThan(m)
 	local caoMoi = cao * (d.he_so or 1)
 	local k = caoMoi / (d.cao_chuan or 5) / 1000
-	local luoi = dungLuoi(d, k)
+	local luoi: BasePart
+	local caoLuoi = 0
+	local tepP, tepCao = dungTep(d, caoMoi / (d.cao_chuan or 5))
+	if tepP then
+		luoi, caoLuoi = tepP, tepCao
+	else
+		local mp = dungLuoi(d, k)
+		luoi, caoLuoi = mp, mp.Size.Y
+	end
 	local w = Instance.new("Weld")
 	w.Part0 = hrp
 	w.Part1 = luoi
 	-- lưới đã canh giữa: đáy lưới đặt đúng chân diễn viên
-	w.C0 = CFrame.new(0, -chan + luoi.Size.Y / 2, 0)
+	w.C0 = CFrame.new(0, -chan + caoLuoi / 2, 0)
 	w.Parent = luoi
 	luoi.CFrame = hrp.CFrame * w.C0
 	luoi.Parent = m

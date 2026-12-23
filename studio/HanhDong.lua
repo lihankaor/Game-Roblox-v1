@@ -501,6 +501,27 @@ local CU_CHI = {
 	{ LeftShoulder = { 55, 0, 15 }, LeftElbow = { 35, 0, 0 } }, -- tay trái ra
 	{ LeftShoulder = { 0, 0, -28 }, RightShoulder = { 0, 0, 28 }, LeftElbow = { 25, 0, 0 }, RightElbow = { 25, 0, 0 } }, -- nhún vai dang tay
 }
+-- 2026-12-23 học kênh gốc: người nói múa tay TO và đúng cảm xúc của mình
+local CU_CHI_CX = {
+	gian = {
+		{ LeftShoulder = { 62, 0, -12 }, RightShoulder = { 62, 0, 12 }, LeftElbow = { 28, 0, 0 }, RightElbow = { 28, 0, 0 } }, -- hai nắm tay chĩa tới
+		{ RightShoulder = { 95, 0, 0 }, RightElbow = { 5, 0, 0 } }, -- chỉ thẳng mặt
+		{ LeftShoulder = { 20, 0, -40 }, RightShoulder = { 20, 0, 40 }, LeftElbow = { 40, 0, 0 }, RightElbow = { 40, 0, 0 } }, -- xòe tay quát
+	},
+	soc = {
+		{ LeftShoulder = { 150, 0, -28 }, RightShoulder = { 150, 0, 28 }, LeftElbow = { 18, 0, 0 }, RightElbow = { 18, 0, 0 } }, -- giơ hai tay
+		{ LeftShoulder = { 80, 0, -18 }, RightShoulder = { 80, 0, 18 }, LeftElbow = { 70, 0, 0 }, RightElbow = { 70, 0, 0 } }, -- tay lên mặt
+	},
+	cuoi = {
+		{ LeftShoulder = { 140, 0, -40 }, RightShoulder = { 140, 0, 40 }, LeftElbow = { 15, 0, 0 }, RightElbow = { 15, 0, 0 } }, -- giơ chữ V
+		{ RightShoulder = { 165, 0, 8 }, RightElbow = { 55, 0, 0 } }, -- đấm lên trời
+		{ LeftShoulder = { 45, 0, -25 }, RightShoulder = { 45, 0, 25 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 30, 0, 0 } },
+	},
+	buon = {
+		{ LeftShoulder = { 70, 0, -20 }, RightShoulder = { 70, 0, 20 }, LeftElbow = { 105, 0, 0 }, RightElbow = { 105, 0, 0 } }, -- ôm mặt
+		{ LeftShoulder = { 10, 0, 12 }, RightShoulder = { 10, 0, -12 } }, -- buông thõng
+	},
+}
 local function gocKhop(j, x: number, y: number, z: number): CFrame
 	return CFrame.new(j.goc.Position) * CFrame.Angles(math.rad(x), math.rad(y), math.rad(z)) * j.goc.Rotation
 end
@@ -606,7 +627,11 @@ local function songBuoc(a, dt: number)
 	local n = a._noiW
 	-- cử chỉ tay khi nói: đổi mỗi 1.4–2.4 giây
 	if n > 0.5 and os.clock() > (a._cuChiDen or 0) then
-		a._cuChi = if math.random() < 0.25 then nil else CU_CHI[math.random(1, #CU_CHI)]
+		local kieuMinh = kieuPhanUng(a)
+		local dsCx = kieuMinh and CU_CHI_CX[kieuMinh]
+		a._cuChi = if math.random() < 0.15 then nil
+			elseif dsCx and math.random() < 0.7 then dsCx[math.random(1, #dsCx)]
+			else CU_CHI[math.random(1, #CU_CHI)]
 		a._cuChiDen = os.clock() + 1.4 + math.random() * 1.0
 	end
 	a._cuChiW = math.clamp((a._cuChiW or 0) + (if a._cuChi and n > 0.3 then dt / 0.3 else -dt / 0.3), 0, 1)
@@ -946,6 +971,7 @@ local function chu(a, noiDung: string, mau: Color3?, co: number?)
 end
 local function mat(a, bieuCam: string)
 	pcall(C.KhuonMat.dat, a.head, bieuCam)
+	pcall(a.head.SetAttribute, a.head, "MatLenhLuc", os.clock()) -- mặt theo hành động: phản ứng nghe không đè
 end
 local function hieuUngAnh(a, mau: Color3, tg: number)
 	local l = Instance.new("PointLight")

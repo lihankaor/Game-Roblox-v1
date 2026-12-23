@@ -40,6 +40,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- storyboard ---------- */
 .sb-thanh { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 4px 0 6px; }
 .sb-dem { font-size: 14px; color: var(--muc-nhat); }
+.qc-tiep-chu { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 320px; }
+.qc-tiep-chu small { font-size: 13px; color: var(--muc-nhat); }
+.qc-tiep-chu b { font-size: 16px; line-height: 1.35; }
 .sb-dem b { color: var(--muc); font-variant-numeric: tabular-nums; }
 .sb-dem b.do { color: var(--do); }
 /* quay từng cảnh: mỗi cảnh một thẻ có video để duyệt */
@@ -1917,7 +1920,7 @@ const GOC_MAY = [
   { g: "trung", nv: true, mo: "cả người" }, { g: "cận cảnh", nv: true, mo: "nửa người, rõ mặt" },
   { g: "sát mặt", nv: true, mo: "mặt kín khung, cảm xúc mạnh" }, { g: "theo", nv: true, mo: "bám theo khi di chuyển" },
   { g: "góc thấp", nv: true, mo: "nhìn từ dưới lên, trông oai" }, { g: "trên cao", nv: true, mo: "nhìn từ trên xuống" },
-  { g: "qua vai", nv: true, mo: "qua vai người kia nhìn sang" }, { g: "nghiêng", nv: true, mo: "chéo một bên mặt" },
+  { g: "qua vai", nv: true, mo: "qua vai người kia nhìn sang" }, { g: "nhìn theo", nv: true, mo: "sau lưng nhân vật, nhìn tới thứ họ đối mặt" }, { g: "nghiêng", nv: true, mo: "chéo một bên mặt" },
   { g: "lao vào", nv: true, mo: "máy phóng nhanh vào mặt" }, { g: "sau lưng", nv: true, mo: "đuổi theo sau lưng" },
   { g: "trước mặt", nv: true, mo: "chạy lùi trước mặt" }, { g: "bên cạnh", nv: true, mo: "chạy song song bên cạnh" },
   { g: "hai người", nv: true, mo: "hai người trong khung" },
@@ -2556,26 +2559,54 @@ async function veQuayCanh(o) {
   if (S.buoc !== 4 || S.cur?.ten !== c.ten || cheDoQuay() !== "tung-canh") return;
   veQC(o, r);
 }
+// quay thủ công theo thứ tự: shot 1 → duyệt → shot 2 → … → nối thành cảnh → duyệt cảnh → cảnh sau
+function buocTiepQC(ds) {
+  for (const k of ds) {
+    if (k.duyet) continue;
+    if (k.shots.length) {
+      const j = k.shots.findIndex(s => !s.duyet);
+      if (j >= 0) {
+        const s = k.shots[j];
+        return s.video && !s.cu ? { loai: "duyet-shot", canh: k, j, chu: `Xem shot ${s.so} của cảnh ${k.so} rồi duyệt hoặc quay lại`, nut: `Xem shot ${s.so}` }
+          : { loai: "quay-shot", canh: k, j, chu: `${s.video ? "Quay lại" : "Quay"} shot ${s.so}/${k.shots.length} của cảnh ${k.so}: ${tenShot(s)}`, nut: `${s.video ? "Quay lại" : "Quay"} shot ${s.so}` };
+      }
+      if (!k.video || k.cu) return { loai: "noi", canh: k, chu: `Đủ ${k.shots.length} shot đã duyệt: nối thành cảnh ${k.so}`, nut: "Nối thành cảnh" };
+      return { loai: "duyet-canh", canh: k, chu: `Xem lại cả cảnh ${k.so} rồi duyệt`, nut: "Xem cả cảnh" };
+    }
+    if (!k.video || k.cu) return { loai: "quay-canh", canh: k, chu: `Quay cảnh ${k.so}: ${k.ten} (cảnh này không chia shot)`, nut: `Quay cảnh ${k.so}` };
+    return { loai: "duyet-canh", canh: k, chu: `Xem cảnh ${k.so} rồi duyệt`, nut: "Xem cảnh" };
+  }
+  return { loai: "ghep", chu: "Đã duyệt hết các cảnh: ghép thành video hoàn chỉnh", nut: "" };
+}
 function veQC(o, r) {
   const c = S.cur;
-  const chay = S.viec?.dang_chay && ["quay-canh", "ghep-canh"].includes(S.viec.ten) && S.viec.phim === c.ten;
+  const chay = S.viec?.dang_chay && ["quay-canh", "ghep-canh", "quay-shot", "ghep-shot"].includes(S.viec.ten) && S.viec.phim === c.ten;
   const ds = r.canh, daDuyet = ds.filter(x => x.duyet).length, ban = S.viec?.dang_chay;
   if (!ds.length) { o.innerHTML = '<h3>Quay từng cảnh</h3><div class="bao loi">Kịch bản chưa có cảnh nào.</div>'; return; }
   const conLai = ds.filter(x => !x.duyet);
-  const dangQuay = chay && S.viec.ten === "quay-canh"
-    ? +((S.viec.log.filter(l => l.startsWith("== Cảnh ")).pop() || "").match(/== Cảnh (\d+)/)?.[1] || 0) : 0;
-  // cảnh / shot đang chọn: nhớ theo phim; đang quay thì tự nhảy theo cảnh Studio đang diễn
-  if (S.qc?.ten !== c.ten) S.qc = { ten: c.ten, canh: (conLai[0] || ds[0]).so, shot: 0 };
+  const mocQ = chay && ["quay-canh", "quay-shot"].includes(S.viec.ten) ? (S.viec.log.filter(l => l.startsWith("== Cảnh ")).pop() || "") : "";
+  const dangQuay = +(mocQ.match(/== Cảnh (\d+)/)?.[1] || 0), dangShot = +(mocQ.match(/· Shot (\d+)/)?.[1] || 0);
+  const nb = buocTiepQC(ds), ni = nb.canh ? ds.indexOf(nb.canh) : ds.length;
+  // chỉ được quay theo thứ tự: tới bước đang làm, hoặc quay lại những gì đã làm
+  const duocQuay = (ci, j) => ci < ni || (ci === ni && (nb.j == null || j <= nb.j));
+  const xemCanhMacDinh = k => !!(k.video && !k.cu && (!k.shots.length || k.shots.every(d => d.duyet)));
+  // cảnh / shot đang chọn: nhớ theo phim; mở lần đầu thì tới đúng bước đang làm; đang quay thì nhảy theo Studio
+  if (S.qc?.ten !== c.ten) S.qc = { ten: c.ten, canh: (nb.canh || ds[0]).so, shot: nb.j || 0, xemCanh: nb.loai === "duyet-canh" };
   const cs = S.qc;
-  if (dangQuay && cs.theoQuay !== dangQuay) { cs.canh = dangQuay; cs.shot = 0; cs.theoQuay = dangQuay; }
+  const theo = dangQuay ? `${dangQuay}/${dangShot}` : "";
+  if (theo && cs.theoQuay !== theo) { cs.canh = dangQuay; cs.shot = dangShot ? dangShot - 1 : 0; cs.theoQuay = theo; cs.xemCanh = !dangShot; cs.che3d = false; }
   const i = Math.max(0, ds.findIndex(k => k.so === cs.canh)), x = ds[i];
   cs.canh = x.so;
   if (cs.shot >= x.shots.length) cs.shot = 0;
   let s = x.shots[cs.shot];
+  // cảnh có chia shot: chỉ video nối từ các shot mới là "cả cảnh" (bản quay liền cả cảnh kiểu cũ không tính)
+  const coCanh = !!x.video && (x.tu_shot || !x.shots.length);
+  const xc = () => coCanh && (cs.xemCanh || !s);
   const khoa = () => s ? `${c.ten}|${x.so}|${s.tu}|${s.doan}` : "";
-  // màn hình chính: video / ảnh của cảnh, hoặc ô 3D để tự xoay máy quay của shot đang chọn
+  // màn hình chính: video của shot / của cả cảnh, hoặc ô 3D để tự xoay máy quay của shot đang chọn
   const htmlChe = () => s ? `<div class="qc-che" role="group" aria-label="Màn hình chính">
-      <button data-che="xem" aria-pressed="${!cs.che3d}">${x.video ? "Video" : "Xem"}</button>
+      <button data-che="shot" aria-pressed="${!cs.che3d && !xc()}">Video shot</button>
+      ${coCanh ? `<button data-che="canh" aria-pressed="${!cs.che3d && xc()}">Cả cảnh</button>` : ""}
       <button data-che="3d" aria-pressed="${!!cs.che3d}">Góc máy 3D</button></div>` : "";
   const html3D = () => `<div class="c3d" id="c3d">
       <canvas tabindex="0" aria-label="Cảnh 3D của shot ${s.so}: kéo chuột để xoay máy, lăn chuột để tiến lùi"></canvas>
@@ -2595,9 +2626,32 @@ function veQC(o, r) {
       <div class="c3d-anh" hidden><img alt="Ảnh chụp thật trong Studio đúng góc đang chỉnh"><span class="qc-nhan">Ảnh chụp thật trong Studio</span>
         <button class="nut nho" data-c3d="dong-anh">Quay lại 3D</button></div>
     </div>`;
-  const htmlKhung = () => htmlChe() + (cs.che3d && s ? html3D() : x.video ? `<video id="qc-video" controls preload="metadata" src="${x.video}"></video>`
-    : s?.anh ? `<img src="${s.anh}" alt="Ảnh storyboard shot ${s.so}"><span class="qc-nhan">Cảnh chưa quay · ảnh storyboard của shot ${s.so}</span>`
-    : `<div class="canh-trong">${dangQuay === x.so ? '<span class="quay-vong"></span>Đang quay cảnh này…' : "Cảnh này chưa quay"}</div>`);
+  const htmlKhung = () => htmlChe() + (cs.che3d && s ? html3D() : xc() ? `<video id="qc-video" controls preload="metadata" src="${x.video}"></video>`
+    : s?.video ? `<video id="qc-vshot" controls preload="metadata" src="${s.video}"></video>${s.cu ? '<span class="qc-nhan">Shot đã sửa sau khi quay, nên quay lại</span>' : ""}`
+    : dangQuay === x.so && (!s || dangShot === s.so) ? `<div class="canh-trong"><span class="quay-vong"></span>${s ? `Đang quay shot ${s.so}…` : "Đang quay cảnh này…"}</div>`
+    : s?.anh ? `<img src="${s.anh}" alt="Ảnh storyboard shot ${s.so}"><span class="qc-nhan">Shot ${s.so} chưa quay · ảnh storyboard</span>`
+    : `<div class="canh-trong">${s ? `Shot ${s.so} chưa quay` : "Cảnh này chưa quay"}</div>`);
+  // nút làm việc của shot / cảnh đang chọn (ở khung bên phải)
+  const nhanSau = b => b.loai === "quay-shot" ? (b.canh.so === x.so ? `Duyệt, quay shot ${b.canh.shots[b.j].so}` : `Duyệt, quay cảnh ${b.canh.so}`)
+    : b.loai === "noi" ? "Duyệt, nối thành cảnh" : b.loai === "quay-canh" ? `Duyệt, quay cảnh ${b.canh.so}`
+    : b.loai === "duyet-shot" ? `Duyệt, xem shot ${b.canh.shots[b.j].so}` : b.loai === "ghep" ? "Duyệt, ghép thành video" : "Duyệt";
+  const sauKhi = fn => { const d2 = JSON.parse(JSON.stringify(ds)); fn(d2); return buocTiepQC(d2); };
+  const htmlNut = () => {
+    if (!x.shots.length) return `<button class="nut nho ${x.video ? "" : "chinh"}" data-lam="quay" ${ban || !duocQuay(i, 0) ? "disabled" : ""}>${x.video ? "Quay lại cảnh này" : "Quay cảnh này"}</button>
+      ${x.video && !x.cu ? `<button class="nut nho ${x.duyet ? "" : "chinh"}" data-lam="duyet" ${ban ? "disabled" : ""}>${x.duyet ? "Bỏ duyệt" : nhanSau(sauKhi(d => { d[i].duyet = true; }))}</button>` : ""}`;
+    let h = "";
+    if (s) {
+      h += `<button class="nut nho ${s.video && !s.cu ? "" : "chinh"}" data-lam="quay-shot" ${ban || !duocQuay(i, cs.shot) ? "disabled" : ""}>${s.video ? "Quay lại shot " + s.so : "Quay shot " + s.so}</button>`;
+      if (s.video && !s.cu) h += s.duyet ? `<button class="nut nho" data-lam="bo-duyet-shot" ${ban ? "disabled" : ""}>Bỏ duyệt shot ${s.so}</button>`
+        : `<button class="nut nho chinh" data-lam="duyet-shot" ${ban ? "disabled" : ""}>${nhanSau(sauKhi(d => { d[i].shots[cs.shot].duyet = true; }))}</button>`;
+    }
+    const duShot = x.shots.every(k => k.duyet);
+    if (duShot && (!x.video || x.cu)) h += `<button class="nut nho chinh" data-lam="noi" ${ban ? "disabled" : ""}>Nối ${x.shots.length} shot thành cảnh</button>`;
+    if (x.video && !x.cu) h += x.duyet ? `<button class="nut nho" data-lam="duyet" ${ban ? "disabled" : ""}>Bỏ duyệt cảnh</button>`
+      : `<button class="nut nho chinh" data-lam="duyet" ${ban ? "disabled" : ""}>${nhanSau(sauKhi(d => { d[i].duyet = true; })).replace(/^Duyệt/, "Duyệt cảnh")}</button>`;
+    if (s && !duocQuay(i, cs.shot) && nb.canh) h += `<p class="goi-y" style="margin:6px 0 0">Làm lần lượt: đang tới ${nb.j != null ? `shot ${nb.canh.shots[nb.j].so} của ` : ""}cảnh ${nb.canh.so}. Xong bước đó mới tới shot này. <button class="lien-ket" data-lam="toi-buoc">Tới bước đang làm</button></p>`;
+    return h;
+  };
   const htmlSua = () => {
     if (!s) return '<div class="qc-sua" id="qc-sua"></div>';
     const k = khoa();
@@ -2609,9 +2663,8 @@ function veQC(o, r) {
       <details class="qc-chu"><summary>Sửa dạng chữ (dòng ${s.tu}–${s.den - 1} trong kịch bản)</summary>
         <textarea id="qc-o" spellcheck="false" ${ban ? "disabled" : ""}>${esc(ghepShot(n.m).replace(/\n+$/, ""))}</textarea></details>
       <div class="hang">
-        <button class="nut nho ${s.duyet ? "" : "chinh"}" id="qc-duyet-shot" ${ban ? "disabled" : ""}>${s.duyet ? "Bỏ duyệt shot" : n.sua ? "Lưu và duyệt shot" : "Duyệt shot"}</button>
         <button class="nut nho" id="qc-luu" ${ban ? "disabled" : ""}>Lưu</button>
-        <button class="nut nho" id="qc-luu-quay" ${ban ? "disabled" : ""}>Lưu và quay lại cảnh</button>
+        <button class="nut nho" id="qc-luu-quay" ${ban || !duocQuay(i, cs.shot) ? "disabled" : ""}>Lưu và quay lại shot ${s.so}</button>
         <button class="lien-ket" data-mo-dong="${s.dong}">Mở trong kịch bản</button>
       </div>
     </div>`;
@@ -2620,15 +2673,19 @@ function veQC(o, r) {
     <button class="nut nho" data-shot="${cs.shot - 1}" ${cs.shot ? "" : "disabled"}>Shot trước</button>
     <div class="qc-tabs">${x.shots.map((k, j) => `<button class="qc-tab shot ${j === cs.shot ? "bat" : ""} ${k.duyet ? "ok" : ""}" data-shot="${j}" title="${esc(tenShot(k))}">Shot ${k.so}${k.duyet ? " ✓" : ""}</button>`).join("")}</div>
     <button class="nut nho" data-shot="${cs.shot + 1}" ${cs.shot < x.shots.length - 1 ? "" : "disabled"}>Shot tiếp theo</button>` : "";
-  const trang = x.duyet ? "✓ Đã duyệt" : x.cu ? "Kịch bản cảnh này đã sửa sau khi quay, nên quay lại" : x.video ? "Chờ bạn duyệt" : dangQuay === x.so ? "Đang quay cảnh này…" : "Chưa quay";
+  const duShotX = x.shots.length && x.shots.every(k => k.duyet);
+  const trang = x.duyet ? "✓ Đã duyệt cảnh" : x.video && x.shots.length && !x.tu_shot ? (duShotX ? "Đủ shot đã duyệt, bấm Nối thành cảnh" : "Đang quay từng shot (bản quay liền cả cảnh trước đây không dùng nữa)") : x.cu ? (x.tu_shot ? "Có shot vừa quay lại hoặc bỏ duyệt, cần nối lại cảnh" : "Kịch bản cảnh này đã sửa sau khi quay, nên quay lại")
+    : x.video ? "Chờ bạn duyệt cả cảnh" : dangQuay === x.so ? (dangShot ? `Đang quay shot ${dangShot}…` : "Đang quay cảnh này…")
+    : duShotX ? "Đủ shot đã duyệt, bấm Nối thành cảnh" : x.shots.length ? "Đang quay từng shot" : "Chưa quay";
+  const dangLamChu = chay ? (S.viec.ten === "quay-shot" ? `Đang quay ${dangShot ? "shot " + dangShot + " của " : ""}cảnh ${dangQuay || ""}…` : S.viec.ten === "ghep-shot" ? "Đang nối các shot thành cảnh…" : S.viec.ten === "ghep-canh" ? "Đang ghép thành video…" : "Đang quay…") : "";
   o.innerHTML = `
     <h3>Quay từng cảnh</h3>
     ${chay ? "" : veCheDoQuay()}
-    <p class="goi-y">Chọn cảnh ở thanh trên cùng, chọn góc máy (shot) ở thanh dưới màn hình. Chi tiết shot hiện ở dưới, sửa shot ngay ở khung bên phải rồi bấm Lưu và quay lại cảnh. Cảnh nào ưng thì bấm Duyệt; duyệt đủ ${ds.length} cảnh thì bấm Ghép thành video.</p>
+    <p class="goi-y">Làm lần lượt từng bước: quay shot 1, xem rồi duyệt hoặc quay lại, rồi tới shot 2. Duyệt đủ shot của cảnh thì tool nối thành cảnh để bạn xem lại cả cảnh và duyệt, xong mới sang cảnh sau. Duyệt đủ ${ds.length} cảnh thì ghép thành video.</p>
     ${veTuyChon(false)}
-    <div class="sb-thanh">
-      <button class="nut ${conLai.length ? "quay" : ""}" id="quay-con-lai" ${ban || !conLai.length ? "disabled" : ""}><span class="cham-quay"></span>${
-        chay && S.viec.ten === "quay-canh" ? "Đang quay…" : conLai.length === ds.length ? "Quay tất cả cảnh" : `Quay ${conLai.length} cảnh chưa duyệt`}</button>
+    <div class="sb-thanh qc-tiep">
+      <div class="qc-tiep-chu"><small>Bước tiếp theo</small><b>${esc(chay ? dangLamChu : nb.chu)}</b></div>
+      ${nb.nut && !chay ? `<button class="nut ${/^quay/.test(nb.loai) ? "quay" : "chinh"}" id="qc-tiep" ${ban ? "disabled" : ""}>${/^quay/.test(nb.loai) ? '<span class="cham-quay"></span>' : ""}${esc(nb.nut)}</button>` : ""}
       <span class="sb-dem"><b>${daDuyet}/${ds.length}</b> cảnh đã duyệt</span>
       <button class="nut ${daDuyet === ds.length ? "chinh" : ""}" id="ghep-canh" style="margin-left:auto" ${ban || daDuyet < ds.length ? "disabled" : ""}>${
         chay && S.viec.ten === "ghep-canh" ? "Đang ghép…" : r.ghep && c.video ? "Ghép lại thành video" : "Ghép thành video"}</button>
@@ -2647,18 +2704,38 @@ function veQC(o, r) {
       <aside class="qc-ben">
         <div class="qc-tieu"><b>Cảnh ${x.so}</b> ${esc(x.ten)}${x.giay ? `<small>${phutGiay(x.giay)}</small>` : ""}</div>
         <div class="canh-trang">${x.shots.length ? `<b>${x.shots.filter(k => k.duyet).length}/${x.shots.length}</b> shot đã duyệt · ` : ""}${trang}${x.video && x.doc !== S.tuy.doc ? ` · quay khung ${x.doc ? "dọc" : "ngang"}, lúc ghép tool tự dựng lại theo khung đang chọn` : ""}</div>
-        <div class="hang">
-          <button class="nut nho" data-lam="quay" ${ban ? "disabled" : ""}>${x.video ? "Quay lại cảnh này" : "Quay cảnh này"}</button>
-          ${x.video && !x.cu ? `<button class="nut nho ${x.duyet ? "" : "chinh"}" data-lam="duyet" ${ban ? "disabled" : ""}>${x.duyet ? "Bỏ duyệt" : "Duyệt cảnh"}</button>` : ""}
-        </div>
+        <div class="hang" id="qc-nut">${htmlNut()}</div>
         ${htmlSua()}
       </aside>
     </section>
     ${veChiTietShot(x, s)}`;
   if (!chay) ganCheDoQuay();
   ganTuyChon();
-  $("#quay-con-lai").onclick = () => chayViec("quay-canh", { canh: conLai.map(k => k.so) });
   $("#ghep-canh").onclick = () => chayViec("ghep-canh");
+  // làm một bước: quay / nối thì chạy luôn, xem-duyệt thì đưa tới đúng shot / cảnh
+  function lamBuoc(b) {
+    if (b.canh) { cs.canh = b.canh.so; cs.che3d = false; }
+    if (b.j != null) { cs.shot = b.j; cs.xemCanh = false; }
+    if (b.loai === "quay-shot") return chayViec("quay-shot", { canh: b.canh.so, shot: b.canh.shots[b.j].so });
+    if (b.loai === "quay-canh") return chayViec("quay-canh", { canh: [b.canh.so] });
+    if (b.loai === "noi") { cs.xemCanh = true; return chayViec("ghep-shot", { canh: b.canh.so }); }
+    if (b.loai === "ghep") return chayViec("ghep-canh");
+    if (b.loai === "duyet-canh") cs.xemCanh = true;
+    veQC(o, r);
+    setTimeout(() => $("#qc-vshot, #qc-video")?.play?.().catch(() => {}), 80);
+  }
+  const nutTiep = $("#qc-tiep"); if (nutTiep) nutTiep.onclick = () => lamBuoc(nb);
+  // duyệt xong thì tự làm bước kế tiếp (đúng như chữ trên nút)
+  async function duyetRoiTiep(url, body) {
+    try {
+      const kq = await api(url, body);
+      r = { ...r, canh: kq.canh };
+      const b = buocTiepQC(kq.canh);
+      const lam = { ...b, canh: b.canh && kq.canh.find(k => k.so === b.canh.so) };
+      bao("Đã duyệt");
+      lamBuoc(lam);
+    } catch (err) { bao(err.message, true); }
+  }
 
   const v = $("#qc-video");
   const tong = x.shots.reduce((a, k) => a + k.giay, 0) || 1;
@@ -2672,6 +2749,7 @@ function veQC(o, r) {
     if (j === cs.shot) return;
     cs.shot = j; s = x.shots[j];
     o.querySelector(".qc-nav-shot").innerHTML = htmlShotNav();
+    $("#qc-nut").innerHTML = htmlNut();
     $("#qc-sua").outerHTML = htmlSua(); ganSua();
     $("#qc-ct").outerHTML = veChiTietShot(x, s);
     if (!v || cs.che3d) veKhung();
@@ -2713,7 +2791,6 @@ function veQC(o, r) {
       const moi = ghepShot(n.m);
       if (!tuChu) ta.value = gon(moi);
       n.sua = gon(moi) !== gon(sh.doan);
-      const b = $("#qc-duyet-shot"); if (b && !sh.duyet) b.textContent = n.sua ? "Lưu và duyệt shot" : "Duyệt shot";
     };
     const veForm = () => { $("#qc-form-o").innerHTML = htmlFormShot(n.m, n.khoa); };
     cs.capNhat = () => capNhat(); cs.veForm = veForm;   // ô 3D gọi khi xoay máy
@@ -2779,26 +2856,8 @@ function veQC(o, r) {
       } catch (err) { bao(err.message, true); }
     };
     $("#qc-luu-quay").onclick = async () => {
-      try { await luu(); cs.nhap = null; chayViec("quay-canh", { canh: [x.so] }); }
+      try { await luu(); cs.nhap = null; cs.xemCanh = false; cs.che3d = false; chayViec("quay-shot", { canh: x.so, shot: sh.so }); }
       catch (err) { bao(err.message, true); }
-    };
-    $("#qc-duyet-shot").onclick = async () => {
-      try {
-        let bam = sh.bam;
-        if (!sh.duyet) {
-          const kq = await luu();
-          if (kq) bam = kq.canh.find(k => k.so === x.so)?.shots[cs.shot]?.bam || bam;
-        }
-        const kq2 = await api("/api/shot-duyet", { ten: c.ten, bam, duyet: !sh.duyet });
-        cs.nhap = null;
-        if (!sh.duyet) {   // duyệt xong thì sang shot chưa duyệt kế tiếp
-          const x2 = kq2.canh.find(k => k.so === x.so);
-          const tiep = x2 ? x2.shots.findIndex((k, j) => j > cs.shot && !k.duyet) : -1;
-          bao(`Đã duyệt shot ${sh.so}`);
-          if (tiep > 0) cs.shot = tiep;
-        }
-        veQC(o, { ...r, canh: kq2.canh });
-      } catch (err) { bao(err.message, true); }
     };
   }
   ganSua();
@@ -2808,7 +2867,7 @@ function veQC(o, r) {
     const sh = e.target.closest("[data-shot]");
     if (sh) return chonShot(+sh.dataset.shot, true);
     const che = e.target.closest("[data-che]");
-    if (che) { const bat = che.dataset.che === "3d"; if (bat !== !!cs.che3d) { cs.che3d = bat; veQC(o, r); } return; }
+    if (che) { const k = che.dataset.che; cs.che3d = k === "3d"; if (k !== "3d") cs.xemCanh = k === "canh"; veQC(o, r); return; }
     const b3 = e.target.closest("[data-c3d]");
     if (b3) {
       const st = C3.canh, k = b3.dataset.c3d;
@@ -2825,11 +2884,30 @@ function veQC(o, r) {
       return;
     }
     const ch = e.target.closest("[data-chuyen]");
-    if (ch) { const k = ds[+ch.dataset.chuyen]; if (k) { cs.canh = k.so; cs.shot = 0; veQC(o, r); } return; }
+    if (ch) {
+      const k = ds[+ch.dataset.chuyen];
+      if (k) {   // sang cảnh khác: tới shot chưa duyệt đầu tiên của cảnh đó
+        cs.canh = k.so; cs.che3d = false; cs.xemCanh = xemCanhMacDinh(k);
+        cs.shot = Math.max(0, k.shots.findIndex(d => !d.duyet));
+        veQC(o, r);
+      }
+      return;
+    }
     const mo = e.target.closest("[data-mo-dong]");
     if (mo) { const dong = +mo.dataset.moDong; S.buoc = 1; veBuoc(); veOLam(); veChen(); setTimeout(() => denDong(dong), 50); return; }
     const b = e.target.closest("button[data-lam]"); if (!b) return;
-    if (b.dataset.lam === "quay") return chayViec("quay-canh", { canh: [x.so] });
+    const lam = b.dataset.lam;
+    if (lam === "toi-buoc") return lamBuoc({ ...nb, loai: nb.loai.startsWith("quay") || nb.loai === "noi" ? "xem" : nb.loai });
+    if (lam === "quay") return chayViec("quay-canh", { canh: [x.so] });
+    if (lam === "quay-shot") { cs.xemCanh = false; cs.che3d = false; return chayViec("quay-shot", { canh: x.so, shot: s.so }); }
+    if (lam === "noi") { cs.xemCanh = true; return chayViec("ghep-shot", { canh: x.so }); }
+    if (lam === "duyet-shot") return duyetRoiTiep("/api/shot-duyet", { ten: c.ten, canh: x.so, shot: s.so, duyet: true });
+    if (lam === "bo-duyet-shot") {
+      try { const kq = await api("/api/shot-duyet", { ten: c.ten, canh: x.so, shot: s.so, duyet: false }); veQC(o, { ...r, canh: kq.canh }); }
+      catch (err) { bao(err.message, true); }
+      return;
+    }
+    if (lam === "duyet" && !x.duyet) return duyetRoiTiep("/api/canh-duyet", { ten: c.ten, so: x.so, duyet: true });
     try { await api("/api/canh-duyet", { ten: c.ten, so: x.so, duyet: !x.duyet }); veOLam(); }
     catch (err) { bao(err.message, true); }
   };
@@ -3074,11 +3152,11 @@ async function chayViec(viec, them = {}) {
     veOLam();
   } catch (err) { bao(err.message, true); }
 }
-const TEN_VIEC = { "long-tieng": "Đang lồng tiếng", quay: "Đang quay", dung: "Đang dựng video", nap: "Đang nạp vào Studio", "ai-viet": "AI đang viết kịch bản", "ai-sua": "AI đang sửa kịch bản", "ai-hoi": "AI đang đọc kịch bản để trả lời", "ai-dich": "AI đang dịch kịch bản", storyboard: "Đang chụp storyboard trong Studio", "quay-canh": "Đang quay từng cảnh", "ghep-canh": "Đang ghép các cảnh thành video" };
+const TEN_VIEC = { "long-tieng": "Đang lồng tiếng", quay: "Đang quay", dung: "Đang dựng video", nap: "Đang nạp vào Studio", "ai-viet": "AI đang viết kịch bản", "ai-sua": "AI đang sửa kịch bản", "ai-hoi": "AI đang đọc kịch bản để trả lời", "ai-dich": "AI đang dịch kịch bản", storyboard: "Đang chụp storyboard trong Studio", "quay-canh": "Đang quay từng cảnh", "ghep-canh": "Đang ghép các cảnh thành video", "quay-shot": "Đang quay shot", "ghep-shot": "Đang nối các shot thành cảnh" };
 function veViec() {
   const o = $("#viec-o"); if (!o) return;
   const v = S.viec;
-  const lienQuan = v && v.phim === S.cur?.ten && ({ 1: ["ai-viet", "ai-sua", "ai-hoi", "ai-dich"], 2: ["long-tieng"], 3: ["nap"], 4: ["quay", "nap", "quay-canh", "ghep-canh"], 5: ["dung", "quay", "ghep-canh"], 6: ["storyboard", "nap"], 7: ["dung", "quay", "ghep-canh"] }[S.buoc] || []).includes(v.ten);
+  const lienQuan = v && v.phim === S.cur?.ten && ({ 1: ["ai-viet", "ai-sua", "ai-hoi", "ai-dich"], 2: ["long-tieng"], 3: ["nap"], 4: ["quay", "nap", "quay-canh", "ghep-canh", "quay-shot", "ghep-shot"], 5: ["dung", "quay", "ghep-canh"], 6: ["storyboard", "nap"], 7: ["dung", "quay", "ghep-canh"] }[S.buoc] || []).includes(v.ten);
   if (!lienQuan || (!v.dang_chay && !v.log.length && !v.loi)) { o.innerHTML = ""; return; }
   if (v.dang_chay === false && !v.loi && Date.now() / 1000 - (v.xong_luc || 0) > 20) { o.innerHTML = ""; return; }
   const dau = v.dang_chay ? `<div class="trang-viec"><span class="quay-vong"></span>${TEN_VIEC[v.ten]}…</div>`
@@ -3122,18 +3200,25 @@ async function hoiTrangThai() {
       mh.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:998;background:#fff4d6;color:#1d2640;padding:12px 16px;border:2px solid #1d2640;border-radius:10px;line-height:1.5;box-shadow:0 4px 0 #1d2640";
       document.body.append(mh);
     }
-    if (st.loi_mo_hinh) mh.innerHTML = `<b>Studio chưa hiện được mô hình 3D của ${esc(st.loi_mo_hinh.ten)}</b>, nên phim vẫn quay bằng thân Roblox cũ.
-      Cách sửa (làm 1 lần cho place này): trong Roblox Studio bấm <span class="duong-dan">Home</span> > <span class="duong-dan">Game Settings</span> > <span class="duong-dan">Security</span>,
-      bật <b>Allow Mesh / Image APIs</b>, bấm <b>Save</b>, rồi quay lại. Thông báo này tự tắt khi Studio dựng được mô hình.`;
+    if (st.loi_mo_hinh) mh.innerHTML = `<b>Lần quay trước Studio chưa hiện được mô hình 3D của ${esc(st.loi_mo_hinh.ten)}.</b>
+      Tool đã chuyển sang cách dựng mô hình không cần bật gì trong Studio: lần quay tới tool tự nạp lại và mô hình sẽ hiện. Thông báo này tự tắt khi Studio dựng được mô hình.`;
     else if (mh) mh.remove();
     // Studio còn chạy plugin bản cũ (chưa mở lại sau khi tool cập nhật) -> các việc tự động / góc máy 3D không chạy
     let pc = $("#plugin-cu");
     if (st.plugin_cu && !pc) {
       pc = document.createElement("div"); pc.id = "plugin-cu"; pc.setAttribute("role", "alert");
       pc.style.cssText = "position:fixed;left:16px;right:16px;top:16px;z-index:998;background:#fff4d6;color:#1d2640;padding:12px 16px;border:2px solid #1d2640;border-radius:10px;line-height:1.5;box-shadow:0 4px 0 #1d2640";
-      pc.innerHTML = `<b>Roblox Studio đang dùng plugin Phim Huyền bản cũ.</b> Góc máy 3D và tự bấm Play / Stop chưa chạy được.
-        Làm 1 lần: trong Studio bấm <b>Ctrl+S</b>, đóng Studio rồi mở lại (hoặc chỉ cần đóng, tool sẽ tự mở lại). Thông báo này tự tắt khi xong.`;
+      pc.innerHTML = `<b>Roblox Studio đang dùng plugin Phim Huyền bản cũ.</b> Ở việc tiếp theo tool sẽ tự đóng và mở lại Studio với plugin mới, bạn không cần làm gì.
+        <button type="button" class="nut" id="mo-lai-studio" style="margin-left:8px">Mở lại Studio ngay</button>`;
       document.body.append(pc);
+      pc.querySelector("#mo-lai-studio").onclick = async (e) => {
+        e.target.disabled = true; e.target.textContent = "Đang mở lại Studio…";
+        try {
+          const r = await fetch("/api/mo-lai-studio", { method: "POST", headers: { "X-Phim-Huyen": "1", "Content-Type": "application/json" }, body: "{}" });
+          const j = await r.json();
+          if (j.loi) { e.target.disabled = false; e.target.textContent = "Mở lại Studio ngay"; bao(j.loi); }
+        } catch (_) { e.target.disabled = false; e.target.textContent = "Mở lại Studio ngay"; }
+      };
     } else if (!st.plugin_cu && pc) pc.remove();
     // thanh Studio
     const el = $("#studio");
@@ -3166,8 +3251,8 @@ async function hoiTrangThai() {
           if (!v.loi) bao(v.ten === "ai-sua" ? "AI đã sửa xong, đọc lại rồi duyệt" : "AI đã viết xong, đọc lại rồi duyệt");
           else bao("AI chưa làm được, xem nhật ký dưới ô trò chuyện", true);
         } else if (!v.loi) {
-          bao({ "long-tieng": "Đã lồng tiếng xong", quay: "Đã quay xong", dung: "Đã dựng xong video", nap: "Studio đã nạp xong", "tu-dong": "Đã làm xong phim", storyboard: "Đã chụp xong storyboard, duyệt từng shot nhé", "quay-canh": "Đã quay xong, xem và duyệt từng cảnh nhé", "ghep-canh": "Đã ghép các cảnh thành video" }[v.ten] || "Xong");
-          if (v.ten === "quay-canh" && S.buoc === 4) veOLam();
+          bao({ "long-tieng": "Đã lồng tiếng xong", quay: "Đã quay xong", dung: "Đã dựng xong video", nap: "Studio đã nạp xong", "tu-dong": "Đã làm xong phim", storyboard: "Đã chụp xong storyboard, duyệt từng shot nhé", "quay-canh": "Đã quay xong, xem và duyệt từng cảnh nhé", "ghep-canh": "Đã ghép các cảnh thành video", "quay-shot": "Đã quay xong shot, xem rồi duyệt hoặc quay lại", "ghep-shot": "Đã nối xong cảnh, xem lại cả cảnh rồi duyệt" }[v.ten] || "Xong");
+          if (["quay-canh", "quay-shot", "ghep-shot"].includes(v.ten) && S.buoc === 4) veOLam();
           if (v.ten === "ghep-canh" && (S.cur.video || S.cur.video_doc)) { S.buoc = 7; veBuoc(); veOLam(); }
           if (v.ten === "storyboard") { S.sb = null; if (S.buoc === 6) veOLam(); }
           if (v.ten === "nap" && S.buoc === 3) veOLam();
@@ -3176,12 +3261,12 @@ async function hoiTrangThai() {
           if ((v.ten === "quay" || v.ten === "dung") && (S.cur.video || S.cur.video_doc)) { const dangEdit = v.ten === "dung" && S.buoc === 7; S.buoc = 7; veBuoc(); veOLam(); if (dangEdit) bao("Đã dựng lại video theo bản edit"); }
         } else {
           bao("Có lỗi, xem nhật ký bên dưới", true);
-          if (["quay-canh", "ghep-canh"].includes(v.ten) && S.buoc === 4) veOLam();
+          if (["quay-canh", "ghep-canh", "quay-shot", "ghep-shot"].includes(v.ten) && S.buoc === 4) veOLam();
         }
       } else if (doiViec && [1, 2, 3, 4, 5, 6, 7].includes(S.buoc)) {
         if (S.buoc === 4 && cheDoQuay() === "tung-canh") {
           // quay từng cảnh: chỉ vẽ lại danh sách khi bắt đầu / xong một cảnh (không làm tắt video đang xem)
-          const moc = (v.log || []).filter(l => l.startsWith("== Cảnh ") || l.startsWith("Đã quay xong cảnh")).length;
+          const moc = (v.log || []).filter(l => l.startsWith("== Cảnh ") || l.startsWith("Đã quay xong") || l.startsWith("Đã nối xong")).length;
           if (moc !== S.mocCanh) { S.mocCanh = moc; veOLam(); } else veViec();
         } else if (S.buoc === 4) veOLam(); else veViec();
       }

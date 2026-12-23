@@ -8,7 +8,7 @@ Bản này **không cần cài Python**. Chạy trên Windows 10/11.
 2. Cài **Roblox Studio** từ create.roblox.com và đăng nhập tài khoản Roblox của bạn.
 3. Nhấp đúp **`CaiDat.bat`** (cài ffmpeg và plugin Studio). Xong thì **tắt mở lại Roblox Studio**.
    - Lần đầu Studio hỏi cho plugin kết nối `localhost`: bấm **Allow**.
-   - Để mặt nhân vật hiện đúng: **Home → Game Settings → Security → bật Allow Mesh / Image APIs → Save**.
+   - Mặt nhân vật và mô hình 3D: tool tự cài vào Studio, không cần bật thêm gì trong Game Settings.
 4. Nhấp đúp **`GiaoDien.exe`** để mở tool. Góc trên bên phải hiện **"Studio đã kết nối"** là xong.
 
 Lần đầu mở tool, kho đã có sẵn **6 nhân vật** (Bella, Blaze, Duke, Luna, Max, Tank) và **1 kịch bản mẫu** để bạn chạy thử ngay.

@@ -10,7 +10,7 @@ local ChangeHistoryService = game:GetService("ChangeHistoryService")
 local CAC_DIA_CHI = { "http://localhost:8787", "http://127.0.0.1:8787" }
 local DIA_CHI = CAC_DIA_CHI[1]
 -- số phiên bản plugin: tool so với bản nó cần, plugin cũ (Studio chưa mở lại) thì tool báo rõ thay vì chờ mãi
-local PLUGIN_BAN = 4
+local PLUGIN_BAN = 6
 
 local toolbar = plugin:CreateToolbar("Phim Huyền")
 local nutNap = toolbar:CreateButton("PhimHuyenNap", "Nạp kịch bản, giọng đọc và nhân vật từ tool", "rbxassetid://4458901886", "Nạp phim")
@@ -236,6 +236,41 @@ local function doiCfg(nv)
 	return cfg
 end
 
+-- dữ liệu mô hình 3D trong diễn viên (MoHinh3D dựng lúc Play): thay khi tool gửi bản khác, bỏ khi nhân vật hết mô hình
+local function capNhatMoHinh(m: Instance, nv: any)
+	local cuMH = m:FindFirstChild("MoHinh3D")
+	if not nv.mo_hinh_3d then
+		if cuMH then
+			cuMH:Destroy()
+			bao("Bỏ mô hình 3D của " .. nv.ten)
+		end
+		return
+	end
+	if cuMH and cuMH:GetAttribute("Bam") == nv.mo_hinh_bam then
+		return
+	end
+	if cuMH then
+		cuMH:Destroy()
+	end
+	local f = Instance.new("Folder")
+	f.Name = "MoHinh3D"
+	f:SetAttribute("Bam", nv.mo_hinh_bam)
+	local s: string = nv.mo_hinh_3d
+	local CO = 150000
+	local i, n = 1, 0
+	while i <= #s do
+		n += 1
+		local sv = Instance.new("StringValue")
+		sv.Name = string.format("Phan%03d", n)
+		sv.Value = string.sub(s, i, i + CO - 1)
+		sv.Parent = f
+		i += CO
+	end
+	f:SetAttribute("SoPhan", n)
+	f.Parent = m
+	bao(string.format("Nạp mô hình 3D cho %s (%d KB)", nv.ten, math.floor(#s / 1024)))
+end
+
 local function napNhanVat(ds)
 	local TaoNhanVat = require(SS:WaitForChild("TaoNhanVat"):Clone())
 	local dv = workspace:FindFirstChild("DienVien")
@@ -283,34 +318,7 @@ local function napNhanVat(ds)
 		-- mô hình 3D từ file .obj: lưu dữ liệu lưới trong diễn viên, khi Play module MoHinh3D dựng lưới
 		local m = dv:FindFirstChild(nv.ten)
 		if m then
-			local cuMH = m:FindFirstChild("MoHinh3D")
-			if not nv.mo_hinh_3d then
-				if cuMH then
-					cuMH:Destroy()
-					bao("Bỏ mô hình 3D của " .. nv.ten)
-				end
-			elseif not cuMH or cuMH:GetAttribute("Bam") ~= nv.mo_hinh_bam then
-				if cuMH then
-					cuMH:Destroy()
-				end
-				local f = Instance.new("Folder")
-				f.Name = "MoHinh3D"
-				f:SetAttribute("Bam", nv.mo_hinh_bam)
-				local s: string = nv.mo_hinh_3d
-				local CO = 150000
-				local i, n = 1, 0
-				while i <= #s do
-					n += 1
-					local sv = Instance.new("StringValue")
-					sv.Name = string.format("Phan%03d", n)
-					sv.Value = string.sub(s, i, i + CO - 1)
-					sv.Parent = f
-					i += CO
-				end
-				f:SetAttribute("SoPhan", n)
-				f.Parent = m
-				bao(string.format("Nạp mô hình 3D cho %s (%d KB)", nv.ten, math.floor(#s / 1024)))
-			end
+			capNhatMoHinh(m, nv)
 			-- kho biểu cảm anime riêng (tool vẽ theo tính cách): ảnh nén, khi Play KhuonMat dựng lên mặt
 			local cuBC = m:FindFirstChild("BieuCam")
 			if not nv.bieu_cam_bam then
@@ -425,10 +433,38 @@ local function nap()
 		for _, k in khoa do
 			table.insert(dong, string.format("\t[%d] = %.3f,", k, goi.thoi_luong[tostring(k)]))
 		end
+		-- nhép miệng theo giọng thật: mỗi ký tự = mức mở miệng (1 ngậm..4 rộng) trong 1/fps giây
+		if type(goi.nhep) == "table" then
+			table.insert(dong, string.format("\tnhep_fps = %d,", tonumber(goi.nhep_fps) or 15))
+			table.insert(dong, "\tnhep = {")
+			local kn = {}
+			for k in goi.nhep do
+				table.insert(kn, tonumber(k))
+			end
+			table.sort(kn)
+			for _, k in kn do
+				local s = tostring(goi.nhep[tostring(k)])
+				if string.match(s, "^[1-4]*$") then
+					table.insert(dong, string.format("\t\t[%d] = %q,", k, s))
+				end
+			end
+			table.insert(dong, "\t},")
+		end
 		table.insert(dong, "}")
 		tl.Source = table.concat(dong, "\n")
 		bao(string.format("Đã nạp kịch bản '%s' (%d câu có giọng đọc)", goi.du_an, #khoa))
 		local soMoi = napNhanVat(goi.nhan_vat)
+		-- nhân vật mô hình 3D KHÔNG có trong phim này nhưng vẫn đứng trong place: cập nhật dữ liệu lưới
+		-- (dữ liệu cũ dựng bằng EditableMesh -> Play báo lỗi bật Allow Mesh / Image APIs dù phim không dùng)
+		local dvMH = workspace:FindFirstChild("DienVien")
+		if dvMH and type(goi.mo_hinh_them) == "table" then
+			for _, nv in goi.mo_hinh_them do
+				local m = dvMH:FindFirstChild(nv.ten)
+				if m then
+					capNhatMoHinh(m, nv)
+				end
+			end
+		end
 		bao(string.format("Nhân vật: %d dùng trong phim, dựng mới %d", #goi.nhan_vat, soMoi))
 		-- thư viện hành động + tìm đường tránh vật cản (DaoDien require module này)
 		if goi.ma_hanh_dong then

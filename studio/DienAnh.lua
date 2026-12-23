@@ -83,11 +83,28 @@ end
 
 ---------------------------------------------------------------- góc máy
 -- m = { kieu = "da", loai, a, b, ben (±1), t0, noi (đang nói), truc = true }
-local FOV = { sat = 50, can2 = 55, thap = 58, nghieng = 56, trung = 55, quavai = 52, lao = 52, sau = 70, truoc = 64,
-	ben = 60, toan = 60, toanthap = 66, tren = 62, doi = 52 }
+-- 2026-12-23 học kênh gốc: máy THẤP (ngang ngực/gối) + ỐNG KÍNH RỘNG + đứng GẦN -> nhân vật to, hơi ngước lên,
+-- vẫn thấy hậu cảnh và người khác nhỏ phía sau (trước đây ống hẹp 50-55 nhìn ngang đầu nên hình phẳng)
+local FOV = { sat = 62, can2 = 64, thap = 68, nghieng = 64, trung = 66, quavai = 62, lao = 60, sau = 68, truoc = 66,
+	ben = 62, toan = 60, toanthap = 64, tren = 62, doi = 60, lung = 70 }
 
-local function tamCoMat(): (Vector3, number)
+-- 2026-12-23: toàn cảnh chỉ gom NHÓM người quanh nhân vật chính của cảnh (trong 18 stud), không gom cả người
+-- đứng tít xa (dàn sẵn cho shot sau) -> trước đây máy lùi rất xa, nhân vật bé tí giữa đồng cỏ
+local function nhomQuanh(a): { any }
 	local ds = coMat()
+	if not (a and a.root and a.model.Parent) then
+		return ds
+	end
+	local gan = {}
+	for _, b in ds do
+		if b == a or (b.root.Position - a.root.Position).Magnitude < 18 then
+			table.insert(gan, b)
+		end
+	end
+	return if #gan > 0 then gan else ds
+end
+local function tamCoMat(chinh: any?): (Vector3, number)
+	local ds = nhomQuanh(chinh)
 	local tong = Vector3.zero
 	for _, a in ds do
 		tong += a.root.Position
@@ -204,6 +221,45 @@ local function diemNguoi(a, cam: Vector3?): { Vector3 }
 	return ds
 end
 
+-- 2026-12-23 ĐIỂM MÙ: trước đây chỉ dò tia tới đầu/vai người được quay, nên cột gỗ / cây / biển đứng sát
+-- máy che nửa khung hình vẫn lọt (video trom_trung). Giờ bắn thêm chùm tia ra phía trước ống kính:
+-- vật đặc (không phải mặt đất) nằm trong khoảng máy -> nhân vật là vật chắn khung.
+-- (tia phủ tới sát mép khung 16:9 được quay: ống rộng 60-70 độ -> mép ngang ~1.1-1.25, mép dọc ~0.6-0.7)
+local CHUM = { { 0, 0, 3 }, { 0.5, 0, 1 }, { -0.5, 0, 1 }, { 0.95, 0, 1 }, { -0.95, 0, 1 }, { 0, 0.42, 1 }, { 0, -0.3, 1 },
+	{ 0.6, 0.38, 1 }, { -0.6, 0.38, 1 }, { 0.6, -0.26, 1 }, { -0.6, -0.26, 1 }, { 0.95, 0.4, 1 }, { -0.95, 0.4, 1 },
+	{ 1.15, 0, 1 }, { -1.15, 0, 1 }, { 1.15, 0.38, 1 }, { -1.15, 0.38, 1 }, { 1.15, -0.3, 1 }, { -1.15, -0.3, 1 } }
+local function chanKhung(cf: CFrame, kc: number, bo: { Instance }): number
+	tiaChe.FilterDescendantsInstances = bo
+	local xa = math.clamp(kc - 1.4, 0.8, 6)
+	local n = 0
+	for _, o in CHUM do
+		local dir = (cf.LookVector + cf.RightVector * o[1] + cf.UpVector * o[2]).Unit
+		local kq = workspace:Raycast(cf.Position, dir * xa, tiaChe)
+		if chanThat(kq) and (kq :: RaycastResult).Normal.Y < 0.7 then
+			-- người lấp ló sát ống kính (tóc, vai ở mép khung) xấu hơn vật: tính gấp đôi
+			local md = (kq :: RaycastResult).Instance:FindFirstAncestorOfClass("Model")
+			n += if md and md:FindFirstChildOfClass("Humanoid") then o[3] * 2 else o[3]
+		end
+	end
+	return n
+end
+-- người đứng trước máy (qua vai / nhìn theo) có đang che mặt người ở xa không
+local tiaNguoi = RaycastParams.new()
+tiaNguoi.FilterType = Enum.RaycastFilterType.Include
+local function nguoiCheMat(cam: Vector3, truoc, xa): boolean
+	if not (truoc and xa and truoc.model.Parent and xa.model.Parent) then
+		return false
+	end
+	tiaNguoi.FilterDescendantsInstances = { truoc.model }
+	for _, p in { xa.head.Position, xa.head.Position + Vector3.new(0, 0.45, 0) } do
+		local kq = workspace:Raycast(p, cam - p, tiaNguoi)
+		if kq and (kq.Instance :: BasePart).Transparency < 0.85 then
+			return true
+		end
+	end
+	return false
+end
+
 -- dựng khung hình theo loại cảnh; lech = góc xoay thêm (độ), nang = nâng máy (stud)
 local function dungGoc(m, lech: number, nang: number): CFrame?
 	local loai = m.loai
@@ -212,8 +268,8 @@ local function dungGoc(m, lech: number, nang: number): CFrame?
 	local quay = ben * math.min(troi, 6) * 2.2 + lech -- máy trôi chậm quanh nhân vật cho cảnh "sống"
 	local len = Vector3.new(0, nang, 0)
 	if loai == "toan" or loai == "toanthap" then
-		local tam, xa = tamCoMat()
-		local kc = math.max(if loai == "toan" then 22 else 17, xa * 1.6) - math.min(troi, 6) * 0.35
+		local tam, xa = tamCoMat(m.a)
+		local kc = math.max(if loai == "toan" then 18 else 14, xa * 1.5) - math.min(troi, 6) * 0.35
 		local h = Vector3.new(0.45 * ben, if loai == "toan" then 0.38 else 0.06, 1)
 		local hg = xoayY(h, quay).Unit
 		local pos = tam + hg * kc
@@ -240,24 +296,24 @@ local function dungGoc(m, lech: number, nang: number): CFrame?
 	-- mặt nằm quanh 1/3 trên khung như kênh gốc, không để trời chiếm nửa hình
 	local nhinLen = if m.noi then 0.5 else 0.2
 	if loai == "sat" then
-		local kc = (if m.noi then 5.4 else 4.2) - math.min(troi, 4) * 0.12
-		local hg = xoayY(f, ben * 22 + quay)
-		return CFrame.lookAt(h + hg * kc + Vector3.new(0, 0.25, 0) + len, h + Vector3.new(0, nhinLen * 0.8, 0))
+		local kc = (if m.noi then 4.4 else 3.7) - math.min(troi, 4) * 0.1
+		local hg = xoayY(f, ben * 18 + quay)
+		return CFrame.lookAt(h + hg * kc + Vector3.new(0, -0.55, 0) + len, h + Vector3.new(0, nhinLen * 0.8, 0))
 	elseif loai == "can2" then
-		local hg = xoayY(f, ben * 38 + quay)
-		return CFrame.lookAt(h + hg * 6.6 + Vector3.new(0, 0.5, 0) + len, h + Vector3.new(0, nhinLen, 0))
+		local hg = xoayY(f, ben * 26 + quay)
+		return CFrame.lookAt(h + hg * 6 + Vector3.new(0, -1, 0) + len, h + Vector3.new(0, nhinLen - 0.3, 0))
 	elseif loai == "thap" then
-		local hg = xoayY(f, ben * 28 + quay)
-		local pos = phang(r) + hg * 6.8 + Vector3.new(0, r.Y - 0.35, 0) + len
+		local hg = xoayY(f, ben * 24 + quay)
+		local pos = phang(r) + hg * 6.2 + Vector3.new(0, r.Y - 1.3, 0) + len
 		return CFrame.lookAt(pos, h + Vector3.new(0, nhinLen * 0.6, 0))
 	elseif loai == "nghieng" then
 		local hg = xoayY(f, ben * 30 + quay)
-		return CFrame.lookAt(h + hg * 6 + Vector3.new(0, 0.2, 0) + len, h + Vector3.new(0, nhinLen, 0)) * CFrame.Angles(0, 0, math.rad(ben * 8))
+		return CFrame.lookAt(h + hg * 5.4 + Vector3.new(0, -0.6, 0) + len, h + Vector3.new(0, nhinLen, 0)) * CFrame.Angles(0, 0, math.rad(ben * 15))
 	elseif loai == "trung" then
 		-- trung cảnh (thấy tới đầu gối): máy ngang ngực, hơi ngước lên như kênh gốc
-		local hg = xoayY(f, ben * 32 + quay)
-		local pos = phang(r) + hg * 10.5 + Vector3.new(0, r.Y + 0.9, 0) + len
-		return CFrame.lookAt(pos, r + Vector3.new(0, 1.2 + (if m.noi then 0.8 else 0), 0))
+		local hg = xoayY(f, ben * 26 + quay)
+		local pos = phang(r) + hg * 8 + Vector3.new(0, r.Y + 0.1, 0) + len
+		return CFrame.lookAt(pos, r + Vector3.new(0, 1 + (if m.noi then 0.6 else 0), 0))
 	elseif loai == "doi" then
 		-- khung hai người (two-shot): máy đứng vuông góc với trục hai người, cùng phía trục đã chọn
 		local b = m.b
@@ -291,20 +347,35 @@ local function dungGoc(m, lech: number, nang: number): CFrame?
 		-- người đứng trước máy to (Tank...) thì máy ra xa vai hơn, không chui vào tóc/vai
 		local sz = b.model:GetExtentsSize()
 		local nuaB = math.clamp(math.max(sz.X, sz.Z) / 2, 1, 4)
-		local pos = bh - d * (2.6 + nuaB * 0.6) + phai * benVai * math.max(2.1, nuaB + 1.1) + Vector3.new(0, 0.9, 0) + len
-		return CFrame.lookAt(pos, h + Vector3.new(0, nhinLen * 0.7, 0))
+		local pos = bh - d * (1.7 + nuaB * 0.5) + phai * benVai * math.max(1.6, nuaB + 0.6) + Vector3.new(0, -0.35, 0) + len
+		return CFrame.lookAt(pos, h + Vector3.new(0, nhinLen * 0.5, 0))
+	elseif loai == "lung" then
+		-- NHÌN THEO (kênh gốc dùng rất nhiều): máy thấp sau lưng nhân vật, lưng/vai họ to ở góc dưới khung,
+		-- nhìn qua họ về phía người/vật họ đang đối mặt -> người xem đứng cùng phía nhân vật
+		local b = m.b
+		local dich = if b and b.model.Parent then b.head.Position else h + f * 14
+		local d = phang(dich - h)
+		if d.Magnitude < 0.5 then
+			d = f
+		end
+		d = d.Unit
+		local phai = Vector3.new(-d.Z, 0, d.X)
+		local sz = a.model:GetExtentsSize()
+		local nua = math.clamp(math.max(sz.X, sz.Z) / 2, 1, 4)
+		local pos = phang(r) + Vector3.new(0, r.Y + 0.3, 0) - d * (2.6 + nua * 0.6) + phai * ben * (nua + 0.8) + len
+		return CFrame.lookAt(pos, dich + Vector3.new(0, -0.4, 0))
 	elseif loai == "lao" then
 		-- máy lao vụt vào mặt rồi dừng
 		local k = math.clamp(troi / 0.3, 0, 1)
 		k = 1 - (1 - k) ^ 3
-		local kc = 12 - (12 - (if m.noi then 5.6 else 4.6)) * k
+		local kc = 12 - (12 - (if m.noi then 4.6 else 3.9)) * k
 		local hg = xoayY(f, ben * 14 + lech)
-		return CFrame.lookAt(h + hg * kc + Vector3.new(0, 0.3, 0) + len, h + Vector3.new(0, nhinLen * 0.8, 0))
+		return CFrame.lookAt(h + hg * kc + Vector3.new(0, -0.4, 0) + len, h + Vector3.new(0, nhinLen * 0.8, 0))
 	elseif loai == "sau" then
 		local sau = xoayY(-f, lech)
-		return CFrame.lookAt(r + sau * 8.5 + Vector3.new(0, 2.8, 0) + xoayY(f, 90) * ben * 1.2 + len, r + f * 6 + Vector3.new(0, 1, 0))
+		return CFrame.lookAt(r + sau * 6 + Vector3.new(0, 1.5, 0) + xoayY(f, 90) * ben * 1.3 + len, r + f * 8 + Vector3.new(0, 1.2, 0))
 	elseif loai == "truoc" then
-		local pos = r + xoayY(f, ben * 16 + lech) * 7.5
+		local pos = r + xoayY(f, ben * 12 + lech) * 6.5
 		pos = Vector3.new(pos.X, r.Y - a.caoGoc + 1.2, pos.Z) + len
 		return CFrame.lookAt(pos, h + Vector3.new(0, 0.3, 0))
 	elseif loai == "ben" then
@@ -348,7 +419,7 @@ local function canThay(m, cam: Vector3?): ({ Vector3 }, { Instance })
 	local bo: { Instance } = {}
 	local diem: { Vector3 } = {}
 	if m.loai == "toan" or m.loai == "toanthap" then
-		for _, b in coMat() do
+		for _, b in nhomQuanh(m.a) do
 			boQua(bo, b)
 			table.insert(diem, b.head.Position)
 		end
@@ -357,6 +428,15 @@ local function canThay(m, cam: Vector3?): ({ Vector3 }, { Instance })
 	end
 	local a = m.a
 	boQua(bo, a)
+	if m.loai == "lung" then
+		if m.b and m.b.model.Parent then
+			boQua(bo, m.b)
+			for _, p in diemNguoi(m.b, cam) do
+				table.insert(diem, p)
+			end
+		end
+		return diem, bo
+	end
 	for _, p in diemNguoi(a, cam) do
 		table.insert(diem, p)
 	end
@@ -393,11 +473,22 @@ function M.tinhCam(m): CFrame?
 				end
 			end
 			-- điểm phạt: mỗi điểm bị che rất nặng; lệch xa góc gốc / nâng máy cao thì phạt nhẹ
-			return soChe(cf, diem, bo) * 100 + math.abs(t[1]) / 30 + t[2] / 2.2
+			local p = soChe(cf, diem, bo) * 100 + math.abs(t[1]) / 30 + t[2] / 2.2
+			-- người khác (không phải người được quay / người cố ý đứng trước máy) lấp ló sát ống kính cũng tính là chắn
+			local boK = bo
+			local dich = if toan then tamCoMat(m.a) + Vector3.new(0, 1, 0)
+				elseif m.loai == "lung" and m.b and m.b.model.Parent then m.b.head.Position else a.head.Position
+			p += chanKhung(cf, (dich - cf.Position).Magnitude, boK) * 40
+			if m.loai == "quavai" and nguoiCheMat(cf.Position, m.b, a) then
+				p += 100
+			elseif m.loai == "lung" and nguoiCheMat(cf.Position, a, m.b) then
+				p += 100
+			end
+			return p
 		end
 		local dangDung = m.ne or THU_NE[1]
 		local diemHT = cham(dangDung)
-		if diemHT >= 100 then
+		if diemHT >= 75 then
 			-- đang bị che: chọn góc né tốt nhất
 			local tot, totDiem = dangDung, diemHT
 			for _, t in THU_NE do
@@ -435,14 +526,14 @@ function M.tinhCam(m): CFrame?
 		return nil
 	end
 	cf = chuaKhoang(cf, m)
-	return C.neVatCan(cf, if toan then tamCoMat() + Vector3.new(0, 1, 0) else a.head.Position)
+	return C.neVatCan(cf, if toan then tamCoMat(m.a) + Vector3.new(0, 1, 0) else a.head.Position)
 end
 
 function M.fov(m): number
 	local f = FOV[m.loai] or 60
 	if m.loai == "lao" then
 		local k = math.clamp((os.clock() - (m.t0 or 0)) / 0.3, 0, 1)
-		f = 72 - (72 - f) * k
+		f = 78 - (78 - f) * k
 	end
 	return f
 end
@@ -486,21 +577,35 @@ local function suot(f: GuiObject, t: number)
 	end)
 end
 
--- tia tốc độ đỏ/trắng chạy quanh mép khung
+-- tia tốc độ / VỆT TỎA quanh mép khung (kiểu kênh lớn: sau mặt nhân vật lúc cảm xúc mạnh)
+-- bảng màu theo cảm xúc: mỗi bảng 3 màu xoay vòng
+local BANG_TIA = {
+	do_ = { Color3.fromRGB(235, 30, 30), Color3.fromRGB(255, 120, 40), Color3.new(1, 1, 1) },
+	vang = { Color3.fromRGB(255, 214, 40), Color3.fromRGB(255, 140, 30), Color3.new(1, 1, 1) },
+	tim = { Color3.fromRGB(170, 70, 255), Color3.fromRGB(255, 214, 40), Color3.fromRGB(255, 90, 170) },
+	xanh = { Color3.new(1, 1, 1), Color3.fromRGB(90, 190, 255), Color3.fromRGB(255, 230, 90) },
+}
 local tocDoDen = 0
-function M.tocDo(tg: number)
+function M.tocDo(tg: number, bang: string?)
 	tocDoDen = math.max(tocDoDen, os.clock() + tg)
-	if manHinh():FindFirstChild("TocDo") then
-		return
+	local cu = manHinh():FindFirstChild("TocDo")
+	if cu then
+		if bang and cu:GetAttribute("Bang") ~= bang then
+			cu:Destroy() -- đổi cảm xúc: thay bảng màu
+		else
+			return
+		end
 	end
 	local f = khung("TocDo")
+	f:SetAttribute("Bang", bang or "do_")
+	local mauBang = BANG_TIA[bang or "do_"] or BANG_TIA.do_
 	local tia = {}
 	for i = 1, 30 do
 		-- mỗi tia là 4 đoạn mỏng dần: đầu ngoài (mép màn hình) to, nhọn dần vào giữa
 		local l = Instance.new("Frame")
 		l.BackgroundTransparency = 1
 		l.AnchorPoint = Vector2.new(0.5, 0.5)
-		local mau = if i % 4 == 0 then Color3.new(1, 1, 1) elseif i % 4 == 2 then Color3.fromRGB(255, 120, 40) else Color3.fromRGB(235, 30, 30)
+		local mau = if i % 4 == 0 then mauBang[3] elseif i % 4 == 2 then mauBang[2] else mauBang[1]
 		for k, day in { 1, 0.7, 0.42, 0.18 } do
 			local d = Instance.new("Frame")
 			d.BorderSizePixel = 0
@@ -520,8 +625,9 @@ function M.tocDo(tg: number)
 			local R = vs.Magnitude / 2
 			for i, l in tia do
 				local goc = (i / #tia) * math.pi * 2 + math.random() * 0.15
-				local dai = R * (0.22 + math.random() * 0.3)
-				local day = math.min(vs.X, vs.Y) * (0.014 + math.random() * 0.026)
+				-- vệt tỏa theo cảm xúc (có bảng màu): tia dày, đậm như video kênh lớn; tia tốc độ thường mảnh hơn
+				local dai = R * (if bang then 0.3 + math.random() * 0.3 else 0.22 + math.random() * 0.3)
+				local day = math.min(vs.X, vs.Y) * (if bang then 0.03 + math.random() * 0.05 else 0.014 + math.random() * 0.026)
 				local dir = Vector2.new(math.cos(goc), math.sin(goc))
 				local p = tam + dir * (R - dai / 2 + 4)
 				l.Size = UDim2.fromOffset(dai, day)
@@ -859,8 +965,43 @@ end
 ---------------------------------------------------------------- màu phim
 local mauRuc: ColorCorrectionEffect? = nil
 local sangRuc: BloomEffect? = nil
+local nenMo: DepthOfFieldEffect? = nil
+local hienTai: any = nil
+-- LÀM MỜ HẬU CẢNH như video kênh lớn: máy cận thì nền nhòe, nhân vật nổi bật; toàn cảnh thì nét hết
+local CAN = { sat = true, lao = true, can2 = true, quavai = true, thap = true, nghieng = true, tren = true, trung = true, doi = true }
+local function capNhatNenMo()
+	local d = nenMo
+	if not d then
+		return
+	end
+	local m = hienTai
+	local a = m and m.a
+	if not (a and a.head and a.head.Parent) then
+		d.FarIntensity = 0
+		return
+	end
+	if m.loai == "lung" and m.b and m.b.head and m.b.head.Parent then
+		a = m.b
+	end
+	local kc = (camera.CFrame.Position - a.head.Position).Magnitude
+	d.FocusDistance = kc
+	d.InFocusRadius = math.clamp(kc * 0.25, 2, 10)
+	local muc = if m.loai == "lung" then 0.12 elseif CAN[m.loai] then (if kc < 9 then 0.75 elseif kc < 16 then 0.5 else 0.2) else 0.06
+	d.FarIntensity += (muc - d.FarIntensity) * 0.2
+end
 function M.batDau()
 	manHinh()
+	if not nenMo then
+		local d = Instance.new("DepthOfFieldEffect")
+		d.Name = "NenMo"
+		d.NearIntensity = 0
+		d.FarIntensity = 0
+		d.Parent = Lighting
+		nenMo = d
+		RunService.RenderStepped:Connect(function()
+			pcall(capNhatNenMo)
+		end)
+	end
 	if not mauRuc then
 		local cc = Instance.new("ColorCorrectionEffect")
 		cc.Name = "MauRuc"
@@ -885,9 +1026,10 @@ function M.vaoCanh()
 		return
 	end
 	local dem = Lighting.ClockTime < 6 or Lighting.ClockTime > 19
-	mauRuc.Saturation = if dem then 0.12 else 0.32
-	mauRuc.Contrast = if dem then 0.05 else 0.1
-	mauRuc.Brightness = if dem then 0 else 0.03
+	-- màu rực như video kênh lớn (cỏ xanh chói, trời xanh đậm, áo quần nổi bật)
+	mauRuc.Saturation = if dem then 0.2 else 0.5
+	mauRuc.Contrast = if dem then 0.08 else 0.16
+	mauRuc.Brightness = if dem then 0 else 0.04
 	mauRuc.TintColor = Color3.new(1, 1, 1)
 end
 local function nhuom(mau: Color3, tg: number)
@@ -902,7 +1044,7 @@ local function nhuom(mau: Color3, tg: number)
 end
 
 ---------------------------------------------------------------- đạo diễn tự động
-local hienTai: any = nil
+-- (hienTai khai báo ở phần màu phim: làm mờ hậu cảnh cần biết máy đang quay ai)
 local truoc: any = nil
 local lanCat = 0
 local soCanCanh = 0
@@ -967,6 +1109,8 @@ local function cat(m)
 		m.ben = -(hienTai.ben or 1)
 	end
 	giuTruc(m)
+	print(string.format("[GOC] %s | %s | %s", tostring(m.loai), if m.a then tostring(m.a.ten or m.a.model.Name) else "-",
+		if m.b then tostring(m.b.ten or m.b.model.Name) else "-"))
 	truoc = hienTai
 	hienTai = m
 	lanCat = os.clock()
@@ -1054,13 +1198,14 @@ end
 
 local GOC_THEO = {
 	gian = { "lao", "thap", "nghieng" }, soc = { "lao", "sat" }, mung = { "thap", "trung", "sat" },
-	danh = { "doi", "thap", "trung" }, nga = { "thap", "trung" }, nhanh = { "sau", "truoc", "ben", "toanthap" },
-	di = { "truoc", "ben", "sau", "trung" }, hoi = { "sat", "can2" }, chi = { "quavai", "doi", "trung" },
-	buon = { "tren", "sat" }, cuoi = { "sat", "thap" }, nhin = { "quavai", "doi", "can2" }, khac = { "trung", "can2", "thap", "nghieng" },
+	danh = { "doi", "thap", "trung", "lung" }, nga = { "thap", "trung" }, nhanh = { "sau", "truoc", "ben", "toanthap" },
+	di = { "truoc", "sau", "lung", "ben", "trung" }, hoi = { "sat", "can2" }, chi = { "lung", "quavai", "doi", "trung" },
+	buon = { "tren", "sat" }, cuoi = { "sat", "thap", "nghieng" }, nhin = { "lung", "quavai", "doi", "can2" },
+	khac = { "trung", "can2", "thap", "nghieng" },
 	-- cảm xúc lời thoại
 	tucgian = { "lao", "thap", "nghieng" }, ngacnhien = { "lao", "sat" }, sohai = { "lao", "sat", "tren" },
 	vui = { "thap", "can2", "sat" }, buonthoai = { "tren", "sat" }, khoc = { "tren", "sat" }, nhamhiem = { "nghieng", "thap" },
-	tim = { "sat", "can2" }, thoai = { "can2", "quavai", "doi", "sat", "quavai", "doi", "thap" },
+	tim = { "sat", "can2" }, thoai = { "can2", "quavai", "lung", "sat", "quavai", "can2", "thap", "doi" },
 }
 
 local function hieuUngHanhDong(loai: string, a, b)
@@ -1094,14 +1239,22 @@ local function hieuUngHanhDong(loai: string, a, b)
 	end
 end
 
+-- cảm xúc lời thoại -> vệt tỏa màu sau nhân vật (chỉ khi máy đang cận, như kênh lớn)
+local TIA_CX = { vui = "vang", cuoi = "vang", mung = "vang", tim = "tim", quyettam = "tim", tuman = "tim",
+	nhamhiem = "tim", ngacnhien = "xanh", sohai = "xanh", tucgian = "do_" }
 local function hieuUngThoai(cx: string?, a)
+	local cxRieng = cx
 	cx = gocCx(cx)
+	local bang = TIA_CX[cx or ""] or TIA_CX[cxRieng or ""]
+	if bang and hienTai and CAN[hienTai.loai] and RNG:NextNumber() < 0.7 then
+		M.tocDo(1.1, bang)
+	end
 	if cx == "tucgian" then
 		M.lua(1.6)
 		nhuom(Color3.fromRGB(255, 215, 200), 1.4)
 	elseif cx == "ngacnhien" then
 		M.dauDau(a, "!!!", Color3.fromRGB(255, 225, 40))
-		M.tocDo(0.5)
+		M.tocDo(0.5, "xanh")
 	elseif cx == "sohai" then
 		M.dauDau(a, "!!!", Color3.fromRGB(255, 225, 40))
 		M.vienDo(1.2)
@@ -1118,7 +1271,7 @@ local LENH_GOC = {
 	{ "^qua vai (.+)$", "quavai" }, { "^nghieng (.+)$", "nghieng" }, { "^lao vao (.+)$", "lao" }, { "^zoom (.+)$", "lao" },
 	{ "^sau lung (.+)$", "sau" }, { "^duoi theo (.+)$", "sau" }, { "^truoc mat (.+)$", "truoc" }, { "^ben canh (.+)$", "ben" },
 	{ "^tren cao (.+)$", "tren" }, { "^trung (.+)$", "trung" }, { "^ca nguoi (.+)$", "trung" },
-	{ "^hai nguoi (.+)$", "doi" }, { "^doi thoai (.+)$", "doi" },
+	{ "^hai nguoi (.+)$", "doi" }, { "^doi thoai (.+)$", "doi" }, { "^nhin theo (.+)$", "lung" }, { "^sau vai (.+)$", "lung" },
 }
 local function docCamera(k: string): any
 	for _, x in LENH_GOC do
@@ -1173,7 +1326,7 @@ function M.lenhCamera(k: string): boolean
 	if g and g.loai and (g.a or g.loai == "toanthap") then
 		-- góc máy đặc biệt viết thẳng trong kịch bản: cắt ngay
 		local loaiG = g.loai
-		local bG = if loaiG == "quavai" or loaiG == "doi" then canNhat(g.a) else nil
+		local bG = if loaiG == "quavai" or loaiG == "doi" or loaiG == "lung" then canNhat(g.a) else nil
 		if loaiG == "doi" and not bG then
 			loaiG = "trung"
 		end
@@ -1323,7 +1476,7 @@ function M.nhom(g: { any }): boolean
 			local moi: any
 			if noi and nghe and lan % 2 == 1 then
 				-- cảnh phản ứng của người nghe (qua vai người nói hoặc cận mặt)
-				local l2 = chon({ "quavai", "doi", "can2", "sat" }, nghe, a)
+				local l2 = chon({ "quavai", "lung", "can2", "sat" }, nghe, a)
 				moi = { loai = l2, a = nghe, b = a }
 			elseif loaiHD == "nhanh" or loaiHD == "di" then
 				moi = { loai = chon(GOC_THEO[loaiHD], a, b), a = a, b = b }

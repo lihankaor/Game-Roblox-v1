@@ -645,8 +645,26 @@ local function tieuDe(chu: string)
 	local td = manHinh:FindFirstChild("TieuDe") :: TextLabel
 	local s = td:FindFirstChildOfClass("UIStroke") :: UIStroke
 	td.Text = chu
-	td.Size = UDim2.fromScale(0.5, 0.09)
-	tween(td, { TextTransparency = 0, Size = UDim2.fromScale(0.85, 0.18) }, 0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	-- chữ tiêu đề kiểu kênh lớn: to, vàng chuyển cam, viền đậm, bật vào hơi nghiêng, vệt tỏa phía sau.
+	-- Bề ngang tính theo khung 16:9 ở giữa (video cắt hai bên cửa sổ Studio) nên chữ không bị mất chữ ở mép.
+	local vs = workspace.CurrentCamera.ViewportSize
+	local rong = math.min(vs.X, vs.Y * 16 / 9) * 0.8
+	local cao = math.min(vs.Y * 0.26, rong * 0.3)
+	if not td:FindFirstChildOfClass("UIGradient") then
+		local gr = Instance.new("UIGradient")
+		gr.Color = ColorSequence.new(Color3.fromRGB(255, 240, 90), Color3.fromRGB(255, 140, 20))
+		gr.Rotation = 90
+		gr.Parent = td
+		td.TextColor3 = Color3.new(1, 1, 1)
+		s.Color = Color3.fromRGB(40, 20, 60)
+	end
+	s.Thickness = math.max(4, cao * 0.06)
+	td.Size = UDim2.fromOffset(rong * 0.45, cao * 0.45)
+	td.Rotation = -6
+	if not SB and DienAnh.tocDo then
+		pcall(DienAnh.tocDo, 2.2, "vang")
+	end
+	tween(td, { TextTransparency = 0, Size = UDim2.fromOffset(rong, cao), Rotation = -3 }, 0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 	tween(s, { Transparency = 0 }, 0.45)
 	if SB then
 		task.wait(0.5)
@@ -666,10 +684,139 @@ end
 ---------------------------------------------------------------- lời thoại
 local T0 = os.clock()
 local thoiLuong: { [any]: number } = {} -- độ dài file giọng của từng câu (do tool lồng tiếng tạo)
+-- NGƯỜI NGHE cũng có mặt riêng (như kênh Zoomy): ai đang nói thì những người đứng gần MỖI NGƯỜI 1 biểu cảm
+-- phản ứng khác nhau, theo cảm xúc người nói + nội dung câu (bị gọi tên, câu hỏi, từ khoá thắng/thua/bị bắt...).
+-- Mặt do kịch bản ra lệnh riêng ("Max: mặt sợ") được giữ, không bị phản ứng đè.
+local PU_NHOM = {
+	vui = { "cuoi", "vui", "cuoitoe", "matsao", "nhaymat" },
+	ranh = { "nghingo", "tucgian", "khinhbi", "nhannho", "ngacnhien" },
+	buon = { "buon", "sohai", "ngacnhien", "chan" },
+	gian = { "sohai", "soc", "boiroi", "nhannho", "ngacnhien" },
+	quyettam = { "quyettam", "matsao", "vui", "nghingo" },
+	so = { "ngacnhien", "sohai", "boiroi", "hoangloan" },
+	thuong = { "nghingo", "ngongac", "vui", "ngacnhien" },
+	hoi = { "nghingo", "boiroi", "ngongac", "ngacnhien" },
+}
+-- câu nói thẳng vào mình (có tên mình trong câu)
+local PU_GOI_TEN = {
+	vui = { "xauho", "cuoitoe", "vui" },
+	ranh = { "tucgian", "nhannho", "giandien" },
+	buon = { "buon", "ngacnhien" },
+	gian = { "hoangloan", "soc", "sohai" },
+	quyettam = { "quyettam", "matsao", "ngacnhien" },
+	so = { "sohai", "boiroi", "ngacnhien" },
+	thuong = { "ngacnhien", "nghingo", "vui" },
+	hoi = { "nghingo", "boiroi", "ngongac" },
+}
+-- từ khoá trong câu -> phản ứng ưu tiên (đặt lên đầu danh sách chọn)
+local PU_TU_KHOA = {
+	{ "buon cuoi", "cuoilan" }, { "nhay ga", "cuoilan" }, { "hai qua", "cuoilan" },
+	{ "thang", "matsao" }, { "vuong mien", "matsao" }, { "phan thuong", "matsao" },
+	{ "thua", "soc" }, { "bi bat", "soc" }, { "chet", "hoangloan" }, { "cuu", "hoangloan" },
+	{ "kia", "ngacnhien" }, { "nhin", "ngacnhien" }, { "that sao", "ngacnhien" },
+	{ "do ga", "tucgian" }, { "ngoc", "tucgian" }, { "an gian", "tucgian" },
+}
+local function nhomCx(k: string?, cau: string): string
+	local hoi = string.find(cau, "?", 1, true) ~= nil
+	if not k then
+		return if hoi then "hoi" else "thuong"
+	end
+	if k == "quyettam" then
+		return "quyettam"
+	end
+	local g = KhuonMat.goc(k) or k
+	if g == "vui" or g == "cuoi" or g == "tim" then
+		return "vui"
+	elseif g == "nhamhiem" then
+		return "ranh"
+	elseif g == "buon" or g == "khoc" then
+		return "buon"
+	elseif g == "tucgian" then
+		return "gian"
+	elseif g == "sohai" or g == "ngacnhien" then
+		return "so"
+	end
+	return if hoi then "hoi" else "thuong"
+end
+local function phanUngNghe(a: DienVien, loi: string, chiSo: number)
+	if SB then
+		return
+	end
+	local kNoi = a.head:GetAttribute("BieuCamRieng")
+	local cau = khongDau(loi)
+	local nhom = nhomCx(if type(kNoi) == "string" then kNoi else nil, loi)
+	local uuTien: { string } = {}
+	for _, tk in PU_TU_KHOA do
+		if string.find(cau, tk[1], 1, true) and not table.find(uuTien, tk[2]) then
+			table.insert(uuTien, tk[2])
+		end
+	end
+	-- người nghe: đứng gần người nói, xếp theo khoảng cách
+	local ds = {}
+	for _, b in danhSach do
+		if b ~= a and b.model.Parent and b.head.Parent then
+			local d = (b.head.Position - a.head.Position).Magnitude
+			if d < 60 then
+				table.insert(ds, { b = b, d = d })
+			end
+		end
+	end
+	table.sort(ds, function(x, y)
+		return x.d < y.d
+	end)
+	local daDung: { [string]: boolean } = {}
+	if type(kNoi) == "string" then
+		daDung[kNoi] = true -- người nghe không "nhại" y hệt mặt người nói
+	end
+	for i, x in ds do
+		local b = x.b
+		local lenh = b.head:GetAttribute("MatLenhLuc")
+		local dangNoiB = b.head:GetAttribute("NoiLuc")
+		local boQua = (typeof(lenh) == "number" and os.clock() - lenh < 8)
+			or (typeof(dangNoiB) == "number" and os.clock() - dangNoiB < 0.5)
+		if not boQua then
+			local goiTen = string.find(cau, khongDau(b.ten), 1, true) ~= nil
+			local chon: { string } = {}
+			for _, k in uuTien do
+				table.insert(chon, k)
+			end
+			for _, k in (if goiTen then PU_GOI_TEN[nhom] else PU_NHOM[nhom]) or PU_NHOM.thuong do
+				if not table.find(chon, k) then
+					table.insert(chon, k)
+				end
+			end
+			-- mỗi người 1 mặt khác nhau: xoay vòng theo thứ tự người nghe + số câu, bỏ mặt người khác đã lấy
+			local bd = (chiSo + i - 1) % #chon
+			local k = chon[1]
+			for j = 0, #chon - 1 do
+				local thu = chon[((bd + j) % #chon) + 1]
+				if not daDung[thu] then
+					k = thu
+					break
+				end
+			end
+			if i <= #uuTien and not daDung[uuTien[i]] then
+				k = uuTien[i] -- từ khoá nội dung thắng: người gần nhất phản ứng theo nội dung trước
+			end
+			daDung[k] = true
+			-- phản ứng trễ 1 nhịp sau khi người kia mở lời (tự nhiên như đang nghe rồi mới đổi mặt)
+			task.delay(0.3 + (i - 1) * 0.18, function()
+				local l2 = b.head:GetAttribute("MatLenhLuc")
+				local n2 = b.head:GetAttribute("NoiLuc")
+				if (typeof(l2) == "number" and os.clock() - l2 < 8) or (typeof(n2) == "number" and os.clock() - n2 < 0.3) then
+					return
+				end
+				pcall(KhuonMat.dat, b.head, k)
+			end)
+		end
+	end
+end
+
 local function noi(a: DienVien, cx: string?, loi: string, chiSo: number)
 	if cx then
 		KhuonMat.dat(a.head, cx)
 	end
+	pcall(phanUngNghe, a, loi, chiSo)
 	local bb = a.head:FindFirstChild("BongThoai") :: BillboardGui?
 	if not bb then
 		local moi = Instance.new("BillboardGui")
@@ -752,7 +899,27 @@ local function noi(a: DienVien, cx: string?, loi: string, chiSo: number)
 	end
 	local batDau = os.clock()
 	local dangNoi = true
+	-- nhép miệng THEO GIỌNG THẬT: tool đo độ to file giọng -> chuỗi mức miệng (1 ngậm..4 rộng) mỗi 1/fps giây.
+	-- Miệng mở đúng lúc phát âm, khép lúc ngắt hơi, khớp với tiếng trong video. Không có thì nhép đều như cũ.
+	local tlAny = thoiLuong :: any
+	local nhepDs = type(tlAny.nhep) == "table" and tlAny.nhep or nil
+	local nhep = nhepDs and (nhepDs[chiSo] or nhepDs[tostring(chiSo)])
+	local nhepFps = tonumber(tlAny.nhep_fps) or 15
 	task.spawn(function()
+		if type(nhep) == "string" and #nhep > 0 and KhuonMat.nhep then
+			local truoc = 0
+			while dangNoi do
+				local i = math.floor((os.clock() - batDau) * nhepFps) + 1
+				local m = tonumber(string.sub(nhep, i, i)) or 1
+				if m ~= truoc then
+					KhuonMat.nhep(a.head, m)
+					truoc = m
+				end
+				task.wait()
+			end
+			KhuonMat.nhep(a.head, 1)
+			return
+		end
 		local mo = false
 		while dangNoi do
 			mo = not mo
@@ -971,11 +1138,22 @@ local function diChuyen(a: DienVien, chan: Vector3, toc: number, anim: string)
 	local s, v = 0, 0
 	;(a :: any)._dangDi = true
 	local lech = Vector3.zero -- dạt ngang để không chạy xuyên người khác (song song, đứng chắn đường)
+	-- CẮT NHẢY như video kênh lớn: không để người xem nhìn một nhân vật đi bộ dài. Quãng đi quá ~3 giây thì
+	-- đi 1,2 giây rồi cắt máy, nhân vật đã ở gần đích (còn ~1,2 giây cuối để tới nơi).
+	local tDi, daNhay = 0, false
+	local nhayDuoc = not SB and not (a :: any).trenXe and L / math.max(toc, 1) > 3
 	while s < L - 0.01 do
 		local dt = math.min(RunService.Heartbeat:Wait(), 0.1)
 		local vMax = math.min(toc, math.sqrt(2 * phanh * (L - s)) + 1)
 		v = if v < vMax then math.min(vMax, v + tangToc * dt) else vMax
 		s = math.min(L, s + v * dt)
+		tDi += dt
+		if nhayDuoc and not daNhay and tDi > 1.2 and L - s > toc * 1.8 then
+			daNhay = true
+			s = L - toc * 1.2
+			snap = true
+			print(string.format("[PHIM] CAT NHAY | %s | quãng %.0f stud", a.ten, L))
+		end
 		local pos = viTri(s)
 		do
 			local ngang = Vector3.new(-huong.Z, 0, huong.X)
@@ -1828,6 +2006,7 @@ local function thucHien0(a: DienVien, goc: string)
 	end
 	if k:match("^cuoi lon") or k:match("^cuoi to") then
 		KhuonMat.dat(a.head, "cuoi")
+		a.head:SetAttribute("MatLenhLuc", os.clock())
 		task.spawn(function()
 			for i = 1, 3 do
 				chuBay(a.head.Position + Vector3.new(math.random(-20, 20) / 10, 1 + i * 0.6, 0), "HA HA", Color3.fromRGB(230, 30, 30), 160)
@@ -1851,6 +2030,7 @@ local function thucHien0(a: DienVien, goc: string)
 	r = k:match("^mat (.+)$") or k:match("^bieu cam (.+)$")
 	if r then
 		KhuonMat.dat(a.head, camXuc(r) or "binhthuong")
+		a.head:SetAttribute("MatLenhLuc", os.clock()) -- kịch bản ra lệnh mặt riêng: phản ứng nghe không đè
 		task.wait(0.3)
 		return
 	end
@@ -2294,15 +2474,18 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 		nen(a, "idle")
 	end
 	local ds = phanTich(vanBan)
-	-- QUAY TỪNG CẢNH: tool (qua plugin) đặt workspace.PhimHuyen_ChiDong = "a-b" -> chỉ diễn các dòng a..b-1.
+	-- QUAY TỪNG CẢNH / TỪNG SHOT: tool (qua plugin) đặt workspace.PhimHuyen_ChiDong = "a-b" -> chỉ diễn các dòng
+	-- a..b-1. Dạng "a-b@c" (quay một shot giữa cảnh): các dòng c..a-1 của cảnh được DÀN SẴN trong màn đen (chỗ đứng,
+	-- vắng mặt, biểu cảm, hướng nhìn, đi/chạy tới đích) để shot mở ra đúng như lúc quay liền cả cảnh.
 	-- Bối cảnh mở đầu = bối cảnh đang dùng tại dòng a (lệnh chuyển bối cảnh cuối cùng phía trên), số câu thoại
 	-- giữ nguyên như cả phim để tool khớp đúng file giọng đọc.
+	local danSan: { Lenh } = {}
 	do
 		local chi = workspace:GetAttribute("PhimHuyen_ChiDong")
-		local a, b = nil, nil
+		local a, b, c = nil, nil, nil
 		if type(chi) == "string" then
-			a, b = chi:match("^(%d+)%-(%d+)$")
-			a, b = tonumber(a), tonumber(b)
+			a, b, c = chi:match("^(%d+)%-(%d+)@?(%d*)$")
+			a, b, c = tonumber(a), tonumber(b), tonumber(c)
 		end
 		if a and b then
 			local bc = canhDau
@@ -2311,6 +2494,9 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 				if l.dong < a then
 					if l.loai == "boicanh" then
 						bc = l.noiDung
+						table.clear(danSan) -- dàn cảnh trước lần đổi bối cảnh này không còn giá trị
+					elseif c and l.dong >= c then
+						table.insert(danSan, l)
 					end
 				elseif l.dong < b then
 					table.insert(loc, l)
@@ -2323,10 +2509,16 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 			end
 			ds = loc
 			canhDau = bc
-			print(string.format("[PHIM] CHI CANH | %d-%d | %d lenh", a, b, #ds))
+			print(string.format("[PHIM] CHI CANH | %d-%d | %d lenh | dan san %d", a, b, #ds, #danSan))
 		end
 	end
 	-- chỉ những nhân vật có trong kịch bản mới được tính vào khung toàn cảnh
+	-- (quay một shot: cả người đã có mặt từ các shot trước của cảnh, dù shot này họ không nói gì)
+	for _, l in danSan do
+		if l.ai then
+			l.ai.coMat = true
+		end
+	end
 	for _, l in ds do
 		if l.ai then
 			l.ai.coMat = true
@@ -2342,6 +2534,26 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 	dongHoPhim = os.clock()
 	if canhDau then
 		vaoCanh(canhDau)
+	end
+	-- quay một shot giữa cảnh: dàn lại trạng thái các shot trước (không diễn, không tiếng) trong màn đen
+	if #danSan > 0 then
+		dangDanTruoc = true
+		for _, l in danSan do
+			local k = if l.loai == "hanhdong" then khongDau(l.noiDung) else ""
+			if laDanCanh(l) or k:match("^mat ") or k:match("^bieu cam ") or k:match("^nhin ") or k:match("^quay ve ") then
+				local ok, err = pcall(chayLenh, l)
+				if not ok then
+					warn("[PHIM] Lỗi dàn sẵn ở dòng " .. l.dong .. ": " .. tostring(err))
+				end
+			elseif l.ai and k ~= "" then
+				local r = k:match("^chay toi (.+)$") or k:match("^chay den (.+)$") or k:match("^chay ve (.+)$")
+					or k:match("^di toi (.+)$") or k:match("^di den (.+)$") or k:match("^di ve (.+)$")
+				if r then
+					pcall(thucHien, l.ai, "dung o " .. r)
+				end
+			end
+		end
+		dangDanTruoc = false
 	end
 	-- dàn cảnh 1 trước khi màn đen mở: nhân vật đã đứng sẵn đúng chỗ khi phim bắt đầu
 	dangDanTruoc = true
@@ -2407,8 +2619,35 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 				end
 				local d = (a.head.Position - cam.CFrame.Position).Magnitude
 				local spp = 2 * d * tanF / vh -- stud trên mỗi điểm ảnh ở khoảng cách đầu
-				local y = x._dinhDau + 0.15 + (bb.Size.Y.Offset * 0.5 + 6) * spp
-				bb.StudsOffsetWorldSpace = Vector3.new(0, math.clamp(y, 1, 7), 0)
+				local y = math.clamp(x._dinhDau + 0.15 + (bb.Size.Y.Offset * 0.5 + 6) * spp, 1, 7)
+				-- 2026-12-23: máy thấp / qua vai -> đầu người nói ở sát mép trên hoặc mép bên khung 16:9 được quay:
+				-- kéo bong bóng vào trong khung (xuống dưới, sang ngang) để chữ không bị cắt
+				local vw = cam.ViewportSize.X
+				local caoKhung = math.min(vh, vw * 9 / 16)
+				local rongKhung = math.min(vw, vh * 16 / 9)
+				local tren, trai = (vh - caoKhung) / 2, (vw - rongKhung) / 2
+				local dx = 0
+				local sp, truoc = cam:WorldToViewportPoint(a.head.Position + Vector3.new(0, y, 0))
+				if truoc then
+					local nuaCao, nuaRong = bb.Size.Y.Offset * 0.5, bb.Size.X.Offset * 0.5
+					-- hạ dần tới khi mép trên bong bóng nằm trong khung (đầu người nói có thể ở ngoài khung phía trên)
+					for _ = 1, 80 do
+						if sp.Y - nuaCao >= tren + 26 or y <= -16 then
+							break
+						end
+						y -= 0.25
+						sp = cam:WorldToViewportPoint(a.head.Position + Vector3.new(0, y, 0))
+					end
+					local traiThieu = (trai + 10) - (sp.X - nuaRong)
+					local phaiThua = (sp.X + nuaRong) - (trai + rongKhung - 10)
+					if traiThieu > 0 then
+						dx = traiThieu * spp
+					elseif phaiThua > 0 then
+						dx = -phaiThua * spp
+					end
+				end
+				bb.StudsOffsetWorldSpace = Vector3.new(0, y, 0)
+				bb.StudsOffset = Vector3.new(dx, 0, 0)
 			end
 		end
 	end)
