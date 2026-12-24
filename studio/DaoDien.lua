@@ -461,6 +461,7 @@ local function datCam(m: CheDo)
 end
 
 local theoDau: { [Instance]: DienVien } = {}
+local cheDoVat: { [Instance]: string } = {} -- "tay" khi đang quay cận tay (D4), còn lại "dau"
 -- 2026-12-15: đồ đang cầm chỉ theo người trong phân cảnh đó; sang CUT / bối cảnh khác thì trả về chỗ cũ, bật lại đèn
 local viTriGocVat: { [Instance]: CFrame } = {}
 local function traDoVat()
@@ -531,6 +532,26 @@ local function vongLapCamera(dt: number)
 		end
 		local goc = if laPart then (vat :: BasePart).CFrame else (vat :: Model):GetPivot()
 		local lechTam = goc:ToObjectSpace(cfHop) -- tâm hộp so với pivot (Model có pivot lệch tâm)
+		-- D4 (2026-12-24): đang quay CẬN TAY người này và đồ nhỏ (<= 3,5 stud) -> đồ nằm ngay trước hai bàn tay suốt
+		-- cảnh đó; hết cảnh lại đội lên đầu. Đổi chỗ đúng lúc máy cắt cảnh nên đặt thẳng, không bay ngang qua mặt.
+		local tayQuay = DienAnh.tayDangQuay and DienAnh.tayDangQuay()
+		local laTay = tayQuay == a and DienAnh.banTay ~= nil and math.max(co.X, co.Y, co.Z) <= 3.5
+		local doiCho = (cheDoVat[vat] == "tay") ~= laTay
+		cheDoVat[vat] = if laTay then "tay" else "dau"
+		if laTay then
+			local lvT = phang(a.root.CFrame.LookVector)
+			local fT = if lvT.Magnitude > 0.01 then lvT.Unit else Vector3.new(0, 0, 1)
+			local yawT = CFrame.lookAt(Vector3.zero, fT)
+			local tamT = DienAnh.banTay(a) + fT * (math.max(co.X, co.Z) * 0.5 + 0.15)
+			local cfT = (CFrame.new(tamT) * yawT) * lechTam:Inverse()
+			local cfDat = if doiCho then cfT else goc:Lerp(cfT, math.clamp(dt * 18, 0, 1))
+			if laPart then
+				(vat :: BasePart).CFrame = cfDat
+			else
+				(vat :: Model):PivotTo(cfDat)
+			end
+			continue
+		end
 		local cfN, szN = a.model:GetBoundingBox()
 		local dinh = cfN.Position.Y + 0.5 * (math.abs(cfN.RightVector.Y) * szN.X + math.abs(cfN.UpVector.Y) * szN.Y + math.abs(cfN.LookVector.Y) * szN.Z)
 		local caoVat = math.abs(cfHop.RightVector.Y) * co.X + math.abs(cfHop.UpVector.Y) * co.Y + math.abs(cfHop.LookVector.Y) * co.Z
@@ -538,7 +559,7 @@ local function vongLapCamera(dt: number)
 		local yaw = if lv.Magnitude > 0.01 then CFrame.lookAt(Vector3.zero, lv.Unit) else CFrame.new()
 		local tamMoi = Vector3.new(a.head.Position.X, dinh + 0.25 + caoVat / 2, a.head.Position.Z)
 		local cfMoi = (CFrame.new(tamMoi) * yaw) * lechTam:Inverse()
-		local k = math.clamp(dt * 18, 0, 1)
+		local k = if doiCho then 1 else math.clamp(dt * 18, 0, 1)
 		local cf = goc:Lerp(cfMoi, k)
 		-- đang bay lên từ chỗ cũ: không bao giờ để lọt xuống dưới đỉnh đầu khi đã ở ngay trên người
 		local tamSau = (cf * lechTam).Position
@@ -1835,11 +1856,45 @@ if DienAnh.khoiTao then
 		camKhoa = function()
 			return camKhoa or camRieng
 		end,
+		-- tiếng động đúng lúc (tool chèn khi dựng video)
+		sfx = function(loai: string)
+			if not SB then
+				print(string.format("[SFX] %.2f | %s", os.clock() - T0, loai))
+			end
+		end,
+		-- độ dài dự kiến của một nhóm lệnh: giọng đọc dài nhất (+0,4 giây như lúc nói) hoặc lệnh Chờ; chỉ hành động thì nil
+		doDaiNhom = function(g: { any }): number?
+			local t: number? = nil
+			for _, l in g do
+				if l.loai == "thoai" then
+					local gi = thoiLuong[l.chiSo] or thoiLuong[tostring(l.chiSo)]
+					local d = if gi then gi + 0.4 else math.clamp((utf8.len(l.noiDung) or #l.noiDung) * 0.065 + 1.1, 1.8, 9)
+					t = math.max(t or 0, d)
+				elseif l.loai == "cho" then
+					t = math.max(t or 0, tonumber((l.noiDung:gsub(",", "."):match("[%d%.]+"))) or 1)
+				end
+			end
+			return t
+		end,
+		-- đồ nhân vật đang cầm (đội trên đầu)
+		doCam = function(a: any): Instance?
+			for vat, x in theoDau do
+				if x == a then
+					return vat
+				end
+			end
+			return nil
+		end,
+		quayVe = function(a: any, diem: Vector3, tg: number?)
+			quayVe(a, diem, tg)
+		end,
 	})
 end
 
 -- dàn cảnh: "đứng ở" đặt tức thì khi màn đen (CUT) hoặc trước khi phim bắt đầu; cảnh nối tiếp thì đi bộ tới
 local dangDen = false
+local catNgay = false -- C7 cắt cụt: sáng lại tức thì, không mờ dần
+local dangVut = false -- C4 vừa VỤT sang nơi khác: "đứng ở" đặt tức thì như CUT (không đi bộ), tới lệnh diễn đầu tiên thì thôi
 local dangDanTruoc = false
 local function laDanCanh(l: any): boolean
 	if l.loai ~= "hanhdong" then
@@ -1973,7 +2028,7 @@ local function thucHien0(a: DienVien, goc: string)
 		local hx = mocVuaTim and mocVuaTim:GetAttribute("HuongXep")
 		local p = oTrong(a, diem, if typeof(hx) == "Vector3" then hx else nil)
 		p = Vector3.new(p.X, datTai(p), p.Z)
-		if dangDen or dangDanTruoc then
+		if dangDen or dangDanTruoc or dangVut then
 			local xoay = a.root.CFrame - a.root.Position
 			if a.trangThai == "nam" or a.trangThai == "leo" then
 				xoay = CFrame.new()
@@ -2143,7 +2198,20 @@ local function phanTich(vanBan: string): { Lenh }
 			else
 				local sang = kd:match("^#%s*>>>%s*chuyen boi canh%s*:%s*(.-)%s*$") or kd:match("^#%s*boi canh%s*:%s*(.-)%s*$")
 				local cc = kd:match("^#%s*chuyen canh%s*:%s*(.-)%s*$")
-				if sang then
+				-- dựng phim (2026-12-24): "# Hiệu ứng: quay chậm 2 / zoom mặt Max", "# [ĐỒ HỌA] giới thiệu: Max | ..."
+				-- "# [ĐỒ HỌA] thẻ: 3 GIỜ SAU...", "# [ĐỒ HỌA] chia đôi: Duke | Max" (giữ nguyên chữ có dấu để hiện lên hình)
+				local hu = kd:match("^#%s*hieu ung%s*:%s*(.-)%s*$")
+				local dh = kd:match("^#%s*%[%s*do hoa%s*%]%s*(.-)%s*$")
+				local thoGoc = trim((s:match("^[^:]*:(.*)$") or ""))
+				if dh then
+					local khoaDh = trim(dh:match("^([^:]*)") or "")
+					if khoaDh == "gioi thieu" or khoaDh == "the" or khoaDh == "chia doi" then
+						table.insert(ds, { loai = "hieuung", noiDung = khoaDh .. ": " .. thoGoc, cungLuc = false, dong = soDong })
+					end
+				end
+				if hu then
+					table.insert(ds, { loai = "hieuung", noiDung = hu, cungLuc = false, dong = soDong })
+				elseif sang then
 					table.insert(ds, { loai = "boicanh", noiDung = sang, cungLuc = false, dong = soDong })
 				elseif cc then
 					table.insert(ds, { loai = "chuyencanh", noiDung = cc, cungLuc = false, dong = soDong })
@@ -2335,8 +2403,78 @@ local function sfxLenh(l: Lenh)
 		sfx("tieude")
 	elseif l.loai == "chuyencanh" and khongDau(l.noiDung):match("^cut") then
 		sfx("vu")
+	elseif l.loai == "chuyencanh" then
+		local k = khongDau(l.noiDung)
+		if k:match("^vut") then
+			sfx("vu")
+		elseif k:match("^cat cut") or k:match("^cat phut") then
+			sfx("tung")
+		elseif k:match("hoi tuong") then
+			sfx("vuvu")
+		end
+	elseif l.loai == "hieuung" then
+		local k = khongDau(l.noiDung)
+		if k:match("^gioi thieu") then
+			sfx("cach")
+		elseif k:match("^the") then
+			sfx("tictac")
+		elseif k:match("^quay cham") or k:match("^cham lai") then
+			sfx("chamlai")
+		end
 	elseif l.loai == "camera" and khongDau(l.noiDung):match("^rung") then
 		sfx("bum")
+	end
+end
+
+-- hiệu ứng dựng phim (2026-12-24, user duyệt C1 C2 C8 C9 C10): chạy trong máy, máy quay ghi lại luôn
+local function hieuUng(l: Lenh)
+	if SB then
+		return -- storyboard chỉ dàn cảnh
+	end
+	local k = khongDau(l.noiDung)
+	local giaTri = trim(l.noiDung:match("^[^:]*:(.*)$") or "")
+	if k:match("^gioi thieu") then
+		local ten, phu = giaTri:match("^(.-)%s*|%s*(.*)$")
+		ten = trim(ten or giaTri)
+		local a = dienVien[khongDau(ten)]
+		if a and DienAnh.gioiThieu then
+			DienAnh.gioiThieu(a, a.ten or ten, phu)
+		else
+			warn("[PHIM] Giới thiệu: không có nhân vật '" .. ten .. "'")
+		end
+	elseif k:match("^the") then
+		local chu, giay = giaTri:match("^(.-)%s+(%d+[%.,]?%d*)%s*$")
+		local g = if giay then tonumber((giay:gsub(",", "."))) else nil
+		if not (chu and g and g <= 6 and chu ~= "") then
+			chu, g = giaTri, nil
+		end
+		if DienAnh.the and chu ~= "" then
+			DienAnh.the(chu, g)
+		end
+	elseif k:match("^chia doi") then
+		local v = khongDau(giaTri)
+		if v == "" or v:match("^tat") or v:match("^het") or v:match("^off") then
+			if DienAnh.chiaDoiTat then
+				DienAnh.chiaDoiTat()
+			end
+		else
+			local x, y = v:match("^(.-)%s*|%s*(.-)$")
+			local a, b = dienVien[trim(x or "")], dienVien[trim(y or "")]
+			if a and b and DienAnh.chiaDoi then
+				DienAnh.chiaDoi(a, b)
+			else
+				warn("[PHIM] Chia đôi: cần 2 nhân vật, vd 'chia đôi: Duke | Max'")
+			end
+		end
+	elseif k:match("^quay cham") or k:match("^cham lai") then
+		-- quay chậm làm ở bước dựng video (kéo dài đoạn hình, dời tiếng theo): in mốc cho tool
+		local giay = tonumber(k:match("([%d%.]+)") or "2") or 2
+		print(string.format("[HIEU] %.2f | quaycham | %.2f", os.clock() - T0, math.clamp(giay, 0.5, 5)))
+	elseif k:match("^zoom mat") or k:match("^zoom phan ung") then
+		local ten = trim((k:gsub("^zoom mat", ""):gsub("^zoom phan ung", "")))
+		if DienAnh.lenhCamera then
+			pcall(DienAnh.lenhCamera, "zoom mat " .. ten)
+		end
 	end
 end
 
@@ -2372,7 +2510,43 @@ local function chayLenh(l: Lenh)
 		vaoCanh(l.noiDung)
 		dangDen = true
 		task.wait(0.25)
+	elseif l.loai == "hieuung" then
+		hieuUng(l)
 	elseif l.loai == "chuyencanh" then
+		local kcc = khongDau(l.noiDung)
+		-- C4 vụt: máy quét ngang nhòe sang cảnh sau (không màn đen)
+		if kcc:match("^vut") then
+			if not SB and DienAnh.vut then
+				traDoVat()
+				DienAnh.vut()
+				dangVut = true
+			end
+			return
+		end
+		-- C7 cắt cụt: tắt phụt (không mờ dần), im 0,12 giây rồi hiện cảnh sau ngay
+		if kcc:match("^cat cut") or kcc:match("^cat phut") then
+			traDoVat()
+			if not dangDen then
+				local den = manHinh:FindFirstChild("Den") :: Frame
+				den.BackgroundTransparency = 0
+				dangDen = true
+				catNgay = true
+				snap = true
+				task.wait(if SB then 0.05 else 0.12)
+			end
+			return
+		end
+		-- C11 hồi tưởng: vào / ra (tool thêm tiếng vọng cho thoại trong đoạn này)
+		if kcc:match("hoi tuong") then
+			local bat = not (kcc:match("^het") or kcc:match("^ket thuc") or kcc:match("^thoat") or kcc:match("^ra "))
+			if not SB then
+				print(string.format("[HIEU] %.2f | hoituong | %d", os.clock() - T0, if bat then 1 else 0))
+			end
+			if DienAnh.hoiTuong and not SB then
+				DienAnh.hoiTuong(bat)
+			end
+			return
+		end
 		-- "# Chuyển cảnh: CUT" trong cùng bối cảnh: cắt đen sang phân cảnh khác; "nối tiếp" thì diễn tiếp
 		if khongDau(l.noiDung):match("^cut") then
 			traDoVat() -- CUT: đồ đang cầm về chỗ cũ
@@ -2724,7 +2898,7 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 			-- shot mới (lệnh Camera, đổi bối cảnh, CUT): shot trước chưa có ảnh thì chụp nốt khung cuối của nó
 			local moi = false
 			for _, l in g do
-				if laShot(l) or l.loai == "boicanh" or (l.loai == "chuyencanh" and khongDau(l.noiDung):match("^cut")) then
+				if laShot(l) or l.loai == "boicanh" or (l.loai == "chuyencanh" and (khongDau(l.noiDung):match("^cut") or khongDau(l.noiDung):match("^cat cut") or khongDau(l.noiDung):match("^vut"))) then
 					moi = true
 				end
 			end
@@ -2741,12 +2915,33 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 				end
 			end
 		end
-		chonGocNhom(g)
+		-- sau VỤT: nhóm chỉ dàn cảnh thì không đổi góc (để cảnh diễn đầu tiên mới quét máy vào)
+		local chiDanVut = false
+		if dangVut then
+			chiDanVut = true
+			for _, l in g do
+				if not (laDanCanh(l) or l.loai == "boicanh") then
+					chiDanVut = false
+				end
+			end
+			if not chiDanVut then
+				for _, l in g do
+					if not (l.loai == "camera" or l.loai == "chuyencanh" or l.loai == "boicanh" or laDanCanh(l)) then
+						dangVut = false
+						break
+					end
+				end
+			end
+		end
+		if not chiDanVut then
+			chonGocNhom(g)
+		end
 		-- sau CUT: dàn cảnh trong màn đen, tới lệnh diễn đầu tiên mới sáng lại
 		if dangDen then
 			local chiDan = true
 			for _, l in g do
-				if not (l.loai == "camera" or l.loai == "boicanh" or l.loai == "chuyencanh" or laDanCanh(l)) then
+				if not (l.loai == "camera" or l.loai == "boicanh" or l.loai == "chuyencanh" or laDanCanh(l)
+					or (l.loai == "hieuung" and khongDau(l.noiDung):match("^the"))) then
 					chiDan = false
 					break
 				end
@@ -2754,8 +2949,14 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 			if not chiDan then
 				dangDen = false
 				snap = true
-				task.wait(0.1)
-				doi(tween(den, { BackgroundTransparency = 1 }, 0.35))
+				if catNgay then
+					catNgay = false
+					RunService.RenderStepped:Wait()
+					den.BackgroundTransparency = 1
+				else
+					task.wait(0.1)
+					doi(tween(den, { BackgroundTransparency = 1 }, 0.35))
+				end
 			end
 		end
 		if SB then
@@ -2841,6 +3042,9 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 	den.BackgroundTransparency = 0
 	RunService.RenderStepped:Wait()
 	print(string.format("[PHIM] KET THUC | %.2f", os.clock() - T0))
+	if DienAnh.hienLaiHet then
+		pcall(DienAnh.hienLaiHet)   -- vật che máy đã ẩn tạm: hiện lại hết
+	end
 	-- báo máy chủ: nếu Play do tool tự bấm thì tự dừng sau vài giây
 	local xong = Goc:FindFirstChild("PhimXong")
 	if xong then
@@ -2894,7 +3098,7 @@ function D.danCanh(vanBan: string, chup: (number, number) -> ())
 	local daChup = false
 	for _, g in nhom do
 		for _, l in g do
-			if laShot(l) or l.loai == "boicanh" or (l.loai == "chuyencanh" and khongDau(l.noiDung):match("^cut")) then
+			if laShot(l) or l.loai == "boicanh" or (l.loai == "chuyencanh" and (khongDau(l.noiDung):match("^cut") or khongDau(l.noiDung):match("^cat cut") or khongDau(l.noiDung):match("^vut"))) then
 				daChup = false -- shot mới
 			end
 		end
