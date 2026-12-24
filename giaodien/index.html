@@ -1635,9 +1635,9 @@ function veDuyet() {
        <button class="nut-xoa" data-lam="bo-duyet" style="margin-left:auto">Bỏ duyệt</button>
        <button class="nut nho chinh" data-lam="sang" style="margin-left:0">Sang chọn map</button>`
     : `<span>${n ? `Còn ${n} lỗi, sửa xong mới duyệt được.` : "Kịch bản chưa duyệt. Đọc lại từ đầu đến cuối, ổn rồi thì bấm Duyệt. Duyệt xong mới lồng tiếng và quay được."}</span>
-       <button class="nut nho chinh" data-lam="duyet" ${n || S.viec?.dang_chay ? "disabled" : ""}>Duyệt kịch bản</button>`;
+       <button class="nut nho chinh" data-lam="duyet" ${n || (S.viec?.dang_chay && S.viec.ten !== "nap") ? "disabled" : ""}>Duyệt kịch bản</button>`;
   const nt = $("#nut-tiep");
-  if (nt) { nt.textContent = ok ? "Sang chọn map" : "Duyệt kịch bản"; nt.disabled = !ok && (n > 0 || !!S.viec?.dang_chay); }
+  if (nt) { nt.textContent = ok ? "Sang chọn map" : "Duyệt kịch bản"; nt.disabled = !ok && (n > 0 || (!!S.viec?.dang_chay && S.viec.ten !== "nap")); }
 }
 async function duyet() {
   await luu();
@@ -1828,15 +1828,22 @@ $("#chen").addEventListener("click", e => {
 function veLongTieng(o) {
   const c = S.cur, n = soLoi();
   const chay = S.viec?.dang_chay && S.viec.ten === "long-tieng" && S.viec.phim === c.ten;
-  const nhan = c.giong === "chua" ? `Lồng tiếng ${c.thoai.length} câu` : c.giong === "cu" ? "Lồng các câu đã đổi" : "Lồng lại";
+  const nhan0 = c.giong === "chua" ? `Lồng tiếng ${c.thoai.length} câu` : c.giong === "cu" ? "Lồng các câu đã đổi" : "Lồng lại";
+  // 2026-12-24: chưa duyệt / đang nạp Studio không khoá nút nữa: bấm một lần là duyệt luôn, nạp xong tự lồng tiếng
+  const dangNap = S.viec?.dang_chay && S.viec.ten === "nap";
+  const cho = S.viecCho?.ten === "long-tieng" && S.viecCho.phim === c.ten;
+  const ban = S.viec?.dang_chay && !dangNap;
+  const nhan = cho ? "Đang chờ nạp Studio xong…" : daDuyet() ? nhan0 : `Duyệt kịch bản và ${nhan0[0].toLowerCase()}${nhan0.slice(1)}`;
   o.innerHTML = `
     <h3>Lồng tiếng</h3>
     <p class="goi-y">Mỗi nhân vật đọc bằng giọng riêng trong kho, giọng thay đổi theo cảm xúc trong ngoặc. Câu nào không đổi thì giữ nguyên giọng cũ.</p>
     <div class="hang">
-      <button class="nut ${c.giong === "xong" ? "" : "chinh"}" id="nut-lt" ${n || chay || S.viec?.dang_chay || !daDuyet() ? "disabled" : ""}>${nhan}</button>
+      <button class="nut ${c.giong === "xong" ? "" : "chinh"}" id="nut-lt" ${n || chay || ban || cho ? "disabled" : ""}>${nhan}</button>
       ${c.giong === "xong" ? '<button class="nut chinh" id="nut-sang3">Sang quay phim</button>' : ""}
       ${n ? `<span class="luu chua">Kịch bản còn ${n} lỗi, sửa ở bước 1 trước đã.</span>`
-        : !daDuyet() ? `<span class="luu chua">Kịch bản chưa duyệt. <button class="nut-xoa" id="ve-duyet" style="padding:2px 4px">Về bước 1 để duyệt</button></span>`
+        : cho ? '<span class="luu">Nạp xong tool tự lồng tiếng, bạn không cần bấm lại.</span>'
+        : ban && !chay ? `<span class="luu chua">${esc(TEN_VIEC[S.viec.ten] || "Đang có việc khác chạy")}, xong việc đó mới lồng tiếng được.</span>`
+        : !daDuyet() ? `<span class="luu chua">Kịch bản chưa duyệt. <button class="nut-xoa" id="ve-duyet" style="padding:2px 4px">Về bước 1 đọc lại</button></span>`
         : c.map && !c.map.xong ? `<span class="luu chua">Chưa chọn map cho ${c.map.tong - c.map.so} bối cảnh. <button class="nut-xoa" id="ve-map" style="padding:2px 4px">Về bước Chọn map</button></span>` : ""}
     </div>
     <div id="viec-o"></div>
@@ -1850,7 +1857,7 @@ function veLongTieng(o) {
       </div>`).join("")}</div>`;
   $("#nut-lt").onclick = () => {
     if (c.map && !c.map.xong && !confirm("Chưa chọn map cho tất cả bối cảnh. Vẫn lồng tiếng luôn?\n\n(Đổi map sau khi lồng tiếng không làm mất giọng đọc, vì tool chỉ đổi tên bối cảnh và nơi chốn, không đổi lời thoại.)")) return;
-    chayViec("long-tieng");
+    chayViec("long-tieng", { duyet: true });
   };
   if ($("#ve-map")) $("#ve-map").onclick = () => { S.buoc = 8; veBuoc(); veOLam(); };
   if ($("#ve-duyet")) $("#ve-duyet").onclick = () => { S.buoc = 1; veBuoc(); veOLam(); veChen(); };
@@ -3331,7 +3338,9 @@ function docGio(s) {
 async function chayViec(viec, them = {}) {
   if (S.ban !== S.banLuu) await luu();
   try {
-    await api("/api/viec", { viec, ten: S.cur.ten, doc: S.tuy.doc, nhac: S.tuy.nhac, dung_ngay: S.tuy.dungNgay, ...them });
+    const r = await api("/api/viec", { viec, ten: S.cur.ten, doc: S.tuy.doc, nhac: S.tuy.nhac, dung_ngay: S.tuy.dungNgay, ...them });
+    if (them.duyet) S.cur.duyet = true;
+    if (r.cho) { S.viecCho = { ten: viec, phim: S.cur.ten }; veBuoc(); veViecTong(); veOLam(); bao("Studio đang nạp phim, nạp xong tool tự lồng tiếng"); return; }
     S.viec = { ten: viec, phim: S.cur.ten, dang_chay: true, log: [] };
     veOLam();
   } catch (err) { bao(err.message, true); }
@@ -3416,6 +3425,10 @@ async function hoiTrangThai() {
     if (ngheDoi && S.cur && [3, 4].includes(S.buoc) && !v.dang_chay) veOLam();
     const doiViec = JSON.stringify([v.dang_chay, v.log.length, v.loi]) !== viecTruoc;
     const xongViec = S.viec?.dang_chay && !v.dang_chay;
+    // bước Lồng tiếng: việc đổi (nạp -> lồng tiếng...) hoặc hàng chờ đổi thì vẽ lại nút
+    const khoaNut = x => JSON.stringify([x?.dang_chay, x?.dang_chay ? x.ten : ""]);
+    const doiNut = khoaNut(S.viec) !== khoaNut(v) || JSON.stringify(S.viecCho || null) !== JSON.stringify(r.viec_cho || null);
+    S.viecCho = r.viec_cho || null;
     S.viec = v; viecTruoc = JSON.stringify([v.dang_chay, v.log.length, v.loi]);
     if (S.cur) {
       if (xongViec && v.phim === S.cur.ten) {
@@ -3455,6 +3468,8 @@ async function hoiTrangThai() {
           if (moc !== S.mocCanh) { S.mocCanh = moc; veOLam(); } else veViec();
         } else if (S.buoc === 4) veOLam(); else veViec();
       }
+      if (doiNut && S.buoc === 2 && !(xongViec && v.phim === S.cur.ten)) veOLam();
+      if (doiNut && S.buoc === 1 && !xongViec) veDuyet();
       if (doiViec || xongViec) veViecTong();
       const napMoi = st.da_nap_luc !== napTruoc || !!st.dang_nap;
       if (napMoi) { veBuoc(); if (S.buoc === 3) { veOLam(); if (daNap() && napTruoc !== null && st.da_nap_luc !== napTruoc) bao("Studio đã nạp xong"); } }
