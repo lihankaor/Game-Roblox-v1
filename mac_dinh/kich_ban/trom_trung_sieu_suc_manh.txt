@@ -17,7 +17,7 @@ Luna > đứng ở bục chiến thắng
 Max > đứng ở tổ trứng
 Duke > đứng ở tổ trứng
 Tank > đứng ở bụi cây
-Camera: góc riêng Duke (xoay -15.8, dốc -1, xa 10.3, ống 52, tâm -39.43 0.81 -11.18)
+Camera: góc riêng Duke (xoay -18.1, dốc -4, xa 9, ống 52, tâm -39.43 0.81 -11.18)
 Camera: nhịp nhanh
 Camera: tự động
 # [SHOT 1] Lao vào Luna. Khung hình: Luna trước bục vàng, máy đà điểu phía sau. Diễn: Luna gọi lớn, chỉ về quả trứng.
@@ -25,10 +25,11 @@ Camera: lao vào Luna
 # [ĐỒ HỌA] người chơi: Max, Duke, Tank
 Luna > chỉ tay
 + Luna: (quyết tâm) Lấy trứng trước thắng vương miện! Bị bắt phải nhảy gà!
-# [SHOT 2] Sát mặt Max. Khung hình: mặt Max sát mép tổ, mắt đỏ của máy ở phía trên. Diễn: Max toát mồ hôi, đứng bất động.
-Camera: sát mặt Max
+# [SHOT 2] Góc riêng Max. Khung hình: mặt Max sát mép tổ, mắt đỏ của máy ở phía trên. Diễn: Max toát mồ hôi, đứng bất động.
+Camera: góc riêng Max (xoay -22.8, dốc -12.4, xa 5.6, ống 62, tâm -0.49 1.91 -0.3)
 Max > toát mồ hôi
 + Max: (hoảng loạn) Sát tay rồi! Sao mắt nó chưa nhắm?!
+Camera: tự động
 # [SHOT 3] Qua vai Duke. Khung hình: Duke tiền cảnh, Max cạnh quả trứng. Diễn: Duke cười gian, Tank giơ ngón cái ở hậu cảnh.
 Camera: qua vai Duke
 Duke > che miệng cười
@@ -51,15 +52,16 @@ Max > đứng ở vạch xuất phát
 Duke > đứng ở vạch xuất phát
 Tank > đứng ở vạch xuất phát
 Luna > đứng ở bục chiến thắng
-# [SHOT 1] Toàn cảnh thấp. Khung hình: ba người chơi trước máy đà điểu khổng lồ, Luna bên phải. Diễn: Luna chỉ về biển luật, người chơi khởi động.
-Camera: toàn cảnh thấp
+# [SHOT 1] Góc riêng Duke. Khung hình: ba người chơi trước máy đà điểu khổng lồ, Luna bên phải. Diễn: Luna chỉ về biển luật, người chơi khởi động.
+Camera: góc riêng Duke (xoay 16.9, dốc -17.3, xa 9.5, ống 64, tâm -50.77 2.65 23.66)
 # [ĐỒ HỌA] đồng hồ: 0:40
 Luna > chỉ tay
 + Luna: (bình thường) Xanh chạy, đỏ đứng! Lấy trứng thắng, bị bắt nhảy gà!
 + Max > khởi động
 Duke > chạy tới bụi cây
-# [SHOT 2] Góc thấp Duke. Khung hình: Duke cạnh bụi cây, Tank còn ở vạch xuất phát. Diễn: Duke vẫy gọi, nhếch mép dù mắt máy sắp đỏ.
-Camera: góc thấp Duke
+Camera: tự động
+# [SHOT 2] Góc riêng Duke. Khung hình: Duke cạnh bụi cây, Tank còn ở vạch xuất phát. Diễn: Duke vẫy gọi, nhếch mép dù mắt máy sắp đỏ.
+Camera: góc riêng Duke (xoay 4.3, dốc -2.1, xa 6.8, ống 68, tâm 0.2 1.96 -0.39)
 Duke > vẫy gọi
 + Duke: (tự mãn) Tank, chạy nữa đi! Cơ bắp phải nhanh hơn đèn chứ!
 Tank > chạy tới bụi cây
@@ -67,6 +69,7 @@ Tank > vấp ngã
 Camera: rung
 Tank > ôm mặt
 + Tank: (khóc òa) Oái! Cơ bắp tớ quên mang phanh!
+Camera: tự động
 # [SHOT 3] Theo Max. Khung hình: Max quay lại phía Tank; Duke tranh thủ tiến về tổ trong nhịp xanh cuối. Diễn: Max kéo tay Tank, không nhìn phần thưởng.
 Camera: theo Max
 Max > chạy tới Tank

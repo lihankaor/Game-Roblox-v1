@@ -454,6 +454,31 @@ local function nap()
 		tl.Source = table.concat(dong, "\n")
 		bao(string.format("Đã nạp kịch bản '%s' (%d câu có giọng đọc)", goi.du_an, #khoa))
 		local soMoi = napNhanVat(goi.nhan_vat)
+		-- 2026-12-23 MẤT QUẦN ÁO: quần áo 3D có SurfaceAppearance nhiều lớp (NormalMap/Roughness/Metalness) ->
+		-- mỗi lần Play Studio phải tải "TexturePack" lên Roblox; quay từng shot bấm Play rất nhiều lần nên bị
+		-- giới hạn (429 RESOURCE_EXHAUSTED) và quần áo hiện trong suốt. Chỉ giữ lớp màu (ColorMap) thì không cần
+		-- TexturePack. Giá trị cũ cất ở thuộc tính PH_<tên lớp> để khôi phục được.
+		local boLop = 0
+		for _, d in workspace:GetDescendants() do
+			if d:IsA("SurfaceAppearance") then
+				for _, p in { "NormalMap", "RoughnessMap", "MetalnessMap" } do
+					local ok, v = pcall(function()
+						return (d :: any)[p]
+					end)
+					if ok and type(v) == "string" and v ~= "" then
+						d:SetAttribute("PH_" .. p, v)
+						if pcall(function()
+							(d :: any)[p] = ""
+						end) then
+							boLop += 1
+						end
+					end
+				end
+			end
+		end
+		if boLop > 0 then
+			bao(string.format("Đã bỏ %d lớp vân bề mặt của quần áo 3D (tránh mất quần áo khi Play nhiều lần)", boLop))
+		end
 		-- nhân vật mô hình 3D KHÔNG có trong phim này nhưng vẫn đứng trong place: cập nhật dữ liệu lưới
 		-- (dữ liệu cũ dựng bằng EditableMesh -> Play báo lỗi bật Allow Mesh / Image APIs dù phim không dùng)
 		local dvMH = workspace:FindFirstChild("DienVien")
@@ -1683,6 +1708,9 @@ if RunService:IsEdit() then
 				end
 				if (kq.map_hang or 0) > 0 and not dangMap then
 					task.spawn(lamViecMap)
+				end
+				if kq.bao_studio then -- 2026-12-24: tool vừa mở lại, chưa biết Studio có map nào -> báo lại dù không đổi
+					chuKyStudio = ""
 				end
 				baoStudioNen()
 			else

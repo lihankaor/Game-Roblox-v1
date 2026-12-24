@@ -512,6 +512,31 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nghe.dang svg { display: none; }
 .nghe.dang::after { content: ""; width: 10px; height: 10px; background: var(--muc); border-radius: 2px; }
 
+/* ---------- chọn map ---------- */
+.cm-bc { border: 2px solid var(--vien); border-radius: var(--bo); padding: 16px 18px; margin-top: 18px; background: #fff; }
+.cm-bc.chot { border-color: var(--xanh); }
+.cm-dau { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.cm-dau h4 { margin: 0; font: 800 19px/1.2 var(--chu-tieu-de); }
+.cm-dau .canh { color: var(--muc-nhat); font-size: 13.5px; }
+.cm-dau .tt { margin-left: auto; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: var(--vang-nhat); }
+.cm-bc.chot .cm-dau .tt { background: var(--xanh-nhat); color: #1D6B3A; }
+.cm-kb { font-size: 14px; color: var(--muc-nhat); margin: 8px 0 0; line-height: 1.55; max-width: 75ch; }
+.cm-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 12px; margin-top: 14px; }
+.cm-map { text-align: left; border: 2px solid var(--vien); border-radius: 12px; background: #fff; padding: 0; cursor: pointer; overflow: hidden; font: inherit; color: inherit; display: flex; flex-direction: column; }
+.cm-map:hover:not(:disabled) { border-color: var(--muc); }
+.cm-map[aria-pressed="true"] { border-color: var(--muc); box-shadow: 0 0 0 3px var(--vang); }
+.cm-map:disabled { opacity: .45; cursor: not-allowed; }
+.cm-map .hinh { aspect-ratio: 16 / 9; background: var(--troi) center / cover no-repeat; display: grid; place-items: center; color: var(--muc-nhat); font-size: 12.5px; text-align: center; padding: 6px; }
+.cm-map .chu { padding: 8px 10px 10px; display: grid; gap: 2px; }
+.cm-map b { font-size: 14.5px; }
+.cm-map small { color: var(--muc-nhat); font-size: 12.5px; }
+.cm-map.moi .hinh { background: repeating-linear-gradient(135deg, #F3F8FD 0 10px, #E6F0FA 10px 20px); font-weight: 600; color: var(--muc); font-size: 14px; }
+.cm-doi { margin-top: 14px; border-top: 2px solid #EEF5FC; padding-top: 12px; }
+.cm-doi p { margin: 0 0 8px; font-size: 14px; }
+.cm-doi .hang-doi { display: grid; grid-template-columns: minmax(120px, 220px) 20px minmax(140px, 260px); gap: 8px; align-items: center; padding: 4px 0; font-size: 14px; }
+.cm-doi select { font: inherit; padding: 5px 8px; border: 2px solid var(--vien); border-radius: 8px; background: #fff; }
+.cm-doi .thieu { color: #B07A00; }
+
 /* ---------- nhật ký việc ---------- */
 .nhat-ky { margin-top: 16px; background: #F3F8FD; border: 2px solid var(--vien); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; max-height: 260px; overflow: auto; white-space: pre-wrap; }
 .nhat-ky .loi-viec { color: var(--do); font-weight: 600; }
@@ -736,7 +761,19 @@ input[type=color] { width: 44px; height: 30px; border: 2px solid var(--muc); bor
   </nav>
   <div class="studio" id="studio" aria-live="polite"><span class="den"></span><span id="studio-chu">Studio chưa nạp phim nào</span></div>
   <button type="button" class="nut-cn" id="nut-cap-nhat" aria-haspopup="dialog"><span class="cham" aria-hidden="true"></span><span id="cn-chu">Cập nhật</span></button>
+  <button type="button" class="nut-cn" id="nut-tat-tool" title="Tool chạy ngầm, không có cửa sổ: bấm đây để tắt hẳn">Tắt tool</button>
 </header>
+<script>
+// 2026-12-23: GiaoDien.bat chạy tool ẩn (không cửa sổ đen) -> tắt tool bằng nút này
+document.getElementById("nut-tat-tool").addEventListener("click", async () => {
+  if (!confirm("Tắt tool Phim Huyền? Mở lại bằng GiaoDien.bat.")) return;
+  try {
+    const r = await fetch("/api/nhuong-cong", { method: "POST", headers: { "X-Phim-Huyen": "nhuong", "Content-Type": "application/json" }, body: "{}" });
+    if (r.status === 409) return alert("Tool đang làm việc (lồng tiếng / quay / chụp ảnh). Đợi xong rồi tắt.");
+    document.body.innerHTML = '<p style="font:18px sans-serif;padding:40px">Đã tắt tool Phim Huyền. Mở lại bằng GiaoDien.bat.</p>';
+  } catch (e) { alert("Không tắt được: " + e.message); }
+});
+</script>
 <dialog id="hop-cn" aria-labelledby="hop-cn-td"><div id="hop-cn-than"></div></dialog>
 
 <!-- ===================== LÀM PHIM ===================== -->
@@ -824,7 +861,7 @@ const S = {
 // thứ tự hiện: mã bước giữ nguyên (1-5) để code cũ không đổi; 6 = Storyboard, 7 = Edit video
 // 2026-12-15: bỏ bước "Nạp vào Studio" (Quay tự nạp) và gộp "Video" vào "Edit video" -> 5 bước
 // 2026-12-22: bỏ bước Storyboard khỏi quy trình (quay từng cảnh đã có xem/sửa/duyệt từng shot); mã 6 vẫn còn nhưng không hiện
-const BUOC = [[1, "Kịch bản"], [2, "Lồng tiếng"], [4, "Quay"], [7, "Edit & Video"]];
+const BUOC = [[1, "Kịch bản"], [8, "Chọn map"], [2, "Lồng tiếng"], [4, "Quay"], [7, "Edit & Video"]];
 
 function mauNV(ten) {
   const nv = S.khoMap[khongDau(ten)];
@@ -872,6 +909,7 @@ function soLoi() { return (S.kt?.loi || []).filter(l => l.muc === "loi").length;
 function daNap() { return S.studio?.da_nap === S.cur?.ten && S.studio?.da_nap_luc && S.studio.da_nap_luc * 1000 > S.cur.sua_luc * 1000 - 1; }
 function buocGoiY() {
   if (soLoi() || !daDuyet()) return 1;
+  if (S.cur.map && !S.cur.map.xong && S.cur.giong !== "xong") return 8;
   if (S.cur.giong !== "xong") return 2;
   if (!S.cur.quay) return 4;
   return 7;
@@ -908,6 +946,8 @@ function tinhBuoc(i) {
   const c = S.cur;
   switch (i) {
     case 1: { const n = soLoi(), d = daDuyet(); return { xong: !n && S.kt.so_thoai > 0 && d, can: n > 0, chu: n ? `${n} lỗi cần sửa` : `${d ? "Đã duyệt" : "Chờ duyệt"}, ${S.kt.so_thoai} câu thoại, ${S.kt.so_hanh_dong} hành động` }; }
+    case 8: { const m = c.map || { xong: true, so: 0, tong: 0 };
+      return { xong: m.xong && m.tong > 0, can: !m.xong && daDuyet() && c.giong !== "xong", chu: !m.tong ? "Kịch bản chưa có bối cảnh" : m.xong ? `Đã chọn map cho ${m.tong} bối cảnh` : `Đã chọn ${m.so}/${m.tong} bối cảnh` }; }
     case 2: return { xong: c.giong === "xong", can: c.giong === "cu", chu: c.giong === "xong" ? "Đủ giọng đọc" : c.giong === "cu" ? "Kịch bản đã đổi, cần lồng lại" : "Chưa lồng tiếng" };
     case 3: return { xong: daNap(), chu: daNap() ? "Studio đã nạp lúc " + gio(S.studio.da_nap_luc) : "Chưa nạp bản mới nhất" };
     case 4: return { xong: c.quay, chu: c.quay ? "Đã quay lúc " + gio(c.quay_luc) : "Chưa quay" };
@@ -1593,24 +1633,25 @@ function veDuyet() {
   o.innerHTML = ok
     ? `<span>✓ Kịch bản đã duyệt${S.cur.duyet_luc ? " lúc " + gio(S.cur.duyet_luc) : ""}. Sửa kịch bản thì cần duyệt lại.</span>
        <button class="nut-xoa" data-lam="bo-duyet" style="margin-left:auto">Bỏ duyệt</button>
-       <button class="nut nho chinh" data-lam="sang" style="margin-left:0">Sang lồng tiếng</button>`
+       <button class="nut nho chinh" data-lam="sang" style="margin-left:0">Sang chọn map</button>`
     : `<span>${n ? `Còn ${n} lỗi, sửa xong mới duyệt được.` : "Kịch bản chưa duyệt. Đọc lại từ đầu đến cuối, ổn rồi thì bấm Duyệt. Duyệt xong mới lồng tiếng và quay được."}</span>
        <button class="nut nho chinh" data-lam="duyet" ${n || S.viec?.dang_chay ? "disabled" : ""}>Duyệt kịch bản</button>`;
   const nt = $("#nut-tiep");
-  if (nt) { nt.textContent = ok ? "Sang lồng tiếng" : "Duyệt kịch bản"; nt.disabled = !ok && (n > 0 || !!S.viec?.dang_chay); }
+  if (nt) { nt.textContent = ok ? "Sang chọn map" : "Duyệt kịch bản"; nt.disabled = !ok && (n > 0 || !!S.viec?.dang_chay); }
 }
 async function duyet() {
   await luu();
   try {
     Object.assign(S.cur, await api("/api/duyet", { ten: S.cur.ten }));
-    veDuyet(); veBuoc(); veViecTong(); bao("Đã duyệt kịch bản, giờ có thể lồng tiếng");
+    veDuyet(); veBuoc(); veViecTong(); bao("Đã duyệt kịch bản, giờ chọn map cho từng bối cảnh");
   } catch (err) { bao(err.message, true); }
 }
 async function boDuyet() {
   try { Object.assign(S.cur, await api("/api/duyet", { ten: S.cur.ten, bo: true })); veDuyet(); veBuoc(); veViecTong(); }
   catch (err) { bao(err.message, true); }
 }
-async function sangLongTieng() { await luu(); S.buoc = 2; veBuoc(); veOLam(); veChen(); }
+// 2026-12-24: sau kịch bản là bước Chọn map, rồi mới lồng tiếng
+async function sangLongTieng() { await luu(); S.buoc = 8; veBuoc(); veOLam(); veChen(); }
 
 function veKichBan(o) {
   o.innerHTML = veAI() + `
@@ -1795,7 +1836,8 @@ function veLongTieng(o) {
       <button class="nut ${c.giong === "xong" ? "" : "chinh"}" id="nut-lt" ${n || chay || S.viec?.dang_chay || !daDuyet() ? "disabled" : ""}>${nhan}</button>
       ${c.giong === "xong" ? '<button class="nut chinh" id="nut-sang3">Sang quay phim</button>' : ""}
       ${n ? `<span class="luu chua">Kịch bản còn ${n} lỗi, sửa ở bước 1 trước đã.</span>`
-        : !daDuyet() ? `<span class="luu chua">Kịch bản chưa duyệt. <button class="nut-xoa" id="ve-duyet" style="padding:2px 4px">Về bước 1 để duyệt</button></span>` : ""}
+        : !daDuyet() ? `<span class="luu chua">Kịch bản chưa duyệt. <button class="nut-xoa" id="ve-duyet" style="padding:2px 4px">Về bước 1 để duyệt</button></span>`
+        : c.map && !c.map.xong ? `<span class="luu chua">Chưa chọn map cho ${c.map.tong - c.map.so} bối cảnh. <button class="nut-xoa" id="ve-map" style="padding:2px 4px">Về bước Chọn map</button></span>` : ""}
     </div>
     <div id="viec-o"></div>
     <div class="thoai-ds">${c.thoai.map(t => `
@@ -1806,7 +1848,11 @@ function veLongTieng(o) {
         <span class="loi">${esc(t.loi)}</span>
         <span class="dai ${t.dai ? "" : "chua-co"}">${t.dai ? t.dai.toFixed(1) + " giây" : "chưa có"}</span>
       </div>`).join("")}</div>`;
-  $("#nut-lt").onclick = () => chayViec("long-tieng");
+  $("#nut-lt").onclick = () => {
+    if (c.map && !c.map.xong && !confirm("Chưa chọn map cho tất cả bối cảnh. Vẫn lồng tiếng luôn?\n\n(Đổi map sau khi lồng tiếng không làm mất giọng đọc, vì tool chỉ đổi tên bối cảnh và nơi chốn, không đổi lời thoại.)")) return;
+    chayViec("long-tieng");
+  };
+  if ($("#ve-map")) $("#ve-map").onclick = () => { S.buoc = 8; veBuoc(); veOLam(); };
   if ($("#ve-duyet")) $("#ve-duyet").onclick = () => { S.buoc = 1; veBuoc(); veOLam(); veChen(); };
   if ($("#nut-sang3")) $("#nut-sang3").onclick = () => { S.buoc = 4; veBuoc(); veOLam(); };
   veViec();
@@ -1820,6 +1866,128 @@ document.addEventListener("click", e => {
   am.onended = am.onpause = () => b.classList.remove("dang");
   am.play().catch(() => b.classList.remove("dang"));
 });
+
+// ============================================================ BƯỚC CHỌN MAP (mã 8, sau kịch bản, trước lồng tiếng)
+// Mỗi bối cảnh trong kịch bản: chọn 1 map dựng sẵn (hoặc dựng map mới theo mô tả). Chọn map khác tên thì tool đổi
+// tên bối cảnh trong kịch bản thành tên map và đổi nơi chốn cũ sang nơi chốn của map (chỉ dòng hành động, không đổi thoại).
+function doanNoiChon(cu, ds) {
+  const k = khongDau(cu);
+  let tot = "", diem = 0;
+  for (const n of ds) {
+    const kn = khongDau(n);
+    let d = kn === k ? 100 : (kn.includes(k) || k.includes(kn)) ? 60 : 0;
+    if (!d) {
+      const a = new Set(k.split(" ").filter(w => w.length > 1)), b = kn.split(" ").filter(w => w.length > 1);
+      const chung = b.filter(w => a.has(w)).length;
+      d = chung ? 50 * chung / Math.max(a.size, b.length) : 0;
+    }
+    if (d > diem) { diem = d; tot = n; }
+  }
+  return diem >= 20 ? tot : "";
+}
+async function veChonMap(o) {
+  const ten = S.cur.ten;
+  if (!S.cm || S.cm.ten !== ten || S.cm.sua !== S.cur.sua_luc) {
+    o.innerHTML = '<h3>Chọn map</h3><div class="bao cho"><span class="quay-vong"></span>Đang đọc các bối cảnh trong kịch bản…</div>';
+    try {
+      if (S.ban !== S.banLuu) await luu();
+      const r = await api("/api/chon-map/" + encodeURIComponent(ten));
+      S.cm = { ten, sua: S.cur.sua_luc, ...r }; S.cmChon = {}; S.cmDoi = {};
+    } catch (err) { o.innerHTML = `<h3>Chọn map</h3><div class="bao loi">${esc(err.message)}</div>`; return; }
+    if (S.buoc !== 8 || S.cur?.ten !== ten) return;
+  }
+  const { boi_canh: ds, maps, studio_biet } = S.cm;
+  const theoTen = Object.fromEntries(maps.map(m => [khongDau(m.ten), m]));
+  const tatCa = ds.length && ds.every(b => b.chot);
+  const thieuAnh = maps.filter(m => !m.anh && m.id).map(m => m.id);
+  const the = (b) => {
+    const chon = S.cmChon[b.khoa] !== undefined ? S.cmChon[b.khoa] : b.map ? b.map : b.chot ? "" : undefined;
+    const m = chon ? theoTen[khongDau(chon)] : null;
+    const luoi = maps.map(x => {
+      const khong = x.co === false;
+      const nc = x.noi_chon.length;
+      return `<button class="cm-map" data-bc="${esc(b.khoa)}" data-map="${esc(x.ten)}" aria-pressed="${chon !== undefined && khongDau(chon) === khongDau(x.ten)}" ${khong ? 'disabled title="Map này không có trong place Studio đang mở"' : ""}>
+        <span class="hinh" ${x.anh ? `style="background-image:url('${esc(x.anh)}')"` : ""}>${x.anh ? "" : "Chưa có ảnh"}</span>
+        <span class="chu"><b>${esc(x.ten)}</b><small>${khong ? "Không có trong place này" : `${nc} nơi chốn${x.loai === "co_san" ? ", dựng tay" : ""}${x.tam ? ", bản đơn giản" : ""}`}</small></span></button>`;
+    }).join("") + (b.map ? "" : `<button class="cm-map moi" data-bc="${esc(b.khoa)}" data-map="" aria-pressed="${chon === ""}">
+        <span class="hinh">Dựng map mới</span><span class="chu"><b>${esc(b.ten)}</b><small>Tool tự thiết kế theo mô tả kịch bản</small></span></button>`);
+    // nơi chốn kịch bản đang dùng -> nơi chốn của map
+    let doi = "";
+    if (m) {
+      const can = b.noi_chon_dung.length ? b.noi_chon_dung : b.noi_chon_khai;
+      const coSan = new Set(m.noi_chon.map(khongDau));
+      const hang = can.map(p => {
+        if (coSan.has(khongDau(p))) return `<div class="hang-doi"><span>${esc(p)}</span><span aria-hidden="true">→</span><span>✓ map có sẵn</span></div>`;
+        const d = S.cmDoi[b.khoa] || (S.cmDoi[b.khoa] = {});
+        if (d[p] === undefined) d[p] = doanNoiChon(p, m.noi_chon);
+        return `<div class="hang-doi"><span>${esc(p)}</span><span aria-hidden="true">→</span>
+          <select data-bc="${esc(b.khoa)}" data-cu="${esc(p)}" aria-label="Nơi chốn thay cho ${esc(p)}">
+            <option value="" ${d[p] ? "" : "selected"}>Giữ nguyên (map không có chỗ này)</option>
+            ${m.noi_chon.map(n => `<option value="${esc(n)}" ${d[p] === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
+          </select></div>`;
+      }).join("");
+      doi = `<div class="cm-doi">
+        <p>Nơi chốn của map: ${m.noi_chon.map(esc).join(", ") || "chưa có"}.</p>
+        ${can.length ? `<p>Nơi chốn kịch bản đang dùng sẽ đổi thành:</p>${hang}` : ""}
+        ${can.some(p => !coSan.has(khongDau(p)) && !(S.cmDoi[b.khoa] || {})[p]) ? '<p class="thieu">Chỗ nào để “Giữ nguyên” thì nhân vật không tìm thấy nơi đó trong map, sẽ đứng ở chỗ mặc định.</p>' : ""}
+      </div>`;
+    }
+    const nhanNut = chon === undefined ? "Chọn một map ở trên" : chon === "" ? "Dựng map mới cho bối cảnh này"
+      : b.chot && khongDau(chon) === khongDau(b.ten) ? "Áp dụng lại" : `Dùng map “${chon}”`;
+    return `<section class="cm-bc ${b.chot ? "chot" : ""}" aria-label="Bối cảnh ${esc(b.ten)}">
+      <div class="cm-dau"><h4>${esc(b.ten)}</h4>
+        <span class="canh">${b.canh.length ? b.canh.map(c => "Cảnh " + c.so).join(", ") : "Chưa cảnh nào diễn ở đây"}</span>
+        <span class="tt">${b.chot ? (b.chot_moi ? "Đã chốt: dựng map mới" : "Đã chốt map") : "Chưa chọn"}</span></div>
+      ${b.mo_ta ? `<p class="cm-kb">Kịch bản tả: ${esc(b.mo_ta)}</p>` : ""}
+      ${b.noi_chon_dung.length ? `<p class="cm-kb">Nhân vật đi tới: ${b.noi_chon_dung.map(esc).join(", ")}</p>` : ""}
+      <div class="cm-luoi">${luoi}</div>
+      ${doi}
+      <div class="hang" style="margin-top:14px"><button class="nut ${b.chot ? "" : "chinh"}" data-chot="${esc(b.khoa)}" ${chon === undefined || S.viec?.dang_chay ? "disabled" : ""}>${esc(nhanNut)}</button></div>
+    </section>`;
+  };
+  o.innerHTML = `
+    <h3>Chọn map</h3>
+    <p class="goi-y">Chọn map dựng sẵn cho từng bối cảnh trong kịch bản, chốt xong rồi mới lồng tiếng. Chọn map khác tên thì tool đổi tên bối cảnh và nơi chốn trong kịch bản cho khớp với map. Lời thoại giữ nguyên.</p>
+    ${studio_biet ? "" : '<p class="goi-y">Tool chưa biết place Studio đang mở có những map dựng tay nào (vách đá, lớp học, trại trứng). Map dựng tay chỉ quay được khi có trong place. Các map còn lại tool tự dựng khi nạp phim.</p>'}
+    ${!ds.length ? `<div class="bao cho">Kịch bản chưa khai báo bối cảnh nào. Thêm dòng “# Bối cảnh: tên bối cảnh” dưới mỗi cảnh ở bước 1, hoặc lồng tiếng luôn (phim sẽ quay ở sân trống).</div>` : ds.map(the).join("")}
+    <div class="hang" style="margin-top:20px">
+      <button class="nut ${tatCa || !ds.length ? "chinh" : ""}" id="cm-sang">Sang lồng tiếng</button>
+      ${thieuAnh.length ? `<button class="nut" id="cm-chup">Chụp ảnh ${thieuAnh.length} map chưa có ảnh</button>` : ""}
+      <button class="nut" id="cm-tai">Tải lại danh sách map</button>
+      ${ds.length && !tatCa ? `<span class="luu chua">Còn ${ds.filter(b => !b.chot).length} bối cảnh chưa chốt map.</span>` : ""}
+    </div>`;
+  o.onclick = async e => {
+    const mb = e.target.closest(".cm-map");
+    if (mb && !mb.disabled) { S.cmChon[mb.dataset.bc] = mb.dataset.map; S.cmDoi[mb.dataset.bc] = undefined; veChonMap(o); return; }
+    const cb = e.target.closest("[data-chot]");
+    if (cb && !cb.disabled) {
+      const b = ds.find(x => x.khoa === cb.dataset.chot);
+      const chon = S.cmChon[b.khoa] !== undefined ? S.cmChon[b.khoa] : b.map ? b.map : "";
+      cb.disabled = true;
+      try {
+        if (S.ban !== S.banLuu) await luu();
+        const r = await api("/api/chon-map", { ten, boi_canh: b.ten, map: chon, doi: S.cmDoi[b.khoa] || {} });
+        S.cur = r; S.ban = S.banLuu = r.van_ban; S.kt = r.kiem_tra; S.cm = null;
+        bao(chon ? `Đã dùng map “${chon}” cho bối cảnh “${b.ten}”` : `Đã chốt dựng map mới “${b.ten}”`);
+        veBuoc(); veOLam();
+      } catch (err) { cb.disabled = false; bao(err.message, true); }
+    }
+  };
+  o.onchange = e => {
+    const s = e.target.closest("select[data-cu]"); if (!s) return;
+    (S.cmDoi[s.dataset.bc] || (S.cmDoi[s.dataset.bc] = {}))[s.dataset.cu] = s.value;
+    veChonMap(o);
+  };
+  $("#cm-sang").onclick = () => {
+    if (ds.length && !tatCa && !confirm("Còn bối cảnh chưa chốt map. Vẫn sang lồng tiếng?")) return;
+    S.buoc = 2; veBuoc(); veOLam();
+  };
+  $("#cm-tai").onclick = () => { S.cm = null; veChonMap(o); };
+  if ($("#cm-chup")) $("#cm-chup").onclick = async () => {
+    try { await api("/api/map-chup", { ids: thieuAnh }); bao("Studio đang chụp ảnh map, xong bấm Tải lại danh sách map"); }
+    catch (err) { bao(err.message, true); }
+  };
+}
 
 // ============================================================ BƯỚC 3: NẠP VÀO STUDIO
 function veNap(o) {
@@ -2637,11 +2805,11 @@ function veQC(o, r) {
     : b.loai === "duyet-shot" ? `Duyệt, xem shot ${b.canh.shots[b.j].so}` : b.loai === "ghep" ? "Duyệt, ghép thành video" : "Duyệt";
   const sauKhi = fn => { const d2 = JSON.parse(JSON.stringify(ds)); fn(d2); return buocTiepQC(d2); };
   const htmlNut = () => {
-    if (!x.shots.length) return `<button class="nut nho ${x.video ? "" : "chinh"}" data-lam="quay" ${ban || !duocQuay(i, 0) ? "disabled" : ""}>${x.video ? "Quay lại cảnh này" : "Quay cảnh này"}</button>
+    if (!x.shots.length) return `<button class="nut nho ${x.video ? "" : "chinh"}" data-lam="quay" ${ban ? "disabled" : ""} ${duocQuay(i, 0) ? "" : "data-ngoai"}>${x.video ? "Quay lại cảnh này" : "Quay cảnh này"}</button>
       ${x.video && !x.cu ? `<button class="nut nho ${x.duyet ? "" : "chinh"}" data-lam="duyet" ${ban ? "disabled" : ""}>${x.duyet ? "Bỏ duyệt" : nhanSau(sauKhi(d => { d[i].duyet = true; }))}</button>` : ""}`;
     let h = "";
     if (s) {
-      h += `<button class="nut nho ${s.video && !s.cu ? "" : "chinh"}" data-lam="quay-shot" ${ban || !duocQuay(i, cs.shot) ? "disabled" : ""}>${s.video ? "Quay lại shot " + s.so : "Quay shot " + s.so}</button>`;
+      h += `<button class="nut nho ${s.video && !s.cu ? "" : "chinh"}" data-lam="quay-shot" ${ban ? "disabled" : ""} ${duocQuay(i, cs.shot) ? "" : "data-ngoai"}>${s.video ? "Quay lại shot " + s.so : "Quay shot " + s.so}</button>`;
       if (s.video && !s.cu) h += s.duyet ? `<button class="nut nho" data-lam="bo-duyet-shot" ${ban ? "disabled" : ""}>Bỏ duyệt shot ${s.so}</button>`
         : `<button class="nut nho chinh" data-lam="duyet-shot" ${ban ? "disabled" : ""}>${nhanSau(sauKhi(d => { d[i].shots[cs.shot].duyet = true; }))}</button>`;
     }
@@ -2649,7 +2817,7 @@ function veQC(o, r) {
     if (duShot && (!x.video || x.cu)) h += `<button class="nut nho chinh" data-lam="noi" ${ban ? "disabled" : ""}>Nối ${x.shots.length} shot thành cảnh</button>`;
     if (x.video && !x.cu) h += x.duyet ? `<button class="nut nho" data-lam="duyet" ${ban ? "disabled" : ""}>Bỏ duyệt cảnh</button>`
       : `<button class="nut nho chinh" data-lam="duyet" ${ban ? "disabled" : ""}>${nhanSau(sauKhi(d => { d[i].duyet = true; })).replace(/^Duyệt/, "Duyệt cảnh")}</button>`;
-    if (s && !duocQuay(i, cs.shot) && nb.canh) h += `<p class="goi-y" style="margin:6px 0 0">Làm lần lượt: đang tới ${nb.j != null ? `shot ${nb.canh.shots[nb.j].so} của ` : ""}cảnh ${nb.canh.so}. Xong bước đó mới tới shot này. <button class="lien-ket" data-lam="toi-buoc">Tới bước đang làm</button></p>`;
+    if (s && !duocQuay(i, cs.shot) && nb.canh) h += `<p class="goi-y" style="margin:6px 0 0">Làm lần lượt: đang tới ${nb.j != null ? `shot ${nb.canh.shots[nb.j].so} của ` : ""}cảnh ${nb.canh.so}. Nên làm bước đó trước (vẫn quay được shot này nếu bạn muốn). <button class="lien-ket" data-lam="toi-buoc">Tới bước đang làm</button></p>`;
     return h;
   };
   const htmlSua = () => {
@@ -2664,7 +2832,7 @@ function veQC(o, r) {
         <textarea id="qc-o" spellcheck="false" ${ban ? "disabled" : ""}>${esc(ghepShot(n.m).replace(/\n+$/, ""))}</textarea></details>
       <div class="hang">
         <button class="nut nho" id="qc-luu" ${ban ? "disabled" : ""}>Lưu</button>
-        <button class="nut nho" id="qc-luu-quay" ${ban || !duocQuay(i, cs.shot) ? "disabled" : ""}>Lưu và quay lại shot ${s.so}</button>
+        <button class="nut nho" id="qc-luu-quay" ${ban ? "disabled" : ""} ${duocQuay(i, cs.shot) ? "" : "data-ngoai"}>Lưu và quay lại shot ${s.so}</button>
         <button class="lien-ket" data-mo-dong="${s.dong}">Mở trong kịch bản</button>
       </div>
     </div>`;
@@ -2725,6 +2893,8 @@ function veQC(o, r) {
     setTimeout(() => $("#qc-vshot, #qc-video")?.play?.().catch(() => {}), 80);
   }
   const nutTiep = $("#qc-tiep"); if (nutTiep) nutTiep.onclick = () => lamBuoc(nb);
+  // quay trước một shot / cảnh chưa tới lượt: hỏi một câu rồi vẫn cho quay (trước đây nút bị khoá, bấm không chạy)
+  const hoiNgoai = () => !nb.canh || confirm(`Bước đang làm là ${nb.j != null ? `shot ${nb.canh.shots[nb.j].so} của ` : ""}cảnh ${nb.canh.so}. Vẫn quay ${s ? "shot " + s.so + " của " : ""}cảnh ${x.so} bây giờ?`);
   // duyệt xong thì tự làm bước kế tiếp (đúng như chữ trên nút)
   async function duyetRoiTiep(url, body) {
     try {
@@ -2855,7 +3025,8 @@ function veQC(o, r) {
         bao("Đã lưu shot " + sh.so); veQC(o, { ...r, canh: kq.canh });
       } catch (err) { bao(err.message, true); }
     };
-    $("#qc-luu-quay").onclick = async () => {
+    $("#qc-luu-quay").onclick = async e => {
+      if (e.currentTarget.hasAttribute("data-ngoai") && !hoiNgoai()) return;
       try { await luu(); cs.nhap = null; cs.xemCanh = false; cs.che3d = false; chayViec("quay-shot", { canh: x.so, shot: sh.so }); }
       catch (err) { bao(err.message, true); }
     };
@@ -2898,6 +3069,7 @@ function veQC(o, r) {
     const b = e.target.closest("button[data-lam]"); if (!b) return;
     const lam = b.dataset.lam;
     if (lam === "toi-buoc") return lamBuoc({ ...nb, loai: nb.loai.startsWith("quay") || nb.loai === "noi" ? "xem" : nb.loai });
+    if ((lam === "quay" || lam === "quay-shot") && b.hasAttribute("data-ngoai") && !hoiNgoai()) return;
     if (lam === "quay") return chayViec("quay-canh", { canh: [x.so] });
     if (lam === "quay-shot") { cs.xemCanh = false; cs.che3d = false; return chayViec("quay-shot", { canh: x.so, shot: s.so }); }
     if (lam === "noi") { cs.xemCanh = true; return chayViec("ghep-shot", { canh: x.so }); }
@@ -3173,7 +3345,8 @@ function veOLam() {
   if (S.buoc === 3) S.buoc = 4;  // bước Nạp đã gộp vào Quay
   if (S.buoc === 5) S.buoc = 7;  // bước Video đã gộp vào Edit
   if (!BUOC.some(([i]) => i === S.buoc)) { S.buoc = 2; veBuoc(); }   // bước đã bỏ (Storyboard) -> Lồng tiếng
-  ({ 1: veKichBan, 2: veLongTieng, 4: veQuay, 7: veEdit })[S.buoc](o);
+  o.onclick = o.onchange = null;  // bước Chọn map gắn sự kiện lên khung chung, bước khác không dùng
+  ({ 1: veKichBan, 8: veChonMap, 2: veLongTieng, 4: veQuay, 7: veEdit })[S.buoc](o);
 }
 
 // ============================================================ hỏi trạng thái định kỳ

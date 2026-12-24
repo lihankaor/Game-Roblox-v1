@@ -2651,6 +2651,67 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 			end
 		end
 	end)
+	-- 2026-12-23: quần áo 3D / tóc / phụ kiện / mặt chưa tải kịp lúc bắt đầu quay -> áo không ôm vào người
+	-- (kẹt bên trong thân, chỉ lòi vài mảng). Màn còn đen: tải hết đồ của diễn viên, lỗi thì tải lại,
+	-- rồi dựng lại từng lớp áo 3D cho chắc, xong mới bắt đầu phim.
+	do
+		local CP = game:GetService("ContentProvider")
+		local mo: { Instance } = {}
+		for _, a in danhSach do
+			if a.model and a.model.Parent then
+				table.insert(mo, a.model)
+			end
+		end
+		local function taiMotLan(): (number, boolean)
+			local loi, xong = 0, false
+			task.spawn(function()
+				pcall(function()
+					CP:PreloadAsync(mo, function(_, st)
+						if st ~= Enum.AssetFetchStatus.Success then
+							loi += 1
+						end
+					end)
+				end)
+				xong = true
+			end)
+			local t = os.clock()
+			while not xong and os.clock() - t < 15 do
+				task.wait(0.1)
+			end
+			return loi, xong
+		end
+		local loi, xong = taiMotLan()
+		for _ = 1, 3 do
+			if loi == 0 and xong then
+				break
+			end
+			task.wait(1)
+			loi, xong = taiMotLan()
+		end
+		-- dựng lại lớp áo 3D: tắt rồi bật lại để Roblox ôm áo vào người theo đồ đã tải xong
+		local lop: { WrapLayer } = {}
+		for _, m in mo do
+			for _, d in m:GetDescendants() do
+				if d:IsA("WrapLayer") and d.Enabled then
+					table.insert(lop, d)
+				end
+			end
+		end
+		for _, w in lop do
+			pcall(function()
+				w.Enabled = false
+			end)
+		end
+		RunService.RenderStepped:Wait()
+		RunService.RenderStepped:Wait()
+		for _, w in lop do
+			pcall(function()
+				w.Enabled = true
+			end)
+		end
+		task.wait(0.6)
+		print(string.format("[PHIM] TAI DO | %d dien vien | %d lop ao | loi %d%s", #mo, #lop, loi, xong and "" or " | het gio"))
+	end
 	task.wait(1)
 	local den = manHinh:FindFirstChild("Den") :: Frame
 	-- cắt dứt khoát từ màn đen -> tool quay phim dò đúng khoảnh khắc bắt đầu để khớp tiếng
