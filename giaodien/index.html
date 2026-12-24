@@ -1942,7 +1942,7 @@ async function veChonMap(o) {
       ${b.noi_chon_dung.length ? `<p class="cm-kb">Nhân vật đi tới: ${b.noi_chon_dung.map(esc).join(", ")}</p>` : ""}
       <div class="cm-luoi">${luoi}</div>
       ${doi}
-      <div class="hang" style="margin-top:14px"><button class="nut ${b.chot ? "" : "chinh"}" data-chot="${esc(b.khoa)}" ${chon === undefined || S.viec?.dang_chay ? "disabled" : ""}>${esc(nhanNut)}</button></div>
+      <div class="hang" style="margin-top:14px"><button class="nut ${b.chot ? "" : "chinh"}" data-chot="${esc(b.khoa)}" ${chon === undefined || (S.viec?.dang_chay && S.viec?.ten !== "nap") ? "disabled" : ""}>${esc(nhanNut)}</button></div>
     </section>`;
   };
   o.innerHTML = `
@@ -1956,22 +1956,34 @@ async function veChonMap(o) {
       <button class="nut" id="cm-tai">Tải lại danh sách map</button>
       ${ds.length && !tatCa ? `<span class="luu chua">Còn ${ds.filter(b => !b.chot).length} bối cảnh chưa chốt map.</span>` : ""}
     </div>`;
+  // chot map cho 1 boi canh: ghi kich ban + map.json, server tu nap phim vao Studio dang mo
+  const chotMap = async (khoa, nut) => {
+    const b = ds.find(x => x.khoa === khoa);
+    if (!b) return;
+    const chon = S.cmChon[b.khoa] !== undefined ? S.cmChon[b.khoa] : b.map ? b.map : "";
+    if (nut) nut.disabled = true;
+    try {
+      if (S.ban !== S.banLuu) await luu();
+      const r = await api("/api/chon-map", { ten, boi_canh: b.ten, map: chon, doi: S.cmDoi[b.khoa] || {} });
+      const tuNap = r.tu_nap; delete r.tu_nap;
+      S.cur = r; S.ban = S.banLuu = r.van_ban; S.kt = r.kiem_tra; S.cm = null;
+      bao((chon ? `Đã dùng map “${chon}” cho bối cảnh “${b.ten}”` : `Đã chốt dựng map mới “${b.ten}”`)
+        + (tuNap ? ". Đang nạp vào Roblox Studio…" : ". Studio sẽ nạp map này khi bạn mở Studio hoặc khi quay."));
+      veBuoc(); veOLam();
+    } catch (err) { if (nut) nut.disabled = false; bao(err.message, true); }
+  };
   o.onclick = async e => {
     const mb = e.target.closest(".cm-map");
-    if (mb && !mb.disabled) { S.cmChon[mb.dataset.bc] = mb.dataset.map; S.cmDoi[mb.dataset.bc] = undefined; veChonMap(o); return; }
-    const cb = e.target.closest("[data-chot]");
-    if (cb && !cb.disabled) {
-      const b = ds.find(x => x.khoa === cb.dataset.chot);
-      const chon = S.cmChon[b.khoa] !== undefined ? S.cmChon[b.khoa] : b.map ? b.map : "";
-      cb.disabled = true;
-      try {
-        if (S.ban !== S.banLuu) await luu();
-        const r = await api("/api/chon-map", { ten, boi_canh: b.ten, map: chon, doi: S.cmDoi[b.khoa] || {} });
-        S.cur = r; S.ban = S.banLuu = r.van_ban; S.kt = r.kiem_tra; S.cm = null;
-        bao(chon ? `Đã dùng map “${chon}” cho bối cảnh “${b.ten}”` : `Đã chốt dựng map mới “${b.ten}”`);
-        veBuoc(); veOLam();
-      } catch (err) { cb.disabled = false; bao(err.message, true); }
+    if (mb && !mb.disabled) {
+      // 2026-12-24: bam vao map la chot luon (truoc day phai bam them nut "Dùng map" nen hay bi quen -> Studio dung map cu)
+      S.cmChon[mb.dataset.bc] = mb.dataset.map; S.cmDoi[mb.dataset.bc] = undefined;
+      veChonMap(o);   // ve lai de doan san noi chon cu -> noi chon cua map (S.cmDoi)
+      if (!(S.viec?.dang_chay && S.viec?.ten !== "nap")) await chotMap(mb.dataset.bc, null);
+      else bao("Đang có việc chạy, chờ xong rồi bấm “Dùng map” để chốt", true);
+      return;
     }
+    const cb = e.target.closest("[data-chot]");
+    if (cb && !cb.disabled) await chotMap(cb.dataset.chot, cb);
   };
   o.onchange = e => {
     const s = e.target.closest("select[data-cu]"); if (!s) return;
