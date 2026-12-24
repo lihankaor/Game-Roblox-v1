@@ -991,6 +991,8 @@ local function anHien(a, hien: boolean, tg: number)
 	for _, p in a.model:GetDescendants() do
 		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
 			tw(p, { LocalTransparencyModifier = if hien then 0 else 1 }, tg)
+		elseif p:IsA("Decal") or p:IsA("Texture") then
+			tw(p, { LocalTransparencyModifier = if hien then 0 else 1 }, tg) -- mặt biến mất cùng thân
 		elseif p:IsA("SurfaceGui") or p:IsA("BillboardGui") then
 			if p.Name ~= "BongThoai" then
 				task.delay(if hien then 0 else tg * 0.8, function()

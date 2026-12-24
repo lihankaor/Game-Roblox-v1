@@ -833,7 +833,17 @@ local function phanUngNghe(a: DienVien, loi: string, chiSo: number)
 	end
 end
 
+-- 2026-12-24: bỏ ô chữ thoại (khung trắng + tên người nói) trên đầu nhân vật. Vẫn giữ để tính nhịp chữ,
+-- chỉ không hiện lên hình. Đổi thành true nếu muốn hiện lại.
+local HIEN_BONG_THOAI = false
+local anNgay: (DienVien, boolean) -> () -- khai báo trước (thân hàm ở phần dàn cảnh bên dưới)
+
 local function noi(a: DienVien, cx: string?, loi: string, chiSo: number)
+	-- 2026-12-24: người đang nói mà còn bị ẩn (vắng mặt / biến mất / chưa có mặt đầu shot) -> hiện lại cả người,
+	-- không để máy quay vào một khuôn mặt lơ lửng không có thân
+	if (a :: any)._an then
+		anNgay(a, true)
+	end
 	if cx then
 		KhuonMat.dat(a.head, cx)
 	end
@@ -893,7 +903,7 @@ local function noi(a: DienVien, cx: string?, loi: string, chiSo: number)
 	local chu = (bb:FindFirstChild("Khung") :: Frame):FindFirstChild("Chu") :: TextLabel
 	chu.Text = loi
 	chu.MaxVisibleGraphemes = 0
-	bb.Enabled = true
+	bb.Enabled = HIEN_BONG_THOAI
 
 	print(string.format("[THOAI] %d | %.2f | %s | %s", chiSo, os.clock() - T0, a.ten, loi))
 	if SB then
@@ -1904,9 +1914,12 @@ local function laDanCanh(l: any): boolean
 	return k:match("^dung o ") ~= nil or k:match("^vao vi tri ") ~= nil or k:match("^vang mat") ~= nil
 end
 -- ẩn / hiện tức thì, không hiệu ứng (dàn cảnh): người vắng mặt không tính vào khung toàn cảnh
-local function anNgay(a: DienVien, hien: boolean)
+function anNgay(a: DienVien, hien: boolean)
 	for _, p in a.model:GetDescendants() do
 		if p:IsA("BasePart") and p.Name ~= "HumanoidRootPart" then
+			p.LocalTransparencyModifier = if hien then 0 else 1
+		elseif p:IsA("Decal") or p:IsA("Texture") then
+			-- 2026-12-24: mặt (Decal "Mat") ẩn/hiện cùng thân, không còn mặt lơ lửng khi người vắng mặt
 			p.LocalTransparencyModifier = if hien then 0 else 1
 		elseif (p:IsA("SurfaceGui") or p:IsA("BillboardGui")) and p.Name ~= "BongThoai" then
 			p.Enabled = hien
@@ -2776,6 +2789,16 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 		end
 		local tanF = math.tan(math.rad(cam.FieldOfView / 2))
 		for _, a in danhSach do
+			if (a :: any)._an then
+				-- người đang ẩn: mặt mới tạo sau lúc ẩn (đổi biểu cảm khi nghe) cũng phải ẩn theo
+				for _, x in a.head:GetChildren() do
+					if (x:IsA("Decal") or x:IsA("Texture")) and x.LocalTransparencyModifier < 1 then
+						x.LocalTransparencyModifier = 1
+					elseif x:IsA("SurfaceGui") and x.Enabled then
+						x.Enabled = false
+					end
+				end
+			end
 			local bb = a.head:FindFirstChild("BongThoai") :: BillboardGui?
 			if bb and bb.Enabled then
 				local x = a :: any
