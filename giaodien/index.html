@@ -3568,7 +3568,9 @@ function veBieuCam(d, b) {
       <img src="${x.ngam}" data-noi="${x.noi}" data-ngam="${x.ngam}" alt="" loading="lazy"><span>${esc(x.ten)}</span></button>`;
   const tt = d.dataset.tuThe || "";
   let x = b.ds.find(y => y.khoa === chon) || b.ds[0];
-  if (tt) { const u = m => `/api/tu-the?ten=${encodeURIComponent(b.ten)}&k=${x.khoa}&t=${tt}&m=${m}&v=${b.bam}`; x = { ...x, ngam: u("ngam"), nho: u("nho"), vua: u("vua"), noi: u("noi") }; }
+  const uThe = (t, m) => `/api/tu-the?ten=${encodeURIComponent(b.ten)}&k=${x.khoa}&t=${t}&m=${m}&v=${b.bam}b2`;
+  if ((b.chop || []).includes(x.khoa)) x = { ...x, nham: Object.fromEntries(["ngam", "nho", "vua", "noi"].map(m => [m, uThe(tt + "nham", m)])) };
+  if (tt) { const u = m => uThe(tt, m); x = { ...x, ngam: u("ngam"), nho: u("nho"), vua: u("vua"), noi: u("noi") }; }
   const ld = Math.round((pc.long_day || 1) * 100);
   d.querySelector(".bc-dem").textContent = `${b.ds.length} kiểu · kho riêng ${hop.size} kiểu`;
   // xem thử trên chính nhân vật: ảnh cận đầu (chụp từ Studio, mặt để trống) + biểu cảm dán đúng vùng Decal trong game,
@@ -3667,13 +3669,16 @@ async function veNghieng(cv, ng, src) {
   if (ra) cv.getContext("2d").putImageData(ra, 0, 0);
 }
 // nhép miệng động: chỉ MIỆNG đổi hình theo nhịp, mắt giữ nguyên biểu cảm đang chọn (đúng như trong Studio, NOI_TRON = false)
-const NHIP_NOI = ["nho", "vua", "noi", "vua", "ngam", "nho", "vua", "noi", "vua", "ngam", "vua", "noi"];
+// nhịp kênh Zoomy: mỗi 0,1 giây 1 hình miệng (vừa → rộng → nhỏ → ngậm), nói 2,4 giây rồi nghỉ 0,8 giây
+const NHIP_NOI = [...Array(24).keys()].map(i => ["vua", "noi", "nho", "ngam"][i % 4]).concat(Array(8).fill("ngam"));
 async function nhepMieng(d, ng, b, x) {
   if (d.__nhep) { clearInterval(d.__nhep); d.__nhep = 0; }
   const imgs = [...d.querySelectorAll("img.bc-mat-dong")];
   const cvs = [...d.querySelectorAll("canvas.bc-ng-dong")];
   if (!imgs.length && !cvs.length) return;
-  const buoc = NHIP_NOI.map(mu => x[mu] || x.noi || x.ngam);
+  // chớp mắt 1 khung (0,1 giây) ở giữa câu và lúc nghỉ, giống trong phim
+  const buoc = NHIP_NOI.map((mu, i) => (x.nham && (i === 9 || i === 28) && x.nham[mu]) || x[mu] || x.noi || x.ngam);
+  if (x.nham) await Promise.all(Object.values(x.nham).map(s => taiAnhBC(s).catch(() => 0)));
   const kho = {};
   if (cvs.length) {
     for (const src of new Set(buoc)) kho[src] = await veNghiengKhung(ng, src);
@@ -3686,7 +3691,7 @@ async function nhepMieng(d, ng, b, x) {
     const src = buoc[k++ % buoc.length];
     for (const im of imgs) im.src = src;
     for (const c of cvs) { const f = kho[src]; if (f) c.getContext("2d").putImageData(f, 0, 0); }
-  }, 150);
+  }, 100);
 }
 async function luuBieuCam(d, phongCach) {
   const ten = d.closest(".the-nv").dataset.ten, dl = d.querySelector(".bc-kieu .dang-lam");

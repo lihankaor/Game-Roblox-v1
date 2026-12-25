@@ -15,7 +15,7 @@ local M = {}
 
 local BANG: any = nil
 --[[BANG_BIEU_CAM]]
-BANG = BANG or { ten = {}, goc = {}, nhom = {} }
+BANG = BANG or { ten = {}, goc = {}, nhom = {}, chop = {} }
 
 local DEN = Color3.fromRGB(30, 25, 25)
 local HONG = Color3.fromRGB(255, 120, 140)
@@ -249,6 +249,10 @@ M.MAT_HINH_KHOI = false -- true: dự phòng cuối là mặt hình khối trên
 -- TƯ THẾ MẶT (2026-12-25): mỗi biểu cảm có thêm ảnh nhìn trái / phải / ngước lên / cúi xuống (đủ 4 mức miệng),
 -- tự đổi theo góc cổ thật của nhân vật. "trai"/"phai" tính theo NGƯỜI XEM. false = luôn mặt nhìn thẳng.
 M.TU_THE = true
+-- CHỚP MẮT + NHỊP MIỆNG KIỂU ZOOMY (2026-12-25, đo từng khung video kênh gốc): chớp 0,083 giây, lông mày/nước mắt/miệng
+-- giữ nguyên; khi nói cứ 0,1 giây đổi 1 hình miệng, ngắt hơi thì ngậm. false = tắt từng thứ.
+M.CHOP_MAT = true
+M.NHIP_ZOOMY = true
 local DUOI_TU_THE = {
 	{ "nhin sang trai", "trai" }, { "nhin trai", "trai" }, { "nhin sang phai", "phai" }, { "nhin phai", "phai" },
 	{ "nhin len", "len" }, { "nguoc len", "len" }, { "nhin xuong", "xuong" }, { "cui xuong", "xuong" },
@@ -410,7 +414,16 @@ end
 local function dauTuThe(tm: string): string
 	return "PH_TT_" .. (string.match(tm, "/bc/([%w_]+)/$") or "x")
 end
+local function dauChop(tm: string): string
+	return (string.gsub(dauTuThe(tm), "^PH_TT_", "PH_CM_"))
+end
 local function kiemTuThe(tm: string)
+	local cm = coFile(tm, "vui_xuongnham_noi.png")
+	if cm ~= nil then
+		pcall(function()
+			workspace:SetAttribute(dauChop(tm), if cm then true else nil)
+		end)
+	end
 	local co = coFile(tm, "vui_xuong_noi.png")
 	if co ~= nil then
 		pcall(function()
@@ -684,12 +697,38 @@ end
 ---------------------------------------------------------------- tư thế mặt theo góc cổ
 local daTai: { [string]: boolean } = {} -- "thư mục + biểu cảm" đã tải xong ảnh 4 tư thế (chưa xong thì giữ mặt thẳng)
 local dangTai: { [string]: boolean } = {}
-local dauTheo: { [BasePart]: { the: string, luc: number } } = {}
+local dauTheo: { [BasePart]: any } = {} -- the, luc: hướng nhìn; chopToi, chopHet: chớp mắt; muc, mucLuc, noiTu: miệng
 local function uriCua(c: any): string
 	return if typeof(c) == "Content" then ((c :: any).Uri or "") else tostring(c or "")
 end
 local function uriThe(u: string, the: string): string
 	return (string.gsub(u, "_(%a+)%.png$", "_" .. the .. "_%1.png"))
+end
+-- tải trước 1 bộ ảnh (4 mức miệng) của 1 tư thế / hình chớp mắt; tải xong mới được dùng
+local function taiBo(khoa: string, cap: { any }, ds: { string })
+	if daTai[khoa] or dangTai[khoa] then
+		return
+	end
+	dangTai[khoa] = true
+	task.spawn(function()
+		local anh = {}
+		for _, the in ds do
+			for _, c in cap do
+				table.insert(anh, uriThe(uriCua(c), the))
+			end
+		end
+		local hong = false
+		local ok = pcall(function()
+			ContentProvider:PreloadAsync(anh, function(_, st)
+				if st ~= Enum.AssetFetchStatus.Success then
+					hong = true
+				end
+			end)
+		end)
+		if ok and not hong then
+			daTai[khoa] = true
+		end
+	end)
 end
 local function apTuThe(dc: Decal, the: string)
 	local thang = capThang[dc]
@@ -698,7 +737,8 @@ local function apTuThe(dc: Decal, the: string)
 	end
 	local moi = thang
 	if the ~= "thang" then
-		if not daTai[(string.match(uriCua(thang[1]), "^(.*)_%a+%.png$") or "")] then
+		local dau = string.match(uriCua(thang[1]), "^(.*)_%a+%.png$") or ""
+		if not daTai[if string.find(the, "nham$") then dau .. "|" .. the else dau] then
 			return
 		end
 		moi = {}
@@ -757,6 +797,41 @@ local function doTuThe(head: BasePart, cu: string): string
 	end
 	return "thang"
 end
+-- chớp mắt: mỗi người 1 nhịp ngẫu nhiên; biểu cảm vốn nhắm mắt thì không có hình chớp
+local ngauNhien = Random.new()
+local CHOP_DAI = 0.083
+local function tenChop(dc: Decal, st: any, nay: number): string
+	if not M.CHOP_MAT then
+		return st.the
+	end
+	if not st.chopToi then
+		st.chopToi = nay + ngauNhien:NextNumber(0.6, 3)
+	end
+	local dau = string.match(uriCua(capThang[dc][1]), "^(.*)_%a+%.png$")
+	local tm, k = string.match(dau or "", "^(.*/)([^/]+)$")
+	if not tm or not (BANG.chop and BANG.chop[k]) or not workspace:GetAttribute(dauChop(tm)) then
+		return st.the
+	end
+	local ten = (if st.the == "thang" then "" else st.the) .. "nham"
+	taiBo(dau .. "|" .. ten, capThang[dc], { ten })
+	if nay < (st.chopHet or 0) then
+		return ten
+	end
+	if nay >= st.chopToi then
+		st.chopHet = nay + CHOP_DAI
+		st.chopToi = nay + ngauNhien:NextNumber(2.2, 4.5)
+		return if daTai[dau .. "|" .. ten] then ten else st.the
+	end
+	return st.the
+end
+-- miệng khi đang nói: vừa -> rộng -> nhỏ -> ngậm, 0,1 giây 1 hình; giọng nhỏ thì không há rộng hết cỡ
+local VONG_MIENG = { 3, 4, 2, 1 }
+local function mucZoomy(st: any, nay: number): number
+	if not st.muc or st.muc <= 1 or nay - st.mucLuc > 2.5 then
+		return 1
+	end
+	return math.min(VONG_MIENG[math.floor((nay - st.noiTu) / 0.1) % 4 + 1], st.muc + 1)
+end
 local vongChay = false
 local function batTuThe()
 	if vongChay or not RunService:IsRunning() then
@@ -766,10 +841,11 @@ local function batTuThe()
 	local dem = 0
 	RunService.Heartbeat:Connect(function(dt)
 		dem += dt
-		if dem < 0.05 then
-			return
+		local doGoc = dem >= 0.05
+		if doGoc then
+			dem = 0
 		end
-		dem = 0
+		local nay = os.clock()
 		for head, st in dauTheo do
 			if not head.Parent then
 				dauTheo[head] = nil
@@ -777,11 +853,23 @@ local function batTuThe()
 			end
 			local dc = head:FindFirstChild("Mat")
 			if dc and dc:IsA("Decal") and capThang[dc] then
-				local the = doTuThe(head, st.the)
-				if the ~= st.the and os.clock() - st.luc > 0.18 then
-					st.the, st.luc = the, os.clock()
+				if doGoc then
+					local the = doTuThe(head, st.the)
+					if the ~= st.the and nay - st.luc > 0.18 then
+						st.the, st.luc = the, nay
+					end
 				end
-				apTuThe(dc, st.the)
+				apTuThe(dc, tenChop(dc, st, nay))
+				if st.muc and M.NHIP_ZOOMY then
+					local m = mucZoomy(st, nay)
+					local c = (dangDung[dc] or {})[m]
+					if c and uriCua(dc.TextureContent) ~= uriCua(c) then
+						dc.TextureContent = c
+					end
+					if m == 1 and (st.muc <= 1 or nay - st.mucLuc > 2.5) then
+						st.muc = nil -- nói xong: thôi giữ miệng, trả lại cho các lệnh khác
+					end
+				end
 			end
 		end
 	end)
@@ -801,28 +889,7 @@ local function ganTuThe(head: BasePart, dc: Decal, cap: { any })
 	if not RunService:IsRunning() then
 		return
 	end
-	if not daTai[dau] and not dangTai[dau] then
-		dangTai[dau] = true
-		task.spawn(function()
-			local ds = {}
-			for _, the in { "trai", "phai", "len", "xuong" } do
-				for _, c in cap do
-					table.insert(ds, uriThe(uriCua(c), the))
-				end
-			end
-			local hong = false
-			local ok = pcall(function()
-				ContentProvider:PreloadAsync(ds, function(_, st)
-					if st ~= Enum.AssetFetchStatus.Success then
-						hong = true
-					end
-				end)
-			end)
-			if ok and not hong then
-				daTai[dau] = true
-			end
-		end)
-	end
+	taiBo(dau, cap, { "trai", "phai", "len", "xuong" })
 	local st = dauTheo[head]
 	if not st then
 		st = { the = "thang", luc = 0 }
@@ -1011,6 +1078,19 @@ function M.nhep(head: BasePart, muc: number)
 			sg = dcNow
 		end
 		local cap = dangDung[sg]
+		local st = dauTheo[head]
+		if cap and M.NHIP_ZOOMY and vongChay and st and capThang[sg] then
+			-- vòng Heartbeat (batTuThe) tự đổi hình miệng theo nhịp; ở đây chỉ báo đang có tiếng to cỡ nào
+			local nay = os.clock()
+			if muc > 1 and (not st.noiTu or nay - (st.tiengLuc or 0) > 0.3) then
+				st.noiTu = nay -- bắt đầu cụm từ mới: mở miệng ngay từ hình đầu
+			end
+			if muc > 1 or (st.muc or 1) > 1 then
+				st.tiengLuc = nay
+			end
+			st.muc, st.mucLuc = muc, nay
+			return
+		end
 		if cap then
 			local c = if #cap >= 4 then cap[muc] else (if muc > 1 then (cap[2] or cap[1]) else cap[1])
 			sg.TextureContent = c or cap[1]
