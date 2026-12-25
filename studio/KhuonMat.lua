@@ -246,12 +246,32 @@ M.DUNG_ANH = false
 M.DUNG_KHO = true -- đặt false để bỏ kho biểu cảm anime riêng, dùng bộ mặt cũ
 M.MAT_HINH_KHOI = false -- true: dự phòng cuối là mặt hình khối trên SurfaceGui (nổi khỏi đầu tròn khi nhìn nghiêng)
 
+-- TƯ THẾ MẶT (2026-12-25): mỗi biểu cảm có thêm ảnh nhìn trái / phải / ngước lên / cúi xuống (đủ 4 mức miệng),
+-- tự đổi theo góc cổ thật của nhân vật. "trai"/"phai" tính theo NGƯỜI XEM. false = luôn mặt nhìn thẳng.
+M.TU_THE = true
+local DUOI_TU_THE = {
+	{ "nhin sang trai", "trai" }, { "nhin trai", "trai" }, { "nhin sang phai", "phai" }, { "nhin phai", "phai" },
+	{ "nhin len", "len" }, { "nguoc len", "len" }, { "nhin xuong", "xuong" }, { "cui xuong", "xuong" },
+	{ "nhin thang", "thang" },
+}
+
 -- tên biểu cảm (không dấu, vd "cuoi toe toet") -> khoá ("cuoitoe")
 function M.tim(tenKhongDau: string?): string?
 	if not tenKhongDau then
 		return nil
 	end
-	return BANG.ten[tenKhongDau]
+	local k = BANG.ten[tenKhongDau]
+	if k then
+		return k
+	end
+	-- "cuoi deu nhin trai" / "cuoi deu, nguoc len" -> "cuoideu@trai" (giữ hướng nhìn đó tới lần đổi mặt sau)
+	for _, d in DUOI_TU_THE do
+		local ten = string.match(tenKhongDau, "^(.-)[%s,]+" .. d[1] .. "$")
+		if ten and BANG.ten[ten] then
+			return BANG.ten[ten] .. "@" .. d[2]
+		end
+	end
+	return nil
 end
 
 -- khoá biểu cảm bất kỳ -> 1 trong 10 biểu cảm gốc (cho bộ mặt cũ, giọng đọc, hiệu ứng, góc máy)
@@ -259,6 +279,7 @@ function M.goc(k: string?): string?
 	if not k then
 		return nil
 	end
+	k = string.match(k, "^[^@]+") or k
 	if MAT[k] then
 		return k
 	end
@@ -276,6 +297,8 @@ local demNoi: { [Instance]: number } = {}
 -- thông tin để "nói trộn biểu cảm": mỗi Decal nhớ kho + biểu cảm gốc; cache ảnh đã giải theo (kho, biểu cảm)
 local tron: { [Instance]: any } = {}
 local daTheoDoi: { [Instance]: boolean } = {}
+local capThang: { [Instance]: { any } } = {} -- bộ 4 ảnh nhìn thẳng của mặt đang dán
+local theHien: { [Instance]: string } = {} -- tư thế đang hiện trên Decal
 local daPhucHoi: { [Instance]: boolean } = {} -- Decal đã thử dán lại 1 lần (xem phucHoi)
 local function theoDoi(x: Instance)
 	if daTheoDoi[x] then
@@ -284,6 +307,8 @@ local function theoDoi(x: Instance)
 	daTheoDoi[x] = true
 	x.Destroying:Connect(function()
 		dangDung[x] = nil
+		capThang[x] = nil
+		theHien[x] = nil
 		demNoi[x] = nil
 		tron[x] = nil
 		daTheoDoi[x] = nil
@@ -354,13 +379,14 @@ local coThuMuc: { [string]: boolean } = {}
 -- file có thật trong thư mục Studio? (chỉ gọi lúc Edit; nhớ kết quả trong phiên)
 -- -> true / false / nil = CHƯA BIẾT (PreloadAsync không trả lời kịp, vd Edit đang có phiên Play chạy):
 -- chưa biết thì người gọi giữ dấu cũ, KHÔNG coi là thiếu file (không tự xoá mặt đang đúng).
-local function coFile(tm: string): boolean?
-	local co = coThuMuc[tm]
+local function coFile(tm: string, tep: string?): boolean?
+	local khoa = tm .. (tep or "")
+	local co = coThuMuc[khoa]
 	if co == nil then
 		local kq: boolean? = nil
 		task.spawn(function()
 			local ok = pcall(function()
-				ContentProvider:PreloadAsync({ tm .. "binhthuong_ngam.png" }, function(_, st)
+				ContentProvider:PreloadAsync({ tm .. (tep or "binhthuong_ngam.png") }, function(_, st)
 					kq = st == Enum.AssetFetchStatus.Success
 				end)
 			end)
@@ -374,10 +400,23 @@ local function coFile(tm: string): boolean?
 		end
 		co = kq
 		if co ~= nil then
-			coThuMuc[tm] = co
+			coThuMuc[khoa] = co
 		end
 	end
 	return co
+end
+-- thư mục này đã có đủ ảnh tư thế chưa? Kiểm tra lúc Edit, ghi dấu lên workspace; lúc Play chỉ đọc dấu.
+-- Thiếu ảnh -> luôn dùng mặt nhìn thẳng, không bao giờ dán ảnh không tồn tại (mất mặt).
+local function dauTuThe(tm: string): string
+	return "PH_TT_" .. (string.match(tm, "/bc/([%w_]+)/$") or "x")
+end
+local function kiemTuThe(tm: string)
+	local co = coFile(tm, "vui_xuong_noi.png")
+	if co ~= nil then
+		pcall(function()
+			workspace:SetAttribute(dauTuThe(tm), if co then true else nil)
+		end)
+	end
 end
 
 -- BỘ MẶT CHUNG (tool luôn ghi vào bc/chung/): dùng cho diễn viên không có kho riêng (nhân vật đã xoá
@@ -394,6 +433,9 @@ local function thuMucChung(): string?
 	local co = coFile(TM_CHUNG)
 	if co == nil then -- chưa biết: giữ dấu cũ
 		return if workspace:GetAttribute("PH_MatChung") == TM_CHUNG then TM_CHUNG else nil
+	end
+	if co then
+		kiemTuThe(TM_CHUNG)
 	end
 	pcall(function()
 		workspace:SetAttribute("PH_MatChung", if co then TM_CHUNG else nil)
@@ -424,6 +466,7 @@ local function thuMucAnh(kho: Instance): string?
 		pcall(function()
 			kho:SetAttribute("ThuMucAnh", tm)
 		end)
+		kiemTuThe(tm)
 		return tm
 	end
 	pcall(function()
@@ -602,6 +645,8 @@ local function layDecal(head: BasePart): Decal
 	end
 	assert(dc)
 	dangDung[dc] = nil
+	capThang[dc] = nil
+	theHien[dc] = nil
 	tron[dc] = nil
 	theoDoi(dc)
 	theoDoi(head)
@@ -636,8 +681,164 @@ local function anhLabel(sg: SurfaceGui): ImageLabel
 	return img
 end
 
+---------------------------------------------------------------- tư thế mặt theo góc cổ
+local daTai: { [string]: boolean } = {} -- "thư mục + biểu cảm" đã tải xong ảnh 4 tư thế (chưa xong thì giữ mặt thẳng)
+local dangTai: { [string]: boolean } = {}
+local dauTheo: { [BasePart]: { the: string, luc: number } } = {}
+local function uriCua(c: any): string
+	return if typeof(c) == "Content" then ((c :: any).Uri or "") else tostring(c or "")
+end
+local function uriThe(u: string, the: string): string
+	return (string.gsub(u, "_(%a+)%.png$", "_" .. the .. "_%1.png"))
+end
+local function apTuThe(dc: Decal, the: string)
+	local thang = capThang[dc]
+	if not thang or (theHien[dc] or "thang") == the then
+		return
+	end
+	local moi = thang
+	if the ~= "thang" then
+		if not daTai[(string.match(uriCua(thang[1]), "^(.*)_%a+%.png$") or "")] then
+			return
+		end
+		moi = {}
+		for i, c in thang do
+			moi[i] = Content.fromUri(uriThe(uriCua(c), the))
+		end
+	end
+	-- giữ nguyên mức mở miệng đang hiện
+	local hien, muc = uriCua(dc.TextureContent), 1
+	for i, c in dangDung[dc] or thang do
+		if uriCua(c) == hien then
+			muc = i
+			break
+		end
+	end
+	dangDung[dc] = moi
+	theHien[dc] = the
+	dc.TextureContent = moi[muc] or moi[1]
+end
+-- góc cổ thật (đầu so với thân) -> tư thế; vào/ra lệch ngưỡng để mặt không nhấp nháy khi đầu đung đưa
+local function doTuThe(head: BasePart, cu: string): string
+	local lenh = head:GetAttribute("TuTheLenh")
+	if type(lenh) == "string" then
+		return lenh
+	end
+	local m = head.Parent
+	local than = m and (m:FindFirstChild("UpperTorso") or m:FindFirstChild("Torso"))
+	if not than or not than:IsA("BasePart") then
+		return "thang"
+	end
+	local v = than.CFrame:VectorToObjectSpace(head.CFrame.LookVector)
+	local ngang = math.deg(math.atan2(-v.X, -v.Z)) -- dương: quay về bên trái của nhân vật = bên phải người xem
+	local doc = math.deg(math.asin(math.clamp(v.Y, -1, 1)))
+	-- máy quay đang ở phía nào của mặt? Đầu đã quay thật rồi mà mặt còn dạt thêm ra xa máy thì mất nửa mặt
+	-- -> chỉ đổi tư thế khi hướng nhìn mới còn trong tầm máy thấy đủ mặt
+	local mayNgang, mayDoc = 0, 0
+	local cam = workspace.CurrentCamera
+	if cam then
+		local c = head.CFrame:PointToObjectSpace(cam.CFrame.Position)
+		if c.Magnitude > 0.01 then
+			mayNgang = math.deg(math.atan2(-c.X, -c.Z))
+			mayDoc = math.deg(math.asin(math.clamp(c.Y / c.Magnitude, -1, 1)))
+		end
+	end
+	local function qua(gt: number, the: string, vao: number, ra: number, lechMay: number): boolean
+		return gt > (if cu == the then ra else vao) and math.abs(lechMay) < (if cu == the then 57 else 52)
+	end
+	if qua(ngang, "phai", 14, 9, 26 - mayNgang) then
+		return "phai"
+	elseif qua(-ngang, "trai", 14, 9, -26 - mayNgang) then
+		return "trai"
+	elseif math.abs(mayNgang) < 60 and qua(doc, "len", 15, 9, 20 - mayDoc) then
+		return "len"
+	elseif math.abs(mayNgang) < 60 and qua(-doc, "xuong", 14, 9, -20 - mayDoc) then
+		return "xuong"
+	end
+	return "thang"
+end
+local vongChay = false
+local function batTuThe()
+	if vongChay or not RunService:IsRunning() then
+		return
+	end
+	vongChay = true
+	local dem = 0
+	RunService.Heartbeat:Connect(function(dt)
+		dem += dt
+		if dem < 0.05 then
+			return
+		end
+		dem = 0
+		for head, st in dauTheo do
+			if not head.Parent then
+				dauTheo[head] = nil
+				continue
+			end
+			local dc = head:FindFirstChild("Mat")
+			if dc and dc:IsA("Decal") and capThang[dc] then
+				local the = doTuThe(head, st.the)
+				if the ~= st.the and os.clock() - st.luc > 0.18 then
+					st.the, st.luc = the, os.clock()
+				end
+				apTuThe(dc, st.the)
+			end
+		end
+	end)
+end
+-- gọi ngay sau khi dán mặt mới: nhớ bộ nhìn thẳng, tải trước ảnh tư thế, giữ hướng nhìn đang có
+local function ganTuThe(head: BasePart, dc: Decal, cap: { any })
+	if not M.TU_THE or #cap < 4 then
+		return
+	end
+	local dau = string.match(uriCua(cap[1]), "^(rbxasset://textures/PhimHuyen/bc/.*)_ngam%.png$")
+	local tm = dau and string.match(dau, "^(.*/)[^/]+$")
+	if not dau or not tm or not workspace:GetAttribute(dauTuThe(tm)) then
+		return
+	end
+	capThang[dc] = cap
+	theHien[dc] = "thang"
+	if not RunService:IsRunning() then
+		return
+	end
+	if not daTai[dau] and not dangTai[dau] then
+		dangTai[dau] = true
+		task.spawn(function()
+			local ds = {}
+			for _, the in { "trai", "phai", "len", "xuong" } do
+				for _, c in cap do
+					table.insert(ds, uriThe(uriCua(c), the))
+				end
+			end
+			local hong = false
+			local ok = pcall(function()
+				ContentProvider:PreloadAsync(ds, function(_, st)
+					if st ~= Enum.AssetFetchStatus.Success then
+						hong = true
+					end
+				end)
+			end)
+			if ok and not hong then
+				daTai[dau] = true
+			end
+		end)
+	end
+	local st = dauTheo[head]
+	if not st then
+		st = { the = "thang", luc = 0 }
+		dauTheo[head] = st
+	end
+	apTuThe(dc, if type(head:GetAttribute("TuTheLenh")) == "string" then head:GetAttribute("TuTheLenh") :: string else st.the)
+	batTuThe()
+end
+
 function M.dat(head: BasePart, kieu: string?)
 	local k = kieu or "binhthuong"
+	local khoa, the = string.match(k, "^([^@]+)@(%a+)$")
+	if khoa then
+		k = khoa
+	end
+	head:SetAttribute("TuTheLenh", the)
 	local goc = M.goc(k) or "binhthuong"
 	if not MAT[goc] then
 		goc = "binhthuong"
@@ -685,6 +886,7 @@ function M.dat(head: BasePart, kieu: string?)
 			dc.TextureContent = cap[1]
 			ghiDau(dc, cap)
 			dangDung[dc] = cap
+			ganTuThe(head, dc, cap)
 			daPhucHoi[dc] = nil
 			tron[dc] = { kho = kho, co = co, base = k, eb = 0, mo = 0, ebNext = 3, lastMo = false }
 			head:SetAttribute("BieuCam", goc)
@@ -700,6 +902,7 @@ function M.dat(head: BasePart, kieu: string?)
 			dc.TextureContent = capC[1]
 			ghiDau(dc, capC)
 			dangDung[dc] = capC
+			ganTuThe(head, dc, capC)
 			daPhucHoi[dc] = nil
 			tron[dc] = { kho = nil, co = 0, base = k, eb = 0, mo = 0, ebNext = 3, lastMo = false }
 			head:SetAttribute("BieuCam", goc)

@@ -3524,7 +3524,7 @@ function veKho() {
           <div class="thanh-truot"><input type="range" min="-30" max="30" step="2" value="${r}" data-k="rate"><output>${r >= 0 ? "+" : ""}${r}%</output></div></label>
         <label>Màu tên trong bong bóng thoại <input type="color" value="${hex(mau)}" data-k="mau_ten"></label>
         <details class="bc"${S.bcMo?.has(nv.ten) ? " open" : ""}>
-          <summary><span class="bc-tieu">Biểu cảm khuôn mặt</span><span class="bc-dem">32 kiểu anime, vẽ theo tính cách</span></summary>
+          <summary><span class="bc-tieu">Biểu cảm khuôn mặt</span><span class="bc-dem">60 kiểu, có kho riêng theo tính cách</span></summary>
           <div class="bc-than"><p class="nho-cai">Đang vẽ bộ biểu cảm…</p></div>
         </details>
         <div class="nut-ds">
@@ -3566,9 +3566,11 @@ function veBieuCam(d, b) {
   for (const x of b.ds) { let g = nhom.find(n => n[0] === x.nhom); if (!g) nhom.push(g = [x.nhom, []]); g[1].push(x); }
   const o = (x, to) => `<button type="button" class="bc-o${hop.has(x.khoa) ? " hop" : ""}${x.khoa === chon ? " dang" : ""}${to ? " to" : ""}" data-bc="${x.khoa}" aria-pressed="${x.khoa === chon}" title="${esc(x.ten)}${x.goi.length ? " (hoặc: " + esc(x.goi.join(", ")) + ")" : ""}">
       <img src="${x.ngam}" data-noi="${x.noi}" data-ngam="${x.ngam}" alt="" loading="lazy"><span>${esc(x.ten)}</span></button>`;
-  const x = b.ds.find(y => y.khoa === chon) || b.ds[0];
+  const tt = d.dataset.tuThe || "";
+  let x = b.ds.find(y => y.khoa === chon) || b.ds[0];
+  if (tt) { const u = m => `/api/tu-the?ten=${encodeURIComponent(b.ten)}&k=${x.khoa}&t=${tt}&m=${m}&v=${b.bam}`; x = { ...x, ngam: u("ngam"), nho: u("nho"), vua: u("vua"), noi: u("noi") }; }
   const ld = Math.round((pc.long_day || 1) * 100);
-  d.querySelector(".bc-dem").textContent = `${b.ds.length} kiểu · ${hop.size} kiểu hợp tính cách`;
+  d.querySelector(".bc-dem").textContent = `${b.ds.length} kiểu · kho riêng ${hop.size} kiểu`;
   // xem thử trên chính nhân vật: ảnh cận đầu (chụp từ Studio, mặt để trống) + biểu cảm dán đúng vùng Decal trong game,
   // bị tóc/mũ che đúng như trong game nhờ mặt nạ vùng đầu
   const mm = b.mau_mat, ng = mm && b.nghieng, goc = ng && d.dataset.goc === "nghieng" ? "nghieng" : "thang";
@@ -3596,9 +3598,10 @@ function veBieuCam(d, b) {
   d.querySelector(".bc-than").innerHTML = `
     <div class="bc-xem">
       <div class="bc-cot"><div class="bc-cap">${tren(x.ngam, "Ngậm miệng")}${x.nho ? tren(x.nho, "Miệng nhỏ") : ""}${x.vua ? tren(x.vua, "Miệng vừa") : ""}${tren(x.noi, "Miệng rộng")}${trenDong(x, "Nói (nhiều kiểu miệng)")}</div>
-        ${ng ? `<div class="doan bc-goc" role="group" aria-label="Góc nhìn">
-          <button type="button" data-bc-goc="thang" aria-pressed="${goc === "thang"}">Nhìn thẳng</button>
-          <button type="button" data-bc-goc="nghieng" aria-pressed="${goc === "nghieng"}">Góc nghiêng</button></div>` : ""}</div>
+        <div class="doan bc-goc" role="group" aria-label="Hướng nhìn của mặt">${[["", "Nhìn thẳng"], ["trai", "Nhìn trái"], ["phai", "Nhìn phải"], ["len", "Ngước lên"], ["xuong", "Cúi xuống"]].map(([k, t]) => `<button type="button" data-bc-tu-the="${k}" aria-pressed="${tt === k}">${t}</button>`).join("")}</div>
+        ${ng ? `<div class="doan bc-goc" role="group" aria-label="Góc máy">
+          <button type="button" data-bc-goc="thang" aria-pressed="${goc === "thang"}">Máy chính diện</button>
+          <button type="button" data-bc-goc="nghieng" aria-pressed="${goc === "nghieng"}">Máy góc nghiêng</button></div>` : ""}</div>
       <div class="bc-cach">
         <h4>${esc(x.ten)}</h4>
         <p>Viết trong kịch bản:</p>
@@ -3608,11 +3611,11 @@ function veBieuCam(d, b) {
         ${mm?.mo_hinh ? `<p class="nho-cai">Xem trước biểu cảm trên nửa người mô hình 3D của ${esc(b.ten)}: mắt, miệng (và miếng dán nếu có) vẽ sẵn trên mặt được ẩn để biểu cảm nằm cân đối. Trong game, mô hình vẫn giữ khuôn mặt vẽ sẵn của nó.</p>` : mm?.mac_dinh ? `<p class="nho-cai">Đang dán trên khuôn đầu mặc định. Nếu là nhân vật avatar Roblox, bấm “Chụp ảnh từ Studio” ở ảnh nhân vật để dùng đầu thật của ${esc(b.ten)}.</p>` : mm ? "" : `<p class="nho-cai">Bấm “Chụp lại ảnh” ở ảnh nhân vật để xem biểu cảm dán trên chính ${esc(b.ten)}.</p>`}
       </div>
     </div>
-    ${hop.size ? `<h4 class="bc-nhom">Hợp tính cách ${esc(b.ten)}</h4><div class="bc-luoi">${b.ds.filter(y => hop.has(y.khoa)).map(y => o(y, true)).join("")}</div>` : ""}
+    ${hop.size ? `<h4 class="bc-nhom">Kho riêng của ${esc(b.ten)} (hợp tính cách)</h4><div class="bc-luoi">${b.ds.filter(y => hop.has(y.khoa)).map(y => o(y, true)).join("")}</div>` : ""}
     ${nhom.map(([n, ds]) => `<h4 class="bc-nhom">${esc(n)}</h4><div class="bc-luoi">${ds.map(y => o(y)).join("")}</div>`).join("")}
     <fieldset class="bc-kieu">
       <legend>Nét vẽ khuôn mặt ${b.tu_chinh ? "(đang dùng kiểu bạn chọn)" : "(đang dùng bộ mặt mặc định kiểu video)"}</legend>
-      <p class="nho-cai">Bấm chọn kiểu mắt, răng, lông mi… là 32 biểu cảm ở trên vẽ lại ngay để xem trước. Ưng rồi mới bấm Nạp phim.</p>
+      <p class="nho-cai">Bấm chọn kiểu mắt, răng, lông mi… là các biểu cảm ở trên vẽ lại ngay để xem trước. Ưng rồi mới bấm Nạp phim.</p>
       <div class="nhan">Kiểu mắt<div class="doan bc-mat bc-chon" data-bc-chon="mat">${Object.entries(b.kieu_mat || BC_MAT).map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${pc.mat === k}">${t}</button>`).join("")}</div></div>
       <div class="nhan">Kiểu răng<div class="doan bc-chon" data-bc-chon="rang">${Object.entries(b.kieu_rang || {}).map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${(pc.rang || "thuong") === k}">${t}</button>`).join("")}</div></div>
       <div class="hang">
@@ -3663,28 +3666,14 @@ async function veNghieng(cv, ng, src) {
   const ra = await veNghiengKhung(ng, src);
   if (ra) cv.getContext("2d").putImageData(ra, 0, 0);
 }
-// nhép miệng động: MẮT đổi kiểu (các biểu cảm CÙNG cảm xúc gốc) mỗi 2-3 lần mở miệng + MIỆNG đổi hình mỗi nhịp,
-// phối hợp nhịp nhàng theo giọng nói — cùng 1 cảm xúc, không lẫn cảm xúc khác (giống/hơn kênh Zoomy).
+// nhép miệng động: chỉ MIỆNG đổi hình theo nhịp, mắt giữ nguyên biểu cảm đang chọn (đúng như trong Studio, NOI_TRON = false)
 const NHIP_NOI = ["nho", "vua", "noi", "vua", "ngam", "nho", "vua", "noi", "vua", "ngam", "vua", "noi"];
 async function nhepMieng(d, ng, b, x) {
   if (d.__nhep) { clearInterval(d.__nhep); d.__nhep = 0; }
   const imgs = [...d.querySelectorAll("img.bc-mat-dong")];
   const cvs = [...d.querySelectorAll("canvas.bc-ng-dong")];
   if (!imgs.length && !cvs.length) return;
-  // nhóm CÙNG cảm xúc gốc (goc) để đổi kiểu mắt mà không lẫn cảm xúc khác; base đứng đầu, tối đa 5
-  let pool = [x];
-  if (b && b.ds) for (const y of b.ds) if (y.goc === x.goc && y.khoa !== x.khoa) pool.push(y);
-  pool = pool.slice(0, 5);
-  const anhCua = (ex, mu) => ex[mu] || ex.noi || ex.ngam;
-  const matBeat = (eb) => (pool.length < 2 || eb % 2 === 0) ? pool[0] : pool[1 + (Math.floor(eb / 2) % (pool.length - 1))];
-  // chuỗi ảnh: mắt (biểu cảm) đổi chậm theo eb (mỗi 2-3 lần mở miệng), miệng đổi hình mỗi nhịp theo NHIP_NOI
-  const buoc = [];
-  let moCount = 0, eb = 0, ebNext = 3;
-  for (let i = 0; i < NHIP_NOI.length * 3; i++) {
-    const mu = NHIP_NOI[i % NHIP_NOI.length];
-    if (mu !== "ngam") { moCount++; if (moCount >= ebNext) { eb++; ebNext = moCount + (eb % 2 === 0 ? 3 : 2); } }
-    buoc.push(anhCua(matBeat(eb), mu));
-  }
+  const buoc = NHIP_NOI.map(mu => x[mu] || x.noi || x.ngam);
   const kho = {};
   if (cvs.length) {
     for (const src of new Set(buoc)) kho[src] = await veNghiengKhung(ng, src);
@@ -3701,7 +3690,7 @@ async function nhepMieng(d, ng, b, x) {
 }
 async function luuBieuCam(d, phongCach) {
   const ten = d.closest(".the-nv").dataset.ten, dl = d.querySelector(".bc-kieu .dang-lam");
-  if (dl) dl.textContent = "Đang vẽ lại 32 biểu cảm…";
+  if (dl) dl.textContent = "Đang vẽ lại biểu cảm…";
   d.querySelectorAll(".bc-kieu input, .bc-kieu button").forEach(i => i.disabled = true);
   try {
     S.bc[ten] = await api("/api/bieu-cam", { ten, phong_cach: phongCach });
@@ -3728,6 +3717,8 @@ $("#kho-luoi").addEventListener("toggle", e => {
 $("#kho-luoi").addEventListener("click", e => {
   const d = e.target.closest("details.bc"); if (!d) return;
   const gn = e.target.closest("[data-bc-goc]");
+  const tn = e.target.closest("[data-bc-tu-the]");
+  if (tn) { d.dataset.tuThe = tn.dataset.bcTuThe; veBieuCam(d, S.bc[d.closest(".the-nv").dataset.ten]); return; }
   if (gn) { d.dataset.goc = gn.dataset.bcGoc; veBieuCam(d, S.bc[d.closest(".the-nv").dataset.ten]); return; }
   const o = e.target.closest("[data-bc]");
   if (o) { d.dataset.chon = o.dataset.bc; veBieuCam(d, S.bc[d.closest(".the-nv").dataset.ten]); d.querySelector(".bc-xem").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
@@ -3829,7 +3820,7 @@ function moFormNV() {
       <label>Tốc độ nói
         <div class="thanh-truot"><input type="range" min="-30" max="30" step="2" value="0" data-k="rate"><output>+0%</output></div></label>
       <label>Màu tên trong bong bóng thoại <input type="color" value="#ff7878" data-k="mau_ten"></label>
-      <span class="nho-cai">Bộ biểu cảm khuôn mặt (32 kiểu) sẽ tự vẽ theo tính cách ngay sau khi tạo, mở ra ở thẻ nhân vật để chỉnh thêm.</span>
+      <span class="nho-cai">Bộ biểu cảm khuôn mặt (60 kiểu) sẽ tự vẽ theo tính cách ngay sau khi tạo, mở ra ở thẻ nhân vật để chỉnh thêm.</span>
       <div class="nut-ds">
         <button type="submit" class="nut nho chinh">Tạo nhân vật</button>
         <button type="button" class="nut nho" data-lam="huy-nv">Huỷ</button>

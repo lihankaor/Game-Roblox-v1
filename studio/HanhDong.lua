@@ -674,10 +674,10 @@ local function songBuoc(a, dt: number)
 		-- {x, y, z}: thở + đung đưa (to hơn trước để không đứng đơ); khi nói thêm gật gù / nghiêng đầu / chồm người;
 		-- khi nghe: quay về người nói + phản ứng theo cảm xúc
 		Neck = { -2.5 * tho + n * (4 * math.sin(t * 7.5) - 2) + l * ngheX,
-			7 * math.sin(t * 0.45 + 1) * (1 - l) + n * 6 * math.sin(t * 1.1) + yaw * 0.65,
+			7 * math.sin(t * 0.45 + 1) * (1 - l) + n * 6 * math.sin(t * 1.1) + math.clamp(yaw * 0.42, -20, 20), -- mặt + mắt (tư thế mặt) quay nốt phần còn lại
 			n * 6 * math.sin(t * 1.3 + 0.5) + l * 6 * math.sin(t * 0.7) },
 		Waist = { 2.5 * tho + n * (3 + 1.2 * math.sin(t * 7.5)) + l * ngheLung,
-			4 * math.sin(t * 0.6) * (1 - l) + n * 4 * math.sin(t * 0.9 + 2) + yaw * 0.3,
+			4 * math.sin(t * 0.6) * (1 - l) + n * 4 * math.sin(t * 0.9 + 2) + math.clamp(yaw * 0.16, -9, 9),
 			2.5 * math.sin(t * 0.5 + 0.7) },
 		LeftShoulder = { 3 * tho, 0, -7 - 2.5 * tho - l * vaiZ },
 		RightShoulder = { 3 * tho, 0, 7 + 2.5 * tho + l * vaiZ },
