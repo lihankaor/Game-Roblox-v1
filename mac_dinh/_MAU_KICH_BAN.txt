@@ -1,0 +1,202 @@
+# [BỐI CẢNH] phòng học
+# Mô tả: Phòng học Roblox sáng sủa, tường kem, sàn gỗ nâu. Bảng đen xanh rêu ở đầu lớp, ghi phấn trắng "AI NÓI DỐI SẼ BIẾN MẤT". Bàn giáo viên gỗ đỏ đặt trước bảng, trên bàn có một chiếc chuông bạc phát sáng xanh và một chiếc vương miện giấy. Ba dãy bàn học sinh màu cam, bàn cuối lớp sát tường sau, trên bàn cuối có hộp bánh sinh nhật mở nắp, trống rỗng. Cửa sổ lớn bên phải, nắng sáng chiếu xiên thành vệt vàng trên sàn. Cửa ra vào gỗ nâu bên trái, có ô kính nhỏ.
+# Nơi chốn: bảng đen, bàn giáo viên, cửa ra vào, cửa sổ, bàn cuối lớp, giữa lớp
+# Thời gian: sáng
+# Thời tiết: nắng
+
+Cảnh: NÓI DỐI MỘT CÂU LÀ BIẾN MẤT MÃI MÃI!
+
+# ----- CẢNH 1: CHIẾC CHUÔNG BIẾT NGHE -----
+# Bối cảnh: phòng học
+# Không gian: Phòng học nắng vàng, nhưng chiếc chuông bạc trên bàn giáo viên hắt ánh xanh lạnh lên mặt mọi người. Ở bàn cuối lớp có một hộp bánh rỗng.
+# Vị trí: Mai ở bàn giáo viên, cạnh chiếc chuông. Khoa và Bảo ở giữa lớp. Bình ở cửa sổ, kể mình đã dính một lần. Nam ở bàn cuối lớp, đứng chắn trước hộp bánh rỗng.
+# Diễn biến: Mở thẳng bằng luật kinh khủng. Khoa khoe chưa nói dối bao giờ và biến mất ngay trước mắt cả lớp. Chỉ người xem biết Nam vừa ăn vụng bánh của Mai. Cảnh kết khi Mai phát hiện mất bánh.
+# Nhịp: rất nhanh, cú sốc đầu tiên ở câu thứ ba.
+# Hook: Luật: nói dối là biến mất. Bí mật: Nam ăn vụng bánh. Kết cảnh: Mai thấy hộp bánh rỗng, Nam phải trả lời thế nào?
+Mai > đứng ở bàn giáo viên
+Khoa > đứng ở giữa lớp
+Bảo > đứng ở giữa lớp
+Bình > đứng ở cửa sổ
+Nam > đứng ở bàn cuối lớp
+Camera: nhịp nhanh
+# [SHOT 1] Lao vào Mai. Khung hình: Mai sau bàn giáo viên, chuông bạc phát sáng ở tiền cảnh. Diễn: Mai chỉ vào chiếc chuông, mắt mở to.
+Camera: lao vào Mai
+Mai > chỉ tay
++ Mai: (sốc) Từ giờ ai nói dối trong lớp này sẽ bị biến mất mãi mãi!
+# [ĐỒ HỌA] người chơi: Nam, Khoa, Bảo, Bình
+# [SHOT 2] Góc thấp Khoa. Khung hình: Khoa ngước cằm giữa lớp, Bảo đứng sau. Diễn: Khoa khoanh tay, cười khẩy.
+Camera: góc thấp Khoa
+Khoa > khoanh tay
++ Khoa: (tự mãn) Tớ thì sợ gì, cả đời tớ có nói dối bao giờ đâu!
+Khoa > biến mất
+Camera: rung
+# [ĐỒ HỌA] loại: Khoa
+# [ĐỒ HỌA] chữ: BIẾN MẤT!
+Bảo > giật mình
++ Bảo: (hoảng loạn) Hả?! Cậu ấy nói dối nên biến mất luôn rồi!
+# [SHOT 3] Cận Mai. Khung hình: Mai nghiêng người đọc dòng chữ dưới đáy chuông. Diễn: Mai đọc chậm, lo lắng.
+Camera: cận Mai
+Mai: (lo âu) Lần đầu chỉ cảnh cáo năm giây, lần thứ hai là vĩnh viễn!
+Bình: (hoảng loạn) Sáng nay tớ bảo tớ không sợ độ cao, thế là dính một lần rồi đó!
+# [SHOT 4] Sát mặt Nam. Khung hình: mặt Nam sát ống kính, mép còn dính kem. Diễn: Nam liếc hộp bánh rỗng, thì thầm như nói với người xem.
+Camera: sát mặt Nam
+Nam > toát mồ hôi
++ Nam: (hoảng loạn) Thôi xong! Tớ vừa ăn vụng cái bánh trong hộp này!
+Nam: (choáng) Mà bánh gì lạ ghê, ăn xong bụng cứ nóng như lò nướng...
+# [SHOT 5] Trung Khoa. Khung hình: Khoa hiện lại từ làn khói, run bần bật. Diễn: Khoa phủi khói trên vai, chỉ vào vương miện giấy.
+Camera: trung Khoa
+Khoa > hiện ra
+# [ĐỒ HỌA] hiện: Khoa
+Khoa > run cầm cập
++ Khoa: (giận điên) Được, ai trụ được tới hết giờ sẽ làm vua của lớp!
+Khoa: (cười gian) Tớ mà làm vua thì Nam phải ra khỏi lớp này đầu tiên!
+# [ĐỒ HỌA] đồng hồ: 3:00
+# [SHOT 6] Qua vai Nam. Khung hình: vai Nam tiền cảnh, Mai tiến lại gần hộp bánh. Diễn: Mai nhìn vào hộp, sững người.
+Camera: qua vai Nam
+Mai > chạy tới bàn cuối lớp
++ Mai: (sốc) Khoan! Sao hộp bánh sinh nhật của tớ lại rỗng không thế này?!
+
+# ----- CẢNH 2: AI ĂN BÁNH? -----
+# Bối cảnh: phòng học
+# Chuyển cảnh: nối tiếp
+# Không gian: Ngay sau tiếng hét của Mai. Hộp bánh rỗng nằm giữa mọi người, chuông bạc trên bàn giáo viên rung khe khẽ.
+# Vị trí: Mai và Nam ở bàn cuối lớp. Khoa, Bảo ở giữa lớp. Bình ở cửa sổ.
+# Diễn biến: Mai hỏi từng người. Bảo vô tội vụ bánh nhưng biến mất vì một lời nói dối khác. Nam lách bằng câu trả lời thật mà mập mờ. Khoa nhìn thấy kem trên mép Nam nhưng lại không tố cáo.
+# Nhịp: nhanh, đối đáp như bóng bàn, chùng xuống một nhịp khi tới lượt Nam.
+# Hook: Khoa biết sự thật mà không nói. Hắn định làm gì với bí mật đó?
+# [SHOT 1] Toàn cảnh thấp. Khung hình: cả lớp quanh hộp bánh rỗng. Diễn: Mai chống hông, nhìn từng người.
+Camera: toàn cảnh thấp
+Mai > tay chống hông
++ Mai: (tức giận) Mọi người trả lời thật nhé, ai đã ăn cái bánh này?
+# [SHOT 2] Trung Bảo. Khung hình: Bảo xua tay giữa lớp. Diễn: Bảo cười gượng, bụng phệ ra.
+Camera: trung Bảo
+Bảo > xua tay
++ Bảo: (cười trừ) Không phải tớ đâu, tuần này tớ đang ăn kiêng mà!
+Bảo > biến mất
+# [ĐỒ HỌA] loại: Bảo
+Camera: rung
+# [SHOT 3] Lao vào Bình. Khung hình: Bình nhảy dựng bên cửa sổ. Diễn: Bình chỉ vào chỗ Bảo vừa đứng, nói liến thoắng.
+Camera: lao vào Bình
+Bình > nhảy dựng
++ Bình: (sốc) Cậu ấy không ăn bánh, nhưng trong túi có tận bốn cái đùi gà!
+Bảo > hiện ra
+# [ĐỒ HỌA] hiện: Bảo
++ Bảo: (xấu hổ) Ba cái thôi! Một cái tớ vừa ăn lúc biến mất rồi!
+# [SHOT 4] Hai người Nam. Khung hình: Mai và Nam đối mặt. Diễn: Mai nheo mắt, Nam lùi một bước.
+Camera: hai người Nam
+Mai > nheo mắt
++ Mai: (nghi ngờ) Nam này, sao nãy giờ cậu cứ đứng che cái hộp thế?
+Nam > lùi lại từ từ
++ Nam: (cười trừ) Tớ đứng đây vì... tớ thấy rất thương cái bánh đó!
+Nam: (lo âu) Chuông ơi, câu này là thật, đừng làm tớ biến mất mãi mãi nhé!
+# [SHOT 5] Cận Mai. Diễn: Mai đợi, chuông im lặng, Mai thở phào.
+Camera: cận Mai
+Mai > gật đầu
++ Mai: (mắt long lanh) Chuông không kêu, vậy là tớ nghi oan cho cậu rồi!
+# [SHOT 6] Nghiêng Khoa. Khung hình: Khoa nhìn về phía Nam, nhếch mép. Diễn: Khoa quệt tay lên mép mình như soi gương Nam.
+Camera: nghiêng Khoa
+Khoa > che miệng cười
++ Khoa: (cười gian) Trên mép Nam có kem kìa, nhưng tớ sẽ chưa nói đâu!
+
+# ----- CẢNH 3: CÁI GIÁ CỦA BÍ MẬT -----
+# Bối cảnh: phòng học
+# Chuyển cảnh: CUT
+# Không gian: Một phút sau. Góc cửa ra vào khuất nắng, ánh chuông xanh hắt dài trên sàn.
+# Vị trí: Khoa và Nam ở cửa ra vào. Mai ở bàn giáo viên. Bảo ở giữa lớp. Bình ở cửa sổ.
+# Diễn biến: Khoa tống tiền: Nam phải khen hắn, mà khen là nói dối. Nam lách được bằng một câu khen rất thật. Khoa nổi điên tố cáo. Bình nhận tội thay để cứu Nam và biến mất thật sự, vì Bình đã nói dối một lần trước đó.
+# Nhịp: hài, rồi sốc mạnh khi Bình biến mất.
+# Hook: Bình biến mất vì Nam. Chỉ có sự thật khó nói nhất mới cứu được, còn 30 giây.
+Khoa > đứng ở cửa ra vào
+Nam > đứng ở cửa ra vào
+Mai > đứng ở bàn giáo viên
+Bảo > đứng ở giữa lớp
+Bình > đứng ở cửa sổ
+# [SHOT 1] Trung hai người Khoa. Khung hình: Khoa khoác vai Nam ở góc cửa. Diễn: Khoa nói ngọt xớt, Nam cứng đờ.
+Camera: trung hai người Khoa
+Khoa > khoác vai Nam
++ Khoa: (nham hiểm) Khen tớ đẹp trai nhất trường đi, tớ sẽ giữ bí mật cho cậu!
+Nam > há hốc mồm
++ Nam: (hoảng loạn) Ác quá! Khen câu đó là tớ biến mất ngay lập tức!
+# [SHOT 2] Sát mặt Nam. Diễn: Nam đảo mắt, chợt nảy ra ý.
+Camera: sát mặt Nam
+Nam > có ý tưởng
++ Nam: (nháy mắt) Cậu là người đẹp trai nhất... trong số những bạn tên Khoa!
+# [SHOT 3] Trung Bảo. Diễn: Bảo ôm bụng cười.
+Camera: trung Bảo
+Bảo > ôm bụng cười
++ Bảo: (cười lăn) Cả trường có đúng một người tên Khoa thôi mà!
+# [SHOT 4] Góc thấp Khoa. Diễn: Khoa giậm chân, chỉ thẳng vào Nam.
+Camera: góc thấp Khoa
+Khoa > giậm chân
++ Khoa: (giận điên) Mai ơi, người ăn vụng cái bánh của cậu chính là...
+# [SHOT 5] Lao vào Bình. Khung hình: Bình lao ra giữa lớp. Diễn: Bình giơ tay hét thật to, cắt lời Khoa.
+Camera: lao vào Bình
+Bình > chạy tới giữa lớp
++ Bình: (hoảng loạn) Là tớ, tớ ăn cái bánh đó đấy, đừng hỏi Nam nữa!
+Bình > biến mất
+Camera: rung
+# [ĐỒ HỌA] loại: Bình
+# [ĐỒ HỌA] chữ: VĨNH VIỄN?!
+# [ĐỒ HỌA] đồng hồ: 0:30
+Nam > chạy tới giữa lớp
++ Nam: (khóc òa) Bình ơi! Sao cậu lại nói dối để cứu tớ chứ?!
+# [SHOT 6] Cận Mai. Khung hình: Mai cầm chuông, ánh xanh nhấp nháy trên mặt. Diễn: Mai đọc dòng chữ cuối, giọng run.
+Camera: cận Mai
+Mai: (sốc) Cậu ấy nói dối lần hai rồi, cậu ấy sẽ bị biến mất mãi mãi!
+Mai: (lo âu) Muốn cứu thì phải có người nói ra sự thật khó nói nhất!
+
+# ----- CẢNH 4: SỰ THẬT KHÓ NÓI NHẤT -----
+# Bối cảnh: phòng học
+# Chuyển cảnh: nối tiếp
+# Không gian: Ngay sau câu nói của Mai. Chỗ Bình đứng giờ chỉ còn làn khói xanh, đồng hồ đếm ngược, chuông nhấp nháy gấp.
+# Vị trí: Nam ở giữa lớp, cạnh làn khói nơi Bình biến mất. Khoa ở cửa ra vào. Bảo ở giữa lớp. Mai ở bàn giáo viên.
+# Diễn biến: Im lặng là Nam thắng, nhưng mất bạn. Nam thú nhận, Bình hiện lại. Cú lật: cái bánh không phải của Mai mà là bẫy ớt của Khoa, giải thích cái bụng nóng của Nam. Khoa chối và biến mất vĩnh viễn. Nam lên làm vua, hứa một câu và tự biến mất.
+# Nhịp: căng tới lúc Nam thú nhận, sau đó nổ liên tiếp ba cú lật hài.
+# Hook: Trả lời mọi câu hỏi: ai ăn bánh, vì sao bụng Nam nóng, vì sao Khoa không tố cáo ngay. Câu cuối để người xem quyết định số phận Khoa.
+# [SHOT 1] Qua vai Khoa. Khung hình: vai Khoa tiền cảnh, Nam đứng cạnh làn khói xanh. Diễn: Khoa thì thầm dụ dỗ.
+Camera: qua vai Khoa
+Khoa > thì thầm với Nam
++ Khoa: (cười đểu) Cậu cứ im lặng mười giây nữa thôi là được làm vua đấy!
+# [ĐỒ HỌA] đồng hồ: 0:10
+# [SHOT 2] Trung đẩy chậm Nam. Khung hình: Nam nhìn vương miện rồi nhìn làn khói. Diễn: Nam nắm chặt tay, hít sâu.
+Camera: trung đẩy chậm Nam
+Nam > lắc đầu
++ Nam: (quyết tâm) Thà mất vương miện còn hơn mất Bình. Mai, tớ ăn bánh của cậu!
+Bình > hiện ra
+# [ĐỒ HỌA] hiện: Bình
++ Bình: (vui) Tớ về rồi! Ở trong đó tối om mà toàn mùi đùi gà!
+# [SHOT 3] Lao vào Mai. Khung hình: Mai nghiêng đầu khó hiểu. Diễn: Mai mở ngăn bàn giáo viên, thấy bánh thật.
+Camera: lao vào Mai
+Mai > gãi cằm
++ Mai: (ngơ ngác) Lạ nhỉ, có ai đó đã giấu bánh thật của tớ vào ngăn bàn này!
+# [SHOT 4] Zoom mặt Nam. Diễn: Nam há hốc, tay ôm bụng.
+Camera: zoom mặt Nam
+Nam > đau bụng
++ Nam: (sốc) Gì cơ?! Thế cái bánh nóng như lò nướng trong bụng tớ là của ai?!
+# [SHOT 5] Lia vụt Khoa. Khung hình: Khoa đang rón rén ra cửa. Diễn: Khoa khựng lại, cười méo xệch.
+Camera: lia vụt Khoa
+Khoa > xua tay
++ Khoa: (cười trừ) Đừng nhìn tớ, tớ đâu có tráo bánh nhét mười quả ớt để bẫy Nam!
+Khoa > biến mất
+Camera: rung
+# [ĐỒ HỌA] loại: Khoa
+Bảo > lăn ra cười
++ Bảo: (cười lăn) Có ai hỏi cậu bao nhiêu quả ớt đâu mà cậu khai!
+# [SHOT 6] Góc thấp Nam. Khung hình: Nam đội vương miện giấy, Bình và Mai hai bên. Diễn: Nam ưỡn ngực, giơ tay thề.
+Camera: góc thấp Nam
+Nam > cầm vương miện giấy
++ Mai: (vui) Nam dám nói thật nên Nam mới xứng đáng làm vua của lớp!
+# [ĐỒ HỌA] xong: Nam
+Nam > giơ tay phát biểu
++ Nam: (tự mãn) Nhà vua xin hứa từ nay không bao giờ ăn vụng nữa!
+Nam > biến mất
+# [ĐỒ HỌA] loại: Nam
+Camera: rung
+Bình > đập tay lên trán
++ Bình: (choáng) Trời ạ! Làm vua chưa được ba giây mà đã nói dối rồi!
+# [SHOT 7] Trước mặt Mai. Khung hình: Mai quay sang nhìn thẳng vào máy, phía sau là hai làn khói chỗ Nam và Khoa vừa đứng. Diễn: Mai nháy mắt.
+Camera: trước mặt Mai
+Mai > nháy mắt
++ Mai: (cười toe toét) Nam năm giây nữa sẽ về, còn Khoa có nên gọi về không? Bình luận nhé!
+Chờ: 2
+Cảnh: HẾT
