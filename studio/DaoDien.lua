@@ -1602,7 +1602,9 @@ local function tat(a: DienVien, b: DienVien)
 		truoc = a.root.CFrame
 	end
 	quayVe(a, b.root.Position, 0.12)
-	dien(a, "tat2", 1.3)
+	if not (HanhDong.tat and HanhDong.tat(a)) then
+		dien(a, "tat2", 1.3)
+	end
 	task.wait(0.3)
 	chuBay(b.head.Position + Vector3.new(0, 0.5, 0), "BỐP!", Color3.fromRGB(255, 70, 70), 260)
 	rungCamera(0.3, 1)
@@ -2673,7 +2675,62 @@ local function chonGocNhom(g: { Lenh })
 	end
 end
 
+-- place mới tạo: Roblox tự sinh nhân vật người chơi, đứng lọt vào cảnh quay và chắn đường -> gỡ khỏi máy quay
+local function anNguoiChoi()
+	local toi = Players.LocalPlayer
+	if not toi then
+		return
+	end
+	local function go(c: Model)
+		task.defer(function()
+			pcall(function()
+				c.Parent = nil
+			end)
+		end)
+	end
+	if toi.Character then
+		go(toi.Character)
+	end
+	toi.CharacterAdded:Connect(go)
+end
+-- place mới tạo bật StreamingEnabled: map dựng ở xa chưa tải tới máy quay -> phim quay nhầm trên sân vách đá
+local function choMapTai(ds: { Lenh })
+	if not workspace.StreamingEnabled then
+		return
+	end
+	local can: { [string]: boolean } = {}
+	if canhDau then
+		can[canhDau] = true
+	end
+	for _, l in ds do
+		if l.loai == "boicanh" then
+			can[l.noiDung] = true
+		end
+	end
+	for ten in can do
+		local han = os.clock() + 20
+		local du = false
+		while not du and os.clock() < han do
+			local c = timBoiCanh(ten)
+			local m = c and c:FindFirstChild("Moc")
+			du = m ~= nil and m:FindFirstChildWhichIsA("BasePart") ~= nil
+			if not du then
+				if c and c:IsA("Model") then
+					pcall(function()
+						Players.LocalPlayer:RequestStreamAroundAsync(c:GetPivot().Position, 5)
+					end)
+				end
+				task.wait(0.2)
+			end
+		end
+		if not du then
+			warn("[PHIM] Map chưa tải xong: " .. ten)
+		end
+	end
+end
+
 function D.chay(vanBan: string, tl: { [any]: number }?)
+	anNguoiChoi()
 	-- tool yêu cầu chụp ảnh chân dung nhân vật: chạy chế độ chụp thay cho phim
 	local dsChup = workspace:GetAttribute("PhimHuyen_ChupAnh")
 	if type(dsChup) == "string" and dsChup ~= "" then
@@ -2728,6 +2785,7 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 		nen(a, "idle")
 	end
 	local ds = phanTich(vanBan)
+	choMapTai(ds)
 	-- QUAY TỪNG CẢNH / TỪNG SHOT: tool (qua plugin) đặt workspace.PhimHuyen_ChiDong = "a-b" -> chỉ diễn các dòng
 	-- a..b-1. Dạng "a-b@c" (quay một shot giữa cảnh): các dòng c..a-1 của cảnh được DÀN SẴN trong màn đen (chỗ đứng,
 	-- vắng mặt, biểu cảm, hướng nhìn, đi/chạy tới đích) để shot mở ra đúng như lúc quay liền cả cảnh.

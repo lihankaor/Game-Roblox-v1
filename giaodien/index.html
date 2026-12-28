@@ -408,6 +408,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mach button.thieu .bc { color: #8A5A00; }
 .sua-nhanh { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--vang-nhat); font-size: 14px; }
 .sua-nhanh .nut { margin-left: auto; }
+.thay-nv { display: grid; gap: 8px; padding: 12px; border-radius: 10px; background: var(--vang-nhat); font-size: 14px; }
+.thay-nv label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 10px; }
+.thay-nv select { min-width: 0; width: 100%; }
+.thay-nv .nut { justify-self: start; }
 .duyet { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-radius: 12px; padding: 12px 14px; margin: 14px 0 0; font-weight: 600; }
 .duyet.cho { background: var(--vang-nhat); }
 .duyet.ok { background: var(--xanh-nhat); }
@@ -1060,12 +1064,34 @@ function veSoan() {
   const ta = $("#o-soan");
   ta.style.height = $("#to-mau").offsetHeight + "px";
 }
+// nhân vật trong kịch bản không còn trong kho: chọn người thay, bấm một lần đổi cả kịch bản
+function veThayNV() {
+  const ds = S.kt?.thieu_nv || [];
+  if (!ds.length || !S.kho?.length) return "";
+  if (S.thayNV?.phim !== S.cur.ten) S.thayNV = { phim: S.cur.ten, doi: {} };
+  return `<div class="thay-nv"><b>Kịch bản có ${ds.length} nhân vật không còn trong kho. Chọn người thay:</b>`
+    + ds.map(d => { const chon = S.thayNV.doi[d.ten] || d.goi_y;
+      return `<label><span>${esc(d.ten)} (${d.so_dong} dòng)</span><select class="o-nhap" data-thay="${esc(d.ten)}">`
+        + S.kho.map(n => `<option ${n.ten === chon ? "selected" : ""}>${esc(n.ten)}</option>`).join("") + "</select></label>"; }).join("")
+    + '<button type="button" class="nut nho" data-lam="thay-nv">Thay trong cả kịch bản</button></div>';
+}
+async function thayNhanVat(nut) {
+  const doi = {};
+  document.querySelectorAll("#van-de [data-thay]").forEach(o => { doi[o.dataset.thay] = o.value; });
+  nut.disabled = true;
+  try {
+    clearTimeout(henL);
+    S.cur = await api("/api/thay-nhan-vat", { ten: S.cur.ten, van_ban: S.ban, doi });
+    S.ban = S.banLuu = S.cur.van_ban; S.kt = S.cur.kiem_tra; S.thayNV = null;
+    veTatCa(); taiDsPhim(); bao("Đã thay nhân vật, bản cũ vẫn giữ để quay lại");
+  } catch (err) { nut.disabled = false; bao(err.message, true); }
+}
 function veVanDe() {
   const ds = S.kt?.loi || [];
   const thieuBC = (S.kt?.canh || []).filter(c => !c.co_khai_bao).length;
-  $("#van-de").innerHTML = (thieuBC ? `<div class="sua-nhanh"><span>${thieuBC} cảnh chưa ghi bối cảnh.</span>
+  $("#van-de").innerHTML = veThayNV() + (thieuBC ? `<div class="sua-nhanh"><span>${thieuBC} cảnh chưa ghi bối cảnh.</span>
       <button type="button" class="nut nho" data-lam="bo-sung-bc">Tự thêm bối cảnh cho từng cảnh</button></div>` : "")
-    + ds.slice(0, 40).map(l =>
+    + ds.filter(l => !l.thieu_nv).slice(0, 40).map(l =>
     `<button class="${l.muc}" data-dong="${l.dong}"><span class="sd">Dòng ${l.dong}</span><span>${esc(l.noi_dung)}</span></button>`).join("");
   veMach();
   const bc = S.kt?.boi_canh?.length ? `Bối cảnh: ${S.kt.boi_canh.join(", ")}. ` : "Chưa khai báo bối cảnh, phim sẽ diễn ở sân vách đá. ";
@@ -1135,7 +1161,7 @@ function veAI() {
     <label class="ai-dau" for="ai-cot"><span class="sao" aria-hidden="true">✦</span>Thêm ý tưởng kịch bản</label>
     <div class="ai-than">
       <p class="nho" style="margin:0">Viết bộ khung: ai, ở đâu, chuyện gì xảy ra, kết thúc thế nào. AI sẽ triển khai thành kịch bản đầy đủ. Chưa có ý tưởng thì để trống, AI tự gợi ý.</p>
-      <textarea id="ai-cot" style="min-height:${daViet ? 72 : 120}px" placeholder="Ví dụ: Trong giờ ra chơi, Khoa giấu cặp sách của Mai lên nóc tủ. Nam và Bình điều tra theo dấu vết, Bảo bị nghi oan. Cuối cùng Nam tìm ra cặp sách nhờ chiếc lông vũ Khoa đánh rơi, Khoa bị cô giáo phạt quét lớp.">${esc(cot)}</textarea>
+      <textarea id="ai-cot" style="min-height:${daViet ? 72 : 120}px" placeholder="Ví dụ: Trong giờ ra chơi, một bạn giấu cặp sách của bạn mình lên nóc tủ. Hai bạn khác điều tra theo dấu vết, một bạn bị nghi oan. Cuối cùng tìm ra cặp sách nhờ chiếc lông vũ kẻ giấu đánh rơi, kẻ đó bị cô giáo phạt quét lớp.">${esc(cot)}</textarea>
       <div class="hang">
         <button class="nut ai-nut" id="ai-viet" ${!cd.co_key || ban ? "disabled" : ""}>${daViet ? "Viết lại từ đầu" : "Bắt đầu viết"}</button>
         <span class="nho">Viết xong, trò chuyện với AI ở ô ngay dưới kịch bản để sửa tiếp.</span>
@@ -1183,7 +1209,7 @@ function veChatKB() {
       <button class="chip chip-dam" data-lam="nhan-xet" ${tat}>Nhận xét kịch bản</button>
       ${GOP_Y.map(g => `<button class="chip" data-g="${esc(g)}" ${tat}>${esc(g)}</button>`).join("")}</div>
     <form class="chat-go" id="ai-form">
-      <textarea id="ai-yeu-cau" rows="2" placeholder="Ví dụ: cảnh 3 hơi dài, cắt bớt; cho Mai xuất hiện từ cảnh 1; đoạn Khoa đổ lỗi có hay chưa?" ${!cd.co_key ? "disabled" : ""}></textarea>
+      <textarea id="ai-yeu-cau" rows="2" placeholder="Ví dụ: cảnh 3 hơi dài, cắt bớt; cho nhân vật nữ xuất hiện từ cảnh 1; đoạn đổ lỗi có hay chưa?" ${!cd.co_key ? "disabled" : ""}></textarea>
       <div class="chat-nut">
         <button class="nut nho" type="button" id="ai-hoi" ${tat} title="AI trả lời bằng lời, không đổi kịch bản">${dang === "ai-hoi" ? "Đang trả lời…" : "Hỏi ý kiến"}</button>
         <button class="nut nho ai-nut" type="submit" ${tat} title="AI sửa thẳng vào kịch bản, bản cũ vẫn giữ để quay lại">${dang === "ai-sua" ? "Đang sửa…" : "Sửa kịch bản"}</button>
@@ -1735,8 +1761,10 @@ function veKichBan(o) {
   };
   $("#van-de").onclick = e => {
     if (e.target.closest("[data-lam=bo-sung-bc]")) { boSungBoiCanh(); return; }
+    const th = e.target.closest("[data-lam=thay-nv]"); if (th) { thayNhanVat(th); return; }
     const b = e.target.closest("button[data-dong]"); if (b) denDong(+b.dataset.dong);
   };
+  $("#van-de").onchange = e => { const o = e.target.closest("[data-thay]"); if (o && S.thayNV) S.thayNV.doi[o.dataset.thay] = o.value; };
   $("#mach").onclick = e => {
     const t = e.target.closest("button[data-trang]");
     if (t) { S.machTrang = +t.dataset.trang; veMach(); return; }
@@ -3266,7 +3294,7 @@ async function veStoryboard(o) {
               ? `<span><b style="color:${mauNV(l.ai)}">${esc(l.ai)}</b>${l.cx ? ` <em>(${esc(l.cx)})</em>` : ""} ${esc(l.chu)}</span>`
               : `<span class="hd">${esc(l.chu)}</span>`).join("")}</p>` : ""}
             ${d === "sua" ? `<label class="sb-sua">Cần sửa gì
-              <textarea rows="2" data-ghi placeholder="Ví dụ: Nam đứng quá xa, máy quay thấp hơn">${esc(s.duyet.ghi_chu || "")}</textarea></label>` : ""}
+              <textarea rows="2" data-ghi placeholder="Ví dụ: nhân vật đứng quá xa, máy quay thấp hơn">${esc(s.duyet.ghi_chu || "")}</textarea></label>` : ""}
             <div class="sb-nut">
               ${s.anh ? `<button class="nut nho ${d === "ok" ? "bat" : ""}" data-tt="ok">Duyệt</button>
                 <button class="nut nho ${d === "sua" ? "bat-do" : ""}" data-tt="sua">Cần sửa</button>` : ""}
@@ -3351,7 +3379,7 @@ function veEdit(o) {
         </fieldset>
         <fieldset><legend>Đồ họa</legend>
           <label class="hoi"><input type="checkbox" id="ed-dh" ${e.do_hoa !== false ? "checked" : ""}> Hiện đồ họa từ kịch bản: cột nhiệm vụ, bảng ván chơi, bộ đếm, đồng hồ, mũi tên, chữ bùng</label>
-          <span class="luu">Lệnh viết trong kịch bản bằng dòng <b># [ĐỒ HỌA] ...</b>, ví dụ "# [ĐỒ HỌA] nhiệm vụ: gà, rồng, hổ". Phần chơi game: "lựa chọn: đỏ Khoa, xanh Nam", "tỉ số: Nam 1, Khoa 2", "bàn cờ: X - - / - O - / - - X", "đường đua: Nam 40, Khoa 70". Ảnh riêng cho ô nhiệm vụ: Tool/do_hoa/&lt;tên không dấu&gt;.png</span>
+          <span class="luu">Lệnh viết trong kịch bản bằng dòng <b># [ĐỒ HỌA] ...</b>, ví dụ "# [ĐỒ HỌA] nhiệm vụ: gà, rồng, hổ". Phần chơi game: "lựa chọn: đỏ Tên1, xanh Tên2", "tỉ số: Tên1 1, Tên2 2", "bàn cờ: X - - / - O - / - - X", "đường đua: Tên1 40, Tên2 70". Ảnh riêng cho ô nhiệm vụ: Tool/do_hoa/&lt;tên không dấu&gt;.png</span>
         </fieldset>
         <fieldset><legend>Âm thanh</legend>
           <label>Giọng đọc <input type="range" id="ed-ga" min="50" max="300" step="10" value="${e.giong_am}"> <output id="ed-ga-so">${e.giong_am}%</output></label>

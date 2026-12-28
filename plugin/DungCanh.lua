@@ -821,6 +821,66 @@ function M.dungMot(bv, tenNV: { string })
 	return "moi", canh, loi
 end
 
+-- 2026-12-28: mạng Roblox quá giờ lúc dựng nhân vật -> Roblox lặng lẽ thay bằng thân khối mặc định (mặt dán lệch) hoặc
+-- thiếu tóc / mũ, plugin lại coi là dựng xong nên không bao giờ dựng lại. Thấy vậy thì xoá dấu đã dựng rồi báo lỗi để nạp lại.
+local THAN_THAY = { UpperTorso = "7430071038", LowerTorso = "7430071109", LeftUpperArm = "7430071044", RightUpperArm = "7430071041",
+	LeftUpperLeg = "7430071065", RightUpperLeg = "7430071119", Head = "123480233606534" }
+local THUOC = { UpperTorso = "Torso", LowerTorso = "Torso", LeftUpperArm = "LeftArm", RightUpperArm = "RightArm",
+	LeftUpperLeg = "LeftLeg", RightUpperLeg = "RightLeg", Head = "Head" }
+local function dungThieu(m: Instance): (boolean, boolean)
+	local ok, cfg = pcall(function()
+		return game:GetService("HttpService"):JSONDecode(m:GetAttribute("CfgHash"))
+	end)
+	local nh = ok and type(cfg) == "table" and cfg[1]
+	local body = type(nh) == "table" and nh.body
+	local thanSai = false
+	if type(body) == "table" then
+		for ten, ma in THAN_THAY do
+			local p = m:FindFirstChild(ten)
+			if (tonumber(body[THUOC[ten]]) or 0) ~= 0 and p and p:IsA("MeshPart") and string.find(p.MeshId, ma, 1, true) then
+				thanSai = true
+			end
+		end
+	end
+	local thieuDo = false
+	pcall(function()
+		local hum = m:FindFirstChildOfClass("Humanoid") :: Humanoid
+		local moTa = hum:FindFirstChildOfClass("HumanoidDescription") :: HumanoidDescription
+		local co = 0
+		for _, c in m:GetChildren() do
+			if c:IsA("Accessory") then
+				co += 1
+			end
+		end
+		thieuDo = co < #moTa:GetAccessories(true)
+	end)
+	return thanSai, thieuDo
+end
+local function kiemDienVien(bao: { string })
+	local dv = workspace:FindFirstChild("DienVien")
+	local lai = {}
+	for _, m in dv and dv:GetChildren() or {} do
+		if m:IsA("Model") and m:GetAttribute("CfgHash") then
+			local thanSai, thieuDo = dungThieu(m)
+			local lan = m:GetAttribute("DungThieu") or 0
+			if not (thanSai or thieuDo) then
+				m:SetAttribute("DungThieu", nil)
+			elseif lan < 1 then
+				m:SetAttribute("DungThieu", lan + 1)
+				m:SetAttribute("CfgHash", "")
+				table.insert(lai, m.Name)
+			elseif thanSai then
+				m:SetAttribute("DungThieu", nil) -- lần nạp sau thử tiếp
+				m:SetAttribute("CfgHash", "")
+				table.insert(bao, "Roblox chưa tải được thân hình của " .. m.Name .. ", lần nạp sau sẽ dựng lại")
+			end
+		end
+	end
+	if #lai > 0 then
+		error("Roblox tải thiếu hình của " .. table.concat(lai, ", ") .. " (mạng chậm), đang dựng lại", 0)
+	end
+end
+
 -- dựng mọi bối cảnh trong danh sách; trả về số dựng mới + danh sách thông báo
 function M.dung(ds, tenNV: { string })
 	local soMoi, bao = 0, {}
@@ -838,6 +898,30 @@ function M.dung(ds, tenNV: { string })
 			for _, l in loi or {} do
 				table.insert(bao, "  (bỏ qua 1 vật " .. l .. ")")
 			end
+		end
+	end
+	kiemDienVien(bao)
+	-- 2026-12-28: place bật StreamingEnabled (mặc định của place mới) -> map của phim phải luôn được tải đủ lúc Play,
+	-- map tự dựng không dùng trong phim này trả về mặc định cho nhẹ máy
+	local dung: { [string]: boolean } = {}
+	for _, bv in ds or {} do
+		dung[khongDauDon(bv.ten)] = true
+	end
+	for _, c in workspace:GetChildren() do
+		local t = c:GetAttribute("BoiCanh")
+		if t and c:IsA("Model") then
+			if dung[khongDauDon(t)] then
+				c.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+			elseif c:GetAttribute("TuDong") then
+				c.ModelStreamingMode = Enum.ModelStreamingMode.Default
+			end
+		end
+	end
+	-- diễn viên cũng vậy: đưa sang map xa là bị gỡ rồi tải lại bản trần (mất quần áo, bộ 3D, quay về chỗ cũ)
+	local dv = workspace:FindFirstChild("DienVien")
+	for _, n in dv and dv:GetChildren() or {} do
+		if n:IsA("Model") then
+			n.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		end
 	end
 	-- 2026-12-27: nạp xong thì Studio phải hiện đúng map của phim (trước đây khung nhìn vẫn đứng ở map cũ)

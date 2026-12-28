@@ -75,8 +75,9 @@ function M.dayThan(a): number
 	if not a.model then
 		return thap
 	end
+	local lien = a.model:FindFirstChild("Vo_Than") -- thân 1 lưới có xương: hộp của lưới không gập theo, đo bằng các bộ phận gốc (đang ẩn)
 	for _, p in a.model:GetDescendants() do
-		if p:IsA("BasePart") and p ~= a.root and p.Transparency < 1 and not p:FindFirstAncestorWhichIsA("Accessory") then
+		if p:IsA("BasePart") and p ~= a.root and p ~= lien and (p.Transparency < 1 or (lien and p.Parent == a.model)) and not p:FindFirstAncestorWhichIsA("Accessory") then
 			local cf, s = p.CFrame, p.Size
 			local cao = math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z
 			thap = math.min(thap, cf.Position.Y - cao / 2)
@@ -221,7 +222,7 @@ function M.timDuong(a, tu: Vector3, den: Vector3): { Vector3 }
 		local x0, z0 = oCua(Vector3.new(p.Position.X - rx / 2 - BAN_KINH, 0, p.Position.Z - rz / 2 - BAN_KINH))
 		local x1, z1 = oCua(Vector3.new(p.Position.X + rx / 2 + BAN_KINH, 0, p.Position.Z + rz / 2 + BAN_KINH))
 		local py = math.clamp(yKiem, p.Position.Y - cao / 2, p.Position.Y + cao / 2)
-		local tron = p.Shape == Enum.PartType.Ball and p:IsA("Part")
+		local tron = p:IsA("Part") and p.Shape == Enum.PartType.Ball
 		for ix = x0, x1 do
 			for iz = z0, z1 do
 				local wx, wz = tamO(ix, iz)
@@ -677,6 +678,7 @@ end
 -- (phải dò lại: thung_rac/do_xuyen_mau_20261227). Khoá "@tên" = phần bù nhân thêm vào hoạt hình Roblox (đi, chạy, vẫy tay...).
 local THU_TU = { "dau", "lung", "vt", "vp", "kt", "kp", "tt", "tp", "ht", "hp", "gt", "gp", "ct", "cp" }
 local TEN_SUA = { "LeftShoulder", "LeftElbow", "LeftWrist", "RightShoulder", "RightElbow", "RightWrist" }
+local TAY_BU = { LeftShoulder = true, LeftElbow = true, LeftWrist = true, RightShoulder = true, RightElbow = true, RightWrist = true }
 local function khoaDang(t: any): string
 	local ds = {}
 	for _, n in THU_TU do
@@ -777,6 +779,8 @@ local TRE_KHOP = {
 }
 -- đặt dáng: các khớp không nhắc tới trở về tư thế gốc
 local function dang(a, tuThe: { [string]: { number } }?, tg: number?, kieu: Enum.EasingStyle?)
+	local thay = tuThe and TAY_CO_KHOP.thay and (TAY_CO_KHOP :: any).thay[tostring(a.model:GetAttribute("PH_MaVo"))]
+	tuThe = thay and thay[tuThe] or tuThe
 	local k = khop(a)
 	local dat = {}
 	for ngan, g in tuThe or {} do
@@ -784,6 +788,7 @@ local function dang(a, tuThe: { [string]: { number } }?, tg: number?, kieu: Enum
 	end
 	-- tay = "khoanh" | "bung": dáng tay tính theo thân; nhân vật không đủ khớp (R6) thì dùng góc vt/vp/kt/kp ghi kèm
 	local tay = tuThe and (tuThe :: any).tay
+	local phu = tuThe and (tuThe :: any).phu -- cử động nhỏ cộng thêm (cổ tay gãi, thân rung) trên dáng đã dò
 	local kq = nil
 	if tay then
 		a._tayLuu = a._tayLuu or {}
@@ -806,6 +811,7 @@ local function dang(a, tuThe: { [string]: { number } }?, tg: number?, kieu: Enum
 			dat[ten] = g
 		end
 	end
+	local coDo = type(a.model:GetAttribute("PH_MaVo")) == "string" -- bộ 3D có khớp: tay không vọt lố, để không quệt vào thân
 	local deuTay = sua ~= nil or a._suaTruoc -- dáng đã dò: hai tay đi cùng nhịp, không vọt lố, để không quệt vào thân
 	a._suaTruoc = sua ~= nil
 	a._dangSo = (a._dangSo or 0) + 1
@@ -815,12 +821,12 @@ local function dang(a, tuThe: { [string]: { number } }?, tg: number?, kieu: Enum
 		local g = dat[ten]
 		-- xoay trong hệ toạ độ của phần cha (đúng cho cả R15 lẫn R6)
 		local cf = if g
-			then CFrame.new(j.goc.Position + ((g :: any).doi or Vector3.zero)) * CFrame.Angles(math.rad(g[1] or 0), math.rad(g[2] or 0), math.rad(g[3] or 0)) * j.goc.Rotation
+			then CFrame.new(j.goc.Position + ((g :: any).doi or Vector3.zero)) * CFrame.Angles(math.rad(g[1] or 0), math.rad(g[2] or 0), math.rad(g[3] or 0)) * (phu and phu[ten] or CFrame.identity) * j.goc.Rotation
 			else j.goc
 		if j.o[j.p] ~= cf then
 			-- vào dáng: bật nhanh, hơi vượt rồi dội lại (Back Out) cho động tác "có lực" như kênh gốc;
 			-- về tư thế thường: êm (Sine)
-			local st = kieu or (if sua and sua[ten] then Enum.EasingStyle.Quad elseif g then Enum.EasingStyle.Back else Enum.EasingStyle.Sine)
+			local st = kieu or (if (sua and sua[ten]) or (g and TAY_BU[ten] and coDo) then Enum.EasingStyle.Quad elseif g then Enum.EasingStyle.Back else Enum.EasingStyle.Sine)
 			local hg = if g and not kieu then Enum.EasingDirection.Out else Enum.EasingDirection.InOut
 			-- chuyển động kế tiếp (overlap): thân dẫn trước, vai theo sau, khuỷu/cổ tay trễ thêm một nhịp
 			-- như roi quất -> động tác mềm và có trọng lượng, không cứng đồng loạt như rô-bốt
@@ -1533,6 +1539,11 @@ local D = {
 	chongDay1 = { vt = { 0 }, vp = { 0 } },
 	choiDan = { vt = { 60, 0, 40 }, vp = { 40, 0, -30 }, kt = { 90 }, kp = { 60 } },
 	cheMieng = { vp = { 105, 0, -35 }, kp = { 120 } },
+	-- nhân vật 3D có khớp: thay hoạt cảnh Roblox (thân to thì tay xuyên cổ, vai và giật) bằng dáng đã dò
+	gaiDau = { vp = { 150, 0, 30 }, kp = { 110 }, dau = { -6, 0, -8 } },
+	cheGieu = { vp = { 88, 0, 4 }, kp = { 10 }, vt = { 18, 0, -14 }, kt = { 35 }, lung = { -6 }, dau = { 4 } },
+	tatMo = { vp = { 80, 0, 65 }, kp = { 25 } },
+	tatVao = { vp = { 85, 0, -15 }, kp = { 15 } },
 	giuMu = { vp = { 160, 0, -20 }, kp = { 100 } },
 	soNguoi = { vt = { 70, 0, 25 }, vp = { 70, 0, -25 }, kt = { 120 }, kp = { 120 }, lung = { -10 }, ht = { 15 }, hp = { 15 }, gt = { -25 }, gp = { -25 } },
 	hetHon = { vt = { 60, 0, -50 }, vp = { 60, 0, 50 }, kt = { 30 }, kp = { 30 }, lung = { 15 }, dau = { 15 } },
@@ -4076,6 +4087,70 @@ local function trimDu(s: string): string
 	return s
 end
 
+-- hành động vốn dùng hoạt cảnh Roblox: nhân vật 3D có khớp diễn bằng dáng đã dò (2026-12-27: hoạt cảnh làm tay xuyên cổ, vặn, giật)
+local function coKhop(a): boolean
+	local s = a.model:GetAttribute("PH_SuaTay")
+	return type(s) == "string" and s ~= ""
+end
+local function dangPhu(a, d, phu, tg: number)
+	local g = table.clone(d)
+	g.phu = phu
+	dang(a, g, tg)
+	cho(tg)
+end
+-- bộ có vuốt dài: áp tay lên má thì vuốt chọc vào mắt, nên đổi sang ôm đầu
+
+local RIENG: { { any } } = {
+	{ { "gai dau" }, function(a)
+		dang(a, D.gaiDau, 0.25)
+		cho(0.3)
+		for i = 1, 8 do
+			dangPhu(a, D.gaiDau, { RightWrist = CFrame.Angles(math.rad(if i % 2 == 0 then 8 else -8), 0, 0) }, 0.11)
+		end
+	end },
+	{ { "che gieu", "chi cuoi" }, function(a)
+		dang(a, D.cheGieu, 0.22)
+		cho(0.28)
+		for i = 1, 8 do
+			dangPhu(a, D.cheGieu, { Waist = CFrame.Angles(math.rad(if i % 2 == 0 then 3 else -3), 0, 0) }, 0.12)
+		end
+	end, nil, true },
+	{ { "chong nanh" }, function(a)
+		dang(a, D.tayChongHong, 0.25)
+		cho(0.6)
+	end, true },
+	{ { "om mat" }, function(a)
+		dang(a, D.omMat, 0.25)
+		rung(a, 0.05, 0.9)
+	end, true },
+	{ { "run so", "run ray", "lui lai" }, function(a)
+		dang(a, D.soNguoi, 0.2)
+		rung(a, 0.12, 1)
+	end, true },
+}
+-- cú tát (DaoDien gọi): true = đã diễn bằng dáng dò sẵn
+function M.tat(a): boolean
+	if not C or not coKhop(a) or a.trenXe or a._haThap then
+		return false
+	end
+	songTat(a)
+	task.spawn(function()
+		dang(a, D.tatMo, 0.14)
+		local so = a._dangSo
+		task.wait(0.17)
+		if a._dangSo ~= so then
+			return
+		end
+		dang(a, D.tatVao, 0.1)
+		so = a._dangSo
+		task.wait(0.4)
+		if a._dangSo == so then
+			dang(a, nil, 0.25)
+		end
+	end)
+	return true
+end
+
 local CAN_XUONG = {}
 for _, t in { "ngồi khóc", "ôm gối", "quỳ gối", "nằm ăn vạ", "nấp", "ngất xỉu", "ngã ngửa", "đi đi lại lại", "vấp ngã",
 	"trượt chân", "lăn ra cười", "ngồi phịch xuống", "lùi lại từ từ" } do
@@ -4143,6 +4218,37 @@ function M.lam(a, k: string, goc0: string, chiChuanBi: boolean?): boolean
 			end
 			return true
 		end
+	end
+	if coKhop(a) and not a.trenXe and not chiChuanBi then
+		for _, r in RIENG do
+			for _, ten in r[1] do
+				if k == ten or k:sub(1, #ten + 1) == ten .. " " then
+					a._dangLam = true
+					songTat(a)
+					M.datLai(a)
+					if a.base ~= "idle" and a.base ~= nil then
+						pcall(C.nen, a, "idle")
+					end
+					if r[4] then
+						bay(a, "HA HA", 3, "len", 0.9, 40)
+					end
+					local ok, e = pcall(r[2], a)
+					a._dangLam = false
+					if not ok then
+						warn("[PHIM] Lỗi hành động '" .. goc0 .. "': " .. tostring(e))
+					end
+					if not r[3] then
+						dang(a, nil, 0.25)
+						cho(0.2)
+					end
+					return true
+				end
+			end
+		end
+	end
+	-- hành động do DaoDien diễn (gãi đầu, chế giễu, ăn mừng...): nhả dáng đang giữ (chắp tay, khoanh tay) để hai dáng không trộn
+	if not chiChuanBi and a._coDang and not a._haThap and not a.trenXe then
+		dang(a, nil, 0.15)
 	end
 	return false
 end
