@@ -1831,7 +1831,7 @@ function chenDong(chu, giuCuoi = true) {
 // ---------- bảng chèn nhanh
 const CAM_XUC = ["bình thường", "vui", "cười", "buồn", "khóc", "tức giận", "sợ", "ngạc nhiên", "tim", "nham hiểm"];
 const HANH_DONG = [
-  ["Di chuyển", ["chạy tới ", "đi tới ", "rón rén tới ", "dịch chuyển tới ", "nhìn "]],
+  ["Di chuyển", ["chạy tới ", "đi tới ", "rón rén tới ", "dịch chuyển tới ", "biến thành ", "nhìn "]],
   ["Leo, ngã", ["leo lên 20", "leo lên đỉnh", "rơi", "đứng dậy"]],
   ["Đánh nhau", ["tát ", "đấm ", "ném chuối vào ", "ném thùng vào ", "ném đe vào "]],
   ["Cử chỉ", ["vẫy tay", "chỉ tay", "cổ vũ", "cười lớn", "nhảy", "nhảy múa", "cầm ", "mặt khóc"]],
@@ -3632,7 +3632,7 @@ function veKho() {
           <div class="thanh-truot"><input type="range" min="-30" max="30" step="2" value="${r}" data-k="rate"><output>${r >= 0 ? "+" : ""}${r}%</output></div></label>
         <label>Màu tên trong bong bóng thoại <input type="color" value="${hex(mau)}" data-k="mau_ten"></label>
         <details class="bc"${S.bcMo?.has(nv.ten) ? " open" : ""}>
-          <summary><span class="bc-tieu">Biểu cảm khuôn mặt</span><span class="bc-dem">60 kiểu, có kho riêng theo tính cách</span></summary>
+          <summary><span class="bc-tieu">Biểu cảm khuôn mặt</span><span class="bc-dem">từ 60 kiểu trở lên, có kho riêng theo tính cách</span></summary>
           <div class="bc-than"><p class="nho-cai">Đang vẽ bộ biểu cảm…</p></div>
         </details>
         <div class="nut-ds">
@@ -4297,7 +4297,9 @@ function veMap() {
   $("#map-luoi").innerHTML = (d.ai?.dang ? `<article class="the-map"><div class="so-do"><div class="chua">AI đang thiết kế map “${esc(d.ai.ten)}”…</div></div>
       <div class="than"><h2>${esc(d.ai.ten)}</h2><span class="loai">Thường mất 20 đến 60 giây</span></div></article>` : "")
     + d.ds.map(m => `<article class="the-map" data-id="${esc(m.id)}">
-      <div class="so-do">${m.anh_xoay
+      <div class="so-do">${m.anh_ve && (!m.anh || m.can_chup && m.anh_xoay)
+        ? `<img src="${esc(m.anh_ve)}" alt="Ảnh 3D của map ${esc(m.ten)}">`
+        : m.anh_xoay
         ? veXoay(`/tep/map/anh/${encodeURIComponent(m.anh_xoay)}?v=${m.anh_luc}`, "Ảnh 360° của map " + m.ten)
         : m.anh
         ? `<img src="/tep/map/anh/${encodeURIComponent(m.anh)}?v=${m.anh_luc}" alt="Ảnh toàn cảnh map ${esc(m.ten)}">`

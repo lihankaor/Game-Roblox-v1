@@ -475,12 +475,24 @@ local function thuMucAnh(kho: Instance): string?
 	return nil
 end
 
+-- "buồn kiểu 2" (khoá buon2), biểu cảm thêm: chỉ thư mục mặt có đúng hình đó mới dùng; nhân vật khác -> hình thường (không mất mặt)
+local function khoaBien(k: string, tm: string?): string
+	local thuong = BANG.bien and BANG.bien[k]
+	if not thuong then
+		return k
+	end
+	local bam = tm and string.match(tm, "/bc/([%w_]+)/$")
+	local co = bam and BANG.co_bien and BANG.co_bien[bam]
+	return if co and co[k] then k else thuong
+end
+
 -- 4 mức mở miệng của 1 biểu cảm trong BỘ MẶT CHUNG (nil nếu máy này chưa có bộ chung)
 local function capChung(k: string): { any }?
 	local tm = thuMucChung()
 	if not tm then
 		return nil
 	end
+	k = khoaBien(k, tm)
 	if not (BANG.goc[k] or MAT[k]) then
 		k = M.goc(k) or "binhthuong"
 		if not (BANG.goc[k] or MAT[k]) then
@@ -496,6 +508,7 @@ end
 -- 4 mức mở miệng (ngậm/nhỏ/vừa/nói) của 1 biểu cảm trong kho; thiếu mức nào thì dùng mức gần nhất
 local function capKho(kho: Instance, k: string, co: number): { any }?
 	local tm = thuMucAnh(kho)
+	k = khoaBien(k, tm)
 	if tm and (kho:FindFirstChild(k .. "_ngam") or BANG.goc[k] or MAT[k]) then
 		local function u(muc: string): any
 			return Content.fromUri(tm .. k .. "_" .. muc .. ".png")

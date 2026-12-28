@@ -1978,6 +1978,47 @@ function anNgay(a: DienVien, hien: boolean)
 	(a :: any)._an = not hien
 	a.coMat = hien
 end
+-- "Tên > biến thành <Tên mẫu khác>": cùng một nhân vật đổi sang mẫu khác ngay tại chỗ (khói, người cũ ẩn, người mới đứng đúng chỗ đó)
+local function bienThanh(a: DienVien, b: DienVien)
+	local cho = chanCua(a)
+	local xoay = a.root.CFrame - a.root.Position
+	if a.trangThai == "nam" or a.trangThai == "leo" then
+		xoay = CFrame.new()
+	end
+	huyTruot(b)
+	b.root.CFrame = CFrame.new(cho + Vector3.new(0, b.caoGoc, 0)) * xoay
+	b.trangThai = if cho.Y >= DINH_Y - 0.5 then "tren" else "dung"
+	anNgay(a, false)
+	anNgay(b, true)
+	nen(b, "idle")
+	if SB or dangDanTruoc then
+		return
+	end
+	if DienAnh.hienNguoi then
+		DienAnh.hienNguoi(b, 2.5) -- máy đang quay người cũ: đừng ẩn mẫu mới vì tưởng là người đứng chắn
+	end
+	khoi(b.root.Position)
+	khoi(cho)
+	chuBay(b.head.Position + Vector3.new(0, 1.5, 0), "BÙM!", Color3.fromRGB(255, 210, 60), 170)
+	task.wait(0.45)
+end
+-- mẫu chỉ xuất hiện nhờ "biến thành": ẩn tới lúc đó (không đứng sẵn cạnh chính mình)
+local function anMauChoBien(truoc: { Lenh }, ds: { Lenh })
+	local daGap: { [any]: boolean } = {}
+	for _, bang in { truoc, ds } do
+		for _, l in bang do
+			if l.ai then
+				daGap[l.ai] = true
+				local r = if l.loai == "hanhdong" then khongDau(l.noiDung):match("^bien thanh (.+)$") else nil
+				local b = if r then dienVien[r] else nil
+				if b and not daGap[b] then
+					daGap[b] = true
+					anNgay(b, false)
+				end
+			end
+		end
+	end
+end
 -- chỗ trống gần điểm: nhiều người cùng đứng một nơi thì xếp hàng ngang (trục X, máy toàn cảnh nhìn theo -Z)
 local function oTrong(a: DienVien, diem: Vector3, huong: Vector3?): Vector3
 	-- huong: chỉ xếp về một phía (ví dụ phía sau vạch xuất phát); không có thì xếp hai bên theo trục X
@@ -2103,6 +2144,14 @@ local function thucHien0(a: DienVien, goc: string)
 		elseif phang(chanCua(a) - p).Magnitude > 3 then
 			-- cảnh nối tiếp: không nhảy chỗ trước mắt người xem, đi bộ tới
 			return diToi(a, r, 7, "walk")
+		end
+		return
+	end
+	r = k:match("^bien thanh (.+)$")
+	if r then
+		local b = dienVien[r]
+		if b and b ~= a then
+			bienThanh(a, b)
 		end
 		return
 	end
@@ -2836,6 +2885,7 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 			l.ai.coMat = true
 		end
 	end
+	anMauChoBien(danSan, ds)
 	-- diễn viên không có trong kịch bản: ẩn hẳn, không được xuất hiện trong bất kỳ khung hình nào
 	for _, a in danhSach do
 		if not a.coMat then
@@ -2852,7 +2902,7 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 		dangDanTruoc = true
 		for _, l in danSan do
 			local k = if l.loai == "hanhdong" then khongDau(l.noiDung) else ""
-			if laDanCanh(l) or k:match("^mat ") or k:match("^bieu cam ") or k:match("^nhin ") or k:match("^quay ve ") then
+			if laDanCanh(l) or k:match("^bien thanh ") or k:match("^mat ") or k:match("^bieu cam ") or k:match("^nhin ") or k:match("^quay ve ") then
 				local ok, err = pcall(chayLenh, l)
 				if not ok then
 					warn("[PHIM] Lỗi dàn sẵn ở dòng " .. l.dong .. ": " .. tostring(err))
@@ -3254,6 +3304,7 @@ function D.danCanh(vanBan: string, chup: (number, number) -> ())
 			l.ai.coMat = true
 		end
 	end
+	anMauChoBien({}, ds)
 	-- diễn viên không có trong kịch bản: ẩn hẳn, không được xuất hiện trong bất kỳ khung hình nào
 	for _, a in danhSach do
 		if not a.coMat then
@@ -3350,6 +3401,8 @@ function D.danCanh(vanBan: string, chup: (number, number) -> ())
 					or k:match("^di toi (.+)$") or k:match("^di den (.+)$") or k:match("^di ve (.+)$")
 				if r then
 					pcall(thucHien, l.ai, "dung o " .. r)
+				elseif k:match("^bien thanh ") then
+					pcall(thucHien, l.ai, l.noiDung)
 				end
 			end
 		end

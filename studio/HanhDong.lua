@@ -2884,6 +2884,7 @@ them({ "hiện ra", "xuất hiện" }, "Hiệu ứng", "", "hiện ra từ làn 
 	pcall(C.khoi, a.root.Position)
 	anHien(a, true, 0.35)
 	a._an = false
+	a.coMat = true -- trước đó "vắng mặt": hiện ra rồi thì máy quay phải tính tới
 	chu(a, "TA DA!", VANG)
 	dang(a, D.tayV, 0.2)
 	cho(0.4)
