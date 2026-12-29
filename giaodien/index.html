@@ -3343,7 +3343,12 @@ function veEdit(o) {
   const c = S.cur;
   if (!S.ed || S.ed.ten !== c.ten) S.ed = { ten: c.ten, ...JSON.parse(JSON.stringify(c.edit)) };
   const e = S.ed;
-  const vid = S.tuy.doc ? (c.video_doc || c.video) : (c.video || c.video_doc);
+  // khung đang chọn trước; bản khung đó cũ hơn lần quay mới nhất mà khung kia là bản mới thì xem bản mới
+  const ds = [[c.video, c.video_luc], [c.video_doc, c.video_doc_luc]].filter(x => x[0]);
+  if (S.tuy.doc && ds.length > 1) ds.reverse();
+  const moiQuay = x => !c.quay_luc || x[1] >= c.quay_luc - 2;
+  const [vid, vidLuc] = ds.find(moiQuay) || ds[0] || [];
+  const ngayGio = t => new Date(t * 1000).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
   const moc = c.moc || {};
   const chay = S.viec?.dang_chay;
   o.innerHTML = `
@@ -3352,6 +3357,7 @@ function veEdit(o) {
     <div class="ed-luoi">
       <div class="ed-xem">
         ${vid ? `<video id="ed-video" controls preload="metadata" src="${vid}"></video>
+          <p class="nho" id="ed-luc">${moiQuay([vid, vidLuc]) ? (c.quay_luc ? `Bản quay lúc ${ngayGio(c.quay_luc)}` : `Video dựng lúc ${ngayGio(vidLuc)}`) : `Đây là video lúc ${ngayGio(vidLuc)}. Bản quay lúc ${ngayGio(c.quay_luc)} chưa dựng xong, bấm Lưu và dựng lại.`}</p>
           <div class="hang nho"><span>Đang ở <b id="ed-gio">0:00.0</b></span>
             <button class="nut nho" id="ed-lay-dau">Lấy làm điểm đầu</button>
             <button class="nut nho" id="ed-lay-cuoi">Lấy làm điểm cuối</button></div>
@@ -3478,7 +3484,22 @@ function veOLam() {
 
 // ============================================================ hỏi trạng thái định kỳ
 let viecTruoc = null, napTruoc = null;
+// quay xong phim nào thì mở luôn phim đó ở bước Edit, kể cả khi đang xem phim khác, trang nằm sau cửa sổ Studio hoặc vừa mở lại
+S.phimMoi = +localStorage.getItem("phim-moi") || 0;
+async function moPhimMoi(m) {
+  S.phimMoi = m.luc; localStorage.setItem("phim-moi", m.luc);
+  await taiDsPhim();
+  if (!S.phim.some(p => p.ten === m.ten)) return;
+  localStorage.setItem("khung-" + m.ten, m.doc ? "doc" : "ngang");
+  if (S.cur?.ten === m.ten) S.tuy.doc = m.doc;
+  if ($("#khu-phim").classList.contains("an")) await moKhu("phim");
+  await moPhim(m.ten, 7);
+  bao(`Phim “${m.ten}” vừa quay xong, xem và edit được luôn`);
+}
+let henHoi = null, dangHoi = false;
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !dangHoi && henHoi) { clearTimeout(henHoi); hoiTrangThai(); } });
 async function hoiTrangThai() {
+  dangHoi = true;
   try {
     const r = await api("/api/trang-thai");
     const v = r.viec, st = r.studio;
@@ -3529,7 +3550,9 @@ async function hoiTrangThai() {
     if (st.plugin_nghe && !st.dang_nap) el.className = "studio ok";
     const ngheDoi = st.plugin_nghe !== S.ngheTruoc; S.ngheTruoc = st.plugin_nghe;
     if (r.quay_play) $("#studio-chu").textContent = "Đang ghi hình phim chiếu trong Studio";
-    // phim vừa quay / dựng xong mà không phải phim đang mở: báo và cập nhật danh sách (chưa mở phim nào thì mở luôn)
+    if (S.sanSang && r.phim_moi?.luc > S.phimMoi && !(v.dang_chay && v.phim === r.phim_moi.ten)) { S.viec = v; await moPhimMoi(r.phim_moi); }
+    // phim khác vừa dựng xong / quay lỗi mà không phải phim đang mở: báo và cập nhật danh sách (chưa mở phim nào thì mở luôn)
+    if (S.viec?.dang_chay && !v.dang_chay && v.loi && ["quay", "dung", "tu-dong"].includes(v.ten) && S.cur && v.phim !== S.cur.ten) bao(`Phim “${v.phim}” chưa xong: ${v.loi}`, true);
     if (S.viec?.dang_chay && !v.dang_chay && !v.loi && ["quay", "dung"].includes(v.ten) && v.phim && v.phim !== S.cur?.ten) {
       S.viec = v;
       if (S.cur) { taiDsPhim(); bao(`Video của phim “${v.phim}” đã xong, bấm vào phim đó để xem và edit`); } else await moPhim(v.phim, 7);
@@ -3588,7 +3611,8 @@ async function hoiTrangThai() {
     }
     napTruoc = st.da_nap_luc;
   } catch { $("#studio-chu").textContent = "Mất kết nối với tool. Mở lại GiaoDien.bat"; $("#studio").className = "studio"; }
-  setTimeout(hoiTrangThai, 1000);
+  dangHoi = false;
+  henHoi = setTimeout(hoiTrangThai, 1000);
 }
 
 // ============================================================ KHO NHÂN VẬT
@@ -4557,10 +4581,11 @@ window.addEventListener("beforeunload", e => { if (S.cur && S.ban !== S.banLuu) 
     kiemTraCapNhat(); setInterval(() => kiemTraCapNhat(true), 30 * 60 * 1000);
     const h = location.hash.match(/buoc=(\d)/);
     if (dau) { await new Promise(r => setTimeout(r, 300)); await moPhim(dau.ten, h ? +h[1] : undefined, location.hash.includes("ai") ? true : undefined); }
+    S.sanSang = true;
     if (location.hash.includes("kho")) moKhu("kho");
     if (location.hash.includes("cai")) moKhu("cai");
     if (location.hash.includes("map")) moKhu("map");
-  } catch (err) { bao("Không kết nối được tool: " + err.message, true); }
+  } catch (err) { S.sanSang = true; bao("Không kết nối được tool: " + err.message, true); }
 })();
 </script>
 </body>

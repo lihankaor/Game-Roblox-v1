@@ -370,12 +370,21 @@ vt80,0,8|vp80,0,-8|kt30,0,0|kp30,0,0
 vt85,0,0|vp85,0,0
 vt90,0,0|vp90,0,0
 vt90,0,30|vp90,0,-30|kt110,0,0|kp110,0,0
+@chegieu
+@chongnanh
+@gaidau
+@omat
+@runso
+@tat2
+vt0,0,-12|vp0,0,96
 ]]
 local SUA_TAY: { [string]: string } = {}
+-- nhiều bộ áo cùng một dáng người, dò chung trên thân bao ngoài của cả nhóm
+local CUNG_THAN: { [string]: string } = {}
 local function suaTayCua(ma: string): string
 	local khoa = KHOA_TAY:split("\n")
 	local kq = {}
-	for n, v in (SUA_TAY[ma] or ""):gmatch("(%d+)=([^\n]+)") do
+	for n, v in (SUA_TAY[ma] or SUA_TAY[CUNG_THAN[ma] or ""] or ""):gmatch("(%d+)=([^\n]+)") do
 		table.insert(kq, khoa[tonumber(n) :: number] .. "=" .. v)
 	end
 	return table.concat(kq, "\n")

@@ -426,7 +426,19 @@ local TEN_R6 = {
 }
 local function khop(a)
 	if a._khop then
-		return a._khop
+		-- 2026-12-29: mặc bộ 3D thì khớp được gắn điểm mới (Vo_...RigAttachment). Đã nhớ điểm cũ từ trước lúc mặc thì hông, gối,
+		-- lưng, cổ xoay vào điểm bỏ không -> ngồi, quỳ, cúi mà chân lưng vẫn thẳng, lún sàn. Điểm đổi thì dò lại.
+		local cu = false
+		for _, j in a._khop do
+			if j.rb and j.rb.Attachment0 ~= j.diem then
+				cu = true
+				break
+			end
+		end
+		if not cu then
+			return a._khop
+		end
+		a._songViet = nil
 	end
 	local t = {}
 	for _, j in a.model:GetDescendants() do
@@ -439,9 +451,9 @@ local function khop(a)
 				-- Đặt dáng vào một biến ảo, vòng PreSimulation (batSong) nhân góc đó vào Transform của khớp.
 				local v = Instance.new("CFrameValue")
 				v.Value = g
-				t[j.Name] = { o = v, p = "Value", goc = g, khop = j, bu = CFrame.identity }
+				t[j.Name] = { o = v, p = "Value", goc = g, khop = j, bu = CFrame.identity, rb = j, diem = j.Attachment0 }
 			else
-				t[j.Name] = { o = j.Attachment0, p = "CFrame", goc = g }
+				t[j.Name] = { o = j.Attachment0, p = "CFrame", goc = g, rb = j, diem = j.Attachment0 }
 			end
 		elseif j:IsA("Motor6D") then
 			t[j.Name] = { o = j, p = "C0", goc = j.C0 }
@@ -680,6 +692,9 @@ local THU_TU = { "dau", "lung", "vt", "vp", "kt", "kp", "tt", "tp", "ht", "hp", 
 local TEN_SUA = { "LeftShoulder", "LeftElbow", "LeftWrist", "RightShoulder", "RightElbow", "RightWrist" }
 local TAY_BU = { LeftShoulder = true, LeftElbow = true, LeftWrist = true, RightShoulder = true, RightElbow = true, RightWrist = true }
 local function khoaDang(t: any): string
+	if t.khoa then
+		return t.khoa -- dáng đã sửa chân: tay vẫn tra bảng góc dò theo khoá cũ
+	end
 	local ds = {}
 	for _, n in THU_TU do
 		local g = t[n]
@@ -706,6 +721,11 @@ local function suaTay(a, khoa: string): { [string]: { number } }?
 						local v = if ten == "LeftShoulder" then 18 elseif ten == "RightShoulder" then 21 else nil
 						if v and so[v + 1] then
 							b[ten].doi = Vector3.new(tonumber(so[v + 1]) or 0, tonumber(so[v + 2]) or 0, tonumber(so[v + 3]) or 0)
+						end
+						-- 4 số nữa (nếu có): giãn khuỷu, cổ tay trái rồi phải, dọc theo xương (ẩn trong ống tay áo), cho người bụng to tay ngắn
+						local g = if ten == "LeftElbow" then 25 elseif ten == "LeftWrist" then 26 elseif ten == "RightElbow" then 27 elseif ten == "RightWrist" then 28 else nil
+						if g and so[g] then
+							b[ten].doi = Vector3.new(0, -(tonumber(so[g]) or 0), 0)
 						end
 					end
 					-- "@tên#giây": phần bù riêng từng mốc của hoạt hình
@@ -777,6 +797,7 @@ local TRE_KHOP = {
 	LeftElbow = 0.06, RightElbow = 0.06, LeftWrist = 0.085, RightWrist = 0.085,
 	LeftKnee = 0.03, RightKnee = 0.03, LeftAnkle = 0.05, RightAnkle = 0.05,
 }
+local CHAN = { LeftHip = true, RightHip = true, LeftKnee = true, RightKnee = true, LeftAnkle = true, RightAnkle = true }
 -- đặt dáng: các khớp không nhắc tới trở về tư thế gốc
 local function dang(a, tuThe: { [string]: { number } }?, tg: number?, kieu: Enum.EasingStyle?)
 	local thay = tuThe and TAY_CO_KHOP.thay and (TAY_CO_KHOP :: any).thay[tostring(a.model:GetAttribute("PH_MaVo"))]
@@ -786,6 +807,7 @@ local function dang(a, tuThe: { [string]: { number } }?, tg: number?, kieu: Enum
 	for ngan, g in tuThe or {} do
 		dat[TEN_KHOP[ngan] or ngan] = g
 	end
+	a._chan = dat.LeftHip ~= nil or dat.RightHip ~= nil or dat.LeftKnee ~= nil or dat.RightKnee ~= nil
 	-- tay = "khoanh" | "bung": dáng tay tính theo thân; nhân vật không đủ khớp (R6) thì dùng góc vt/vp/kt/kp ghi kèm
 	local tay = tuThe and (tuThe :: any).tay
 	local phu = tuThe and (tuThe :: any).phu -- cử động nhỏ cộng thêm (cổ tay gãi, thân rung) trên dáng đã dò
@@ -1088,7 +1110,18 @@ local function batSong()
 				local khoa = suaTay(a, "") == nil and a._suaTay and khoaNen(a)
 				local bu = khoa and a._suaTay[khoa]
 				local lb = math.min(1, dt * 18)
+				-- 2026-12-29: đang giữ dáng có chân (ngồi, quỳ...) thì bỏ độ khuỵu chân của hoạt hình đứng nghỉ, không cộng dồn làm ống chân cắm xuống sàn
+				a._chanW = math.clamp((a._chanW or 0) + (if a._chan and (a.base == nil or a.base == "idle") then dt else -dt) / 0.2, 0, 1)
 				for ten, j in k do
+					if a._chanW > 0 and CHAN[ten] and j.rb and not j.khop then
+						local nen = j.rb.Transform
+						if j.ghi and nen == j.ghi then
+							nen = j.nen
+						end
+						j.nen = nen
+						j.rb.Transform = nen:Lerp(CFrame.identity, a._chanW)
+						j.ghi = j.rb.Transform
+					end
 					local kh = j.khop
 					if kh then
 						local q = j.o.Value.Rotation * j.goc.Rotation:Inverse() -- góc dáng, tính theo phần thân cha
@@ -1231,6 +1264,8 @@ local function haThap(a, sau: number, tg: number, nghieng: CFrame?)
 	a._haThap = true
 	datGoc(a, g * (nghieng or CFrame.new()) - Vector3.new(0, sau, 0), tg, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	cho(tg)
+	M.satDat(a, 0.12)
+	cho(0.12)
 end
 -- nằm (ngửa: mặt lên trời, sấp: úp mặt)
 -- hướng ngã không đè lên người khác: đầu ngã về phía nào cũng phải trống ít nhất 3 stud
@@ -1488,9 +1523,9 @@ local D = {
 	damLen = { vp = { 175, 0, 5 }, kp = { 0 } },
 	nanhVai = { vt = { 0, 0, -30 }, vp = { 0, 0, 30 }, kt = { 60 }, kp = { 60 }, dau = { 0, 0, 0 } },
 	ngoi = { ht = { 88 }, hp = { 88 }, vt = { 15, 0, -15 }, vp = { 15, 0, 15 } },
-	ngoiXepBang = { ht = { 85, 0, -35 }, hp = { 85, 0, 35 }, gt = { -100 }, gp = { -100 }, vt = { 20 }, vp = { 20 } },
-	omGoi = { ht = { 120 }, hp = { 120 }, gt = { -120 }, gp = { -120 }, vt = { 60, 0, 20 }, vp = { 60, 0, -20 }, kt = { 40 }, kp = { 40 }, dau = { -20 } },
-	quy = { gt = { -90 }, gp = { -90 }, vt = { 10 }, vp = { 10 } },
+	ngoiXepBang = { khoa = "vt20,0,0|vp20,0,0|ht85,0,-35|hp85,0,35|gt-100,0,0|gp-100,0,0", ht = { 180, 42, -92 }, hp = { 180, -42, 92 }, gt = { -122 }, gp = { -100 }, vt = { 20 }, vp = { 20 } },
+	omGoi = { ht = { 120 }, hp = { 120 }, gt = { -120 }, gp = { -120 }, vt = { 46, 0, 40 }, vp = { 46, 0, -40 }, kt = { 22 }, kp = { 22 }, dau = { -20 } },
+	quy = { khoa = "vt10,0,0|vp10,0,0|gt-90,0,0|gp-90,0,0", gt = { -90 }, gp = { -90 }, ct = { -80 }, cp = { -80 }, vt = { 10 }, vp = { 10 } },
 	ngoiXom = { ht = { 95 }, hp = { 95 }, gt = { -125 }, gp = { -125 }, lung = { 15 }, vt = { 40 }, vp = { 40 } },
 	nap = { ht = { 70 }, hp = { 70 }, gt = { -110 }, gp = { -110 }, lung = { -25 }, vt = { 110, 0, -30 }, vp = { 110, 0, 30 }, kt = { 100 }, kp = { 100 } },
 	cuiBuon = { dau = { -30 }, vt = { 0, 0, 3 }, vp = { 0, 0, -3 }, lung = { -12 } },

@@ -2397,6 +2397,31 @@ function M.hienLaiHet()
 	end
 	anVat = {}
 end
+-- 2026-12-29: tường, bảng, vách (tấm phẳng lớn) mà máy và nhân vật đứng CÙNG MỘT PHÍA thì không thể che ai: không ẩn.
+-- Trước đây tường ở mép khung bị ẩn -> hở trời, chữ phấn và đồng hồ lơ lửng
+local function cungPhia(p: Instance, may: Vector3, nguoi: Vector3): boolean
+	if not p:IsA("BasePart") then
+		return false
+	end
+	local z = p.Size
+	local mong = math.min(z.X, z.Y, z.Z)
+	if mong > 3 or z.X + z.Y + z.Z - mong - math.max(z.X, z.Y, z.Z) < 5 then
+		return false
+	end
+	local m, n = p.CFrame:PointToObjectSpace(may), p.CFrame:PointToObjectSpace(nguoi)
+	local x, y
+	if mong == z.X then
+		x, y = m.X, n.X
+	elseif mong == z.Y then
+		x, y = m.Y, n.Y
+	else
+		x, y = m.Z, n.Z
+	end
+	if y < 0 then
+		x, y = -x, -y
+	end
+	return x > mong / 2 + 0.05 and y > mong / 2
+end
 -- DỌN KHUNG HÌNH (2026-12-25, user: "camera tuyệt đối không được vướng vào vật"): xét TOÀN BỘ khối nằm trong hình chóp
 -- từ ống kính tới nhân vật, không chỉ vài tia. Vùng giữa khung: ẩn mọi vật đứng trước nhân vật; mép khung: ẩn vật ở nửa gần máy.
 local function donKhung(cf: CFrame, m, thapNhat: number, loai: { Instance }, giu: Instance?, het: number)
@@ -2412,6 +2437,9 @@ local function donKhung(cf: CFrame, m, thapNhat: number, loai: { Instance }, giu
 	vungAn.FilterDescendantsInstances = loai
 	local hop = workspace:GetPartBoundsInBox(cf * CFrame.new(0, 0, -kc / 2), Vector3.new(2 * tanX * kc, 2 * tanY * kc, kc), vungAn)
 	for _, p in hop do
+		if cungPhia(p, cf.Position, dich) then
+			continue
+		end
 		if anVat[p] or p.Transparency >= 0.85 or not anDuoc(p, thapNhat, giu) then
 			if anVat[p] then
 				anVat[p].het = math.max(anVat[p].het, het)
@@ -2500,12 +2528,12 @@ local function anCheMay(cf: CFrame, diem: { Vector3 }, bo: { Instance }, giu: In
 	-- máy lọt trong bụi cây / sát cột: ẩn luôn vật đang ôm lấy ống kính
 	vungAn.FilterDescendantsInstances = loai
 	for _, p in workspace:GetPartBoundsInRadius(cam, 1.3, vungAn) do
-		if anDuoc(p, thapNhat, giu) then
+		if not (diem[1] and cungPhia(p, cam, diem[1])) and anDuoc(p, thapNhat, giu) then
 			anMot(nhomAn(p), het)
 		end
 	end
 	for q, v in anVat do
-		if v.het < now then
+		if v.het < now or (diem[1] and cungPhia(q, cam, diem[1])) then
 			traAn(q, v)
 			anVat[q] = nil
 		end
