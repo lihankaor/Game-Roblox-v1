@@ -433,7 +433,7 @@ local function apVo(m: Model, d: any)
 		end
 	end
 	for g, x in luoi do
-		local ten = if g == "PhuDau" then "Head" elseif g == "Than" then "LowerTorso" else g -- Than: cả thân 1 lưới có xương, Roblox tự kéo theo khung
+		local ten = if g == "PhuDau" or g == "Kinh" then "Head" elseif g == "Than" then "LowerTorso" else g -- Than: cả thân 1 lưới có xương, Roblox tự kéo theo khung
 		local p = m:FindFirstChild(ten) :: BasePart
 		local mp: MeshPart = x[1]
 		local w = Instance.new("Weld")

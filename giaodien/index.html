@@ -860,7 +860,7 @@ const ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5
 // ============================================================ trạng thái
 const S = {
   kho: [], khoMap: {}, phim: [], cur: null, buoc: 1, ban: null, banLuu: null,
-  kt: null, chonNV: null, nhac: [], tuy: { doc: false, nhac: null, dungNgay: true },
+  kt: null, chonNV: null, nhac: [], tuy: { doc: false, nhac: null },
   viec: null, studio: null, nghe: null,
 };
 // thứ tự hiện: mã bước giữ nguyên (1-5) để code cũ không đổi; 6 = Storyboard, 7 = Edit video
@@ -900,7 +900,7 @@ async function moPhim(ten, buoc, moAI) {
   S.ban = S.banLuu = S.cur.van_ban;
   S.kt = S.cur.kiem_tra;
   localStorage.setItem("phim-cuoi", ten);
-  api("/api/chon", { ten }).catch(() => {});
+  api("/api/chon", { ten, doc: S.tuy.doc }).catch(() => {});
   S.buoc = buoc || buocGoiY();
   veDsPhim(); veTatCa();
 }
@@ -1116,7 +1116,7 @@ function veChat() {
 // độ dài có 2 chế độ: short (dưới 1 phút, khung dọc) và video dài (chọn số phút). "ngan" là lựa chọn 1 phút của bản cũ
 const laShort = k => k === "ngan" || (k || "").startsWith("short");
 const mucShort = k => (k || "").startsWith("short:") ? k : "short:40-50";
-function doiKhung(doc) { S.tuy.doc = doc; localStorage.setItem("khung-" + S.cur.ten, doc ? "doc" : "ngang"); }
+function doiKhung(doc) { S.tuy.doc = doc; localStorage.setItem("khung-" + S.cur.ten, doc ? "doc" : "ngang"); api("/api/chon", { ten: S.cur.ten, doc: !!doc }).catch(() => {}); }
 function veAI() {
   const cd = S.ai || {};
   const ai = S.viec?.dang_chay && ["ai-viet", "ai-sua"].includes(S.viec.ten) && S.viec.phim === S.cur.ten;
@@ -2111,7 +2111,7 @@ function veNap(o) {
 }
 
 // ============================================================ tuỳ chọn video dùng chung
-function veTuyChon(coDungNgay) {
+function veTuyChon() {
   return `<div class="lua-chon">
     <span>Khung hình</span>
     <div class="doan" id="doan-khung">
@@ -2123,13 +2123,11 @@ function veTuyChon(coDungNgay) {
       <option value="">Không có nhạc</option>
       ${S.nhac.map(n => `<option ${S.tuy.nhac === n ? "selected" : ""}>${esc(n)}</option>`).join("")}
     </select>${S.nhac.length ? "" : ' <span class="luu" style="margin-left:8px">Bỏ file .mp3 vào thư mục Tool\\nhac để chọn.</span>'}</div>
-    ${coDungNgay ? `<span></span><label class="hoi"><input type="checkbox" id="dung-ngay" ${S.tuy.dungNgay ? "checked" : ""}> Dựng video ngay khi quay xong</label>` : ""}
   </div>`;
 }
 function ganTuyChon() {
   $("#doan-khung").onclick = e => { const b = e.target.closest("button"); if (!b) return; doiKhung(b.dataset.doc === "1"); veOLam(); };
   $("#chon-nhac").onchange = e => { S.tuy.nhac = e.target.value; };
-  if ($("#dung-ngay")) $("#dung-ngay").onchange = e => { S.tuy.dungNgay = e.target.checked; };
 }
 
 // ============================================================ BƯỚC 4: QUAY
@@ -2159,10 +2157,10 @@ function veQuay(o) {
   o.innerHTML = `
     <h3>Quay phim</h3>
     ${chay ? "" : veCheDoQuay()}
-    <p class="goi-y">Bấm Bắt đầu quay là xong, không cần đụng vào Studio: tool tự mở Studio nếu chưa mở, tự bấm Stop nếu Studio đang Play dở, tự nạp bản mới nhất, tự bấm Play, quay, rồi tự dừng và dựng video ngay trên tool.</p>
+    <p class="goi-y">Bấm Bắt đầu quay là xong, không cần đụng vào Studio: tool tự mở Studio nếu chưa mở, tự bấm Stop nếu Studio đang Play dở, tự nạp bản mới nhất, tự bấm Play, quay, rồi tự dừng và dựng video ngay trên tool. Bạn tự bấm Play trong Studio cũng được: tool tự ghi hình, chiếu hết phim là video hiện ở bước Edit.</p>
     ${S.studio?.plugin_nghe ? "" : '<p class="goi-y">Studio chưa kết nối: tool sẽ tự mở Studio khi bạn bấm quay. Lần đầu tiên trên máy mới thì cần mở place phim trong Studio một lần để tool nhớ place.</p>'}
     ${chay ? `<div class="cho-play"><span class="cham-do"></span>${daBatDau ? "Đang quay phim trong Studio" : "Tool đang điều khiển Studio…"}</div>`
-      : `${veTuyChon(true)}<button class="nut quay" id="nut-quay" ${S.viec?.dang_chay ? "disabled" : ""}><span class="cham-quay"></span>Bắt đầu quay</button>`}
+      : `${veTuyChon()}<button class="nut quay" id="nut-quay" ${S.viec?.dang_chay ? "disabled" : ""}><span class="cham-quay"></span>Bắt đầu quay</button>`}
     <div id="viec-o"></div>`;
   if (!chay) { ganCheDoQuay(); ganTuyChon(); $("#nut-quay").onclick = () => chayViec("quay"); }
   veViec();
@@ -2977,7 +2975,7 @@ function veQC(o, r) {
     <h3>Quay từng cảnh</h3>
     ${chay ? "" : veCheDoQuay()}
     <p class="goi-y">Làm lần lượt từng bước: quay shot 1, xem rồi duyệt hoặc quay lại, rồi tới shot 2. Duyệt đủ shot của cảnh thì tool nối thành cảnh để bạn xem lại cả cảnh và duyệt, xong mới sang cảnh sau. Duyệt đủ ${ds.length} cảnh thì ghép thành video.</p>
-    ${veTuyChon(false)}
+    ${veTuyChon()}
     <div class="sb-thanh qc-tiep">
       <div class="qc-tiep-chu"><small>Bước tiếp theo</small><b>${esc(chay ? dangLamChu : nb.chu)}</b></div>
       ${nb.nut && !chay ? `<button class="nut ${/^quay/.test(nb.loai) ? "quay" : "chinh"}" id="qc-tiep" ${ban ? "disabled" : ""}>${/^quay/.test(nb.loai) ? '<span class="cham-quay"></span>' : ""}${esc(nb.nut)}</button>` : ""}
@@ -3220,7 +3218,7 @@ function veVideo(o) {
   o.innerHTML = `
     <h3>Video</h3>
     <p class="goi-y">${co ? "Video nằm trong thư mục của phim, đăng thẳng lên YouTube được." : c.quay ? "Đã có bản quay. Bấm Dựng video để ghép giọng đọc, nhạc nền và cắt khung." : "Chưa có bản quay. Làm bước 4 trước."}</p>
-    ${veTuyChon(false)}
+    ${veTuyChon()}
     <div class="hang">
       <button class="nut chinh" id="nut-dung" ${!c.quay || S.viec?.dang_chay ? "disabled" : ""}>${co ? "Dựng lại video" : "Dựng video"}</button>
       <button class="nut" id="nut-mo">Mở thư mục phim</button>
@@ -3385,7 +3383,7 @@ function veEdit(o) {
           <label>Giọng đọc <input type="range" id="ed-ga" min="50" max="300" step="10" value="${e.giong_am}"> <output id="ed-ga-so">${e.giong_am}%</output></label>
           <label>Nhạc nền <input type="range" id="ed-na" min="0" max="40" step="1" value="${e.nhac_am}"> <output id="ed-na-so">${e.nhac_am}%</output></label>
           <label>Hiệu ứng (vù, bùm, boing) <input type="range" id="ed-sx" min="0" max="150" step="5" value="${e.sfx_am ?? 70}"> <output id="ed-sx-so">${e.sfx_am ?? 70}%</output></label>
-          ${veTuyChon(false)}
+          ${veTuyChon()}
         </fieldset>
         <fieldset><legend>Màn kết</legend>
           <input type="text" id="ed-mk" maxlength="120" placeholder="Ví dụ: Cảm ơn đã xem! Nhớ đăng ký kênh nhé!" value="${esc(e.man_ket)}">
@@ -3446,7 +3444,7 @@ function docGio(s) {
 async function chayViec(viec, them = {}) {
   if (S.ban !== S.banLuu) await luu();
   try {
-    const r = await api("/api/viec", { viec, ten: S.cur.ten, doc: S.tuy.doc, nhac: S.tuy.nhac, dung_ngay: S.tuy.dungNgay, ...them });
+    const r = await api("/api/viec", { viec, ten: S.cur.ten, doc: S.tuy.doc, nhac: S.tuy.nhac, ...them });
     if (them.duyet) S.cur.duyet = true;
     if (r.cho) { S.viecCho = { ten: viec, phim: S.cur.ten }; veBuoc(); veViecTong(); veOLam(); bao("Studio đang nạp phim, nạp xong tool tự lồng tiếng"); return; }
     S.viec = { ten: viec, phim: S.cur.ten, dang_chay: true, log: [] };
@@ -3530,6 +3528,12 @@ async function hoiTrangThai() {
       : st.da_nap ? `Studio đã kết nối, đã nạp “${st.da_nap}” lúc ${gio(st.da_nap_luc)}` : "Studio đã kết nối";
     if (st.plugin_nghe && !st.dang_nap) el.className = "studio ok";
     const ngheDoi = st.plugin_nghe !== S.ngheTruoc; S.ngheTruoc = st.plugin_nghe;
+    if (r.quay_play) $("#studio-chu").textContent = "Đang ghi hình phim chiếu trong Studio";
+    // phim vừa quay / dựng xong mà không phải phim đang mở: báo và cập nhật danh sách (chưa mở phim nào thì mở luôn)
+    if (S.viec?.dang_chay && !v.dang_chay && !v.loi && ["quay", "dung"].includes(v.ten) && v.phim && v.phim !== S.cur?.ten) {
+      S.viec = v;
+      if (S.cur) { taiDsPhim(); bao(`Video của phim “${v.phim}” đã xong, bấm vào phim đó để xem và edit`); } else await moPhim(v.phim, 7);
+    }
     if (ngheDoi && S.cur && [3, 4].includes(S.buoc) && !v.dang_chay) veOLam();
     const doiViec = JSON.stringify([v.dang_chay, v.log.length, v.loi]) !== viecTruoc;
     const xongViec = S.viec?.dang_chay && !v.dang_chay;

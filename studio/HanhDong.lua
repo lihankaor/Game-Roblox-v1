@@ -4101,6 +4101,22 @@ local function dangPhu(a, d, phu, tg: number)
 end
 -- bộ có vuốt dài: áp tay lên má thì vuốt chọc vào mắt, nên đổi sang ôm đầu
 
+-- KÍNH THÁO RỜI: chỉ nhân vật có kính là bộ phận riêng; người khác bỏ qua. Trạng thái giữ tới khi có lệnh ngược lại.
+local function kinh(a, deo: boolean)
+	if not a.model:FindFirstChild("Vo_Kinh") or (a.model:GetAttribute("PH_BoKinh") ~= true) == deo then
+		return
+	end
+	dang(a, D.chaoQuanDoi, 0.22)
+	cho(0.24)
+	pcall(C.KhuonMat.kinh, a.model, deo)
+	cho(0.3)
+end
+them({ "bỏ kính", "tháo kính", "gỡ kính", "bỏ kính ra", "tháo kính ra", "bỏ kính xuống" }, "Tư thế", "", "đưa tay tháo kính, lộ đôi mắt (chỉ nhân vật có kính tháo rời)", function(a)
+	kinh(a, false)
+end)
+them({ "đeo kính", "đeo kính vào", "đeo lại kính", "đeo kính lên", "đeo kính lại" }, "Tư thế", "", "đeo kính trở lại (chỉ nhân vật có kính tháo rời)", function(a)
+	kinh(a, true)
+end)
 local RIENG: { { any } } = {
 	{ { "gai dau" }, function(a)
 		dang(a, D.gaiDau, 0.25)

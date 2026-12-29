@@ -444,8 +444,7 @@ local function thuMucChung(): string?
 end
 M.thuMucChung = thuMucChung
 
-local function thuMucAnh(kho: Instance): string?
-	local bam = kho:GetAttribute("Bam")
+local function tmBam(kho: Instance, bam: any, dau: string): string?
 	if not M.DUNG_THU_MUC or type(bam) ~= "string" then
 		return nil
 	end
@@ -456,23 +455,45 @@ local function thuMucAnh(kho: Instance): string?
 	-- Lúc Edit LUÔN kiểm tra lại (không tin dấu cũ): Studio tự cập nhật sang thư mục mới chưa có ảnh
 	-- -> xoá dấu, rơi về bộ mặt chung thay vì dán Decal trỏ vào file không tồn tại (đầu trắng).
 	if RunService:IsRunning() then
-		return if kho:GetAttribute("ThuMucAnh") == tm then tm else nil
+		return if kho:GetAttribute(dau) == tm then tm else nil
 	end
 	local co = coFile(tm)
 	if co == nil then -- chưa biết: giữ dấu cũ
-		return if kho:GetAttribute("ThuMucAnh") == tm then tm else nil
+		return if kho:GetAttribute(dau) == tm then tm else nil
 	end
 	if co then
 		pcall(function()
-			kho:SetAttribute("ThuMucAnh", tm)
+			kho:SetAttribute(dau, tm)
 		end)
 		kiemTuThe(tm)
 		return tm
 	end
 	pcall(function()
-		kho:SetAttribute("ThuMucAnh", nil)
+		kho:SetAttribute(dau, nil)
 	end)
 	return nil
+end
+-- NHÂN VẬT CÓ KÍNH THÁO RỜI: 2 bộ mặt (đeo kính / bỏ kính). BANG.kk: thư mục mặt đeo kính -> thư mục mặt bỏ kính
+local function bamCua(kho: Instance): string?
+	local bam = kho:GetAttribute("Bam")
+	return if type(bam) == "string" then (string.match(bam, "^[^%-]+") or bam) else nil
+end
+local function dangBoKinh(kho: Instance): boolean
+	return kho.Parent ~= nil and kho.Parent:GetAttribute("PH_BoKinh") == true
+end
+local function thuMucKhongKinh(kho: Instance): string?
+	local b = bamCua(kho)
+	local kk = b and BANG.kk and BANG.kk[b]
+	return if kk then tmBam(kho, kk, "ThuMucAnhKK") else nil
+end
+local function thuMucAnh(kho: Instance): string?
+	if dangBoKinh(kho) or not RunService:IsRunning() then -- lúc Nạp (Edit) kiểm tra sẵn cả bộ bỏ kính
+		local t = thuMucKhongKinh(kho)
+		if t and dangBoKinh(kho) then
+			return t
+		end
+	end
+	return tmBam(kho, kho:GetAttribute("Bam"), "ThuMucAnh")
 end
 
 -- "buồn kiểu 2" (khoá buon2), biểu cảm thêm: chỉ thư mục mặt có đúng hình đó mới dùng; nhân vật khác -> hình thường (không mất mặt)
@@ -541,11 +562,12 @@ local function capKhoNho(kho: Instance, k: string, co: number): { any }?
 		t = {}
 		capCache[kho] = t
 	end
-	local c = t[k]
+	local o = if dangBoKinh(kho) then k .. "|kk" else k -- bỏ kính: bộ ảnh khác
+	local c = t[o]
 	if c == nil then
 		c = capKho(kho, k, co)
 		if c then
-			t[k] = c
+			t[o] = c
 		end
 	end
 	return c
@@ -881,7 +903,12 @@ local function ganTuThe(head: BasePart, dc: Decal, cap: { any })
 	end
 	local dau = string.match(uriCua(cap[1]), "^(rbxasset://textures/PhimHuyen/bc/.*)_ngam%.png$")
 	local tm = dau and string.match(dau, "^(.*/)[^/]+$")
-	if not dau or not tm or not workspace:GetAttribute(dauTuThe(tm)) then
+	if not dau or not tm then
+		return
+	end
+	local coThe = workspace:GetAttribute(dauTuThe(tm)) == true
+	-- bộ mặt đeo kính chỉ có hình nhìn thẳng (kính không xoay theo mặt) nhưng vẫn nhép miệng theo nhịp như mọi người
+	if not coThe and not (BANG.kk and BANG.kk[string.match(tm, "/bc/([%w_]+)/$") or ""]) then
 		return
 	end
 	capThang[dc] = cap
@@ -889,7 +916,9 @@ local function ganTuThe(head: BasePart, dc: Decal, cap: { any })
 	if not RunService:IsRunning() then
 		return
 	end
-	taiBo(dau, cap, { "trai", "phai", "len", "xuong" })
+	if coThe then
+		taiBo(dau, cap, { "trai", "phai", "len", "xuong" })
+	end
 	local st = dauTheo[head]
 	if not st then
 		st = { the = "thang", luc = 0 }
@@ -899,7 +928,7 @@ local function ganTuThe(head: BasePart, dc: Decal, cap: { any })
 	batTuThe()
 end
 
-function M.dat(head: BasePart, kieu: string?)
+local function datMat(head: BasePart, kieu: string?)
 	local k = kieu or "binhthuong"
 	local khoa, the = string.match(k, "^([^@]+)@(%a+)$")
 	if khoa then
@@ -1014,6 +1043,67 @@ function M.dat(head: BasePart, kieu: string?)
 	noi.Visible = false
 	head:SetAttribute("BieuCam", goc)
 	head:SetAttribute("BieuCamRieng", k)
+end
+
+-- HÌNH HIỆN TRÊN MẶT KÍNH (ngôi sao, giọt nước...) theo biểu cảm: Decal dán sát mặt trước của kính (bộ phận Vo_Kinh)
+local function hinhKinh(head: BasePart)
+	local m = head.Parent
+	local v = m and m:FindFirstChild("Vo_Kinh")
+	if not (m and v and v:IsA("BasePart")) then
+		return
+	end
+	local kho = khoCua(head)
+	local b = kho and bamCua(kho)
+	local bang = b and BANG.kinh and BANG.kinh[b]
+	local ten = bang and bang[tostring(head:GetAttribute("BieuCamRieng"))]
+	local tm = kho and kho:GetAttribute("ThuMucAnh")
+	local d = v:FindFirstChild("HinhKinh") :: Decal?
+	if not ten or type(tm) ~= "string" or m:GetAttribute("PH_BoKinh") then
+		if d then
+			d.Transparency = 1
+		end
+		return
+	end
+	if not d then
+		local moi = Instance.new("Decal")
+		moi.Name = "HinhKinh"
+		moi.Face = Enum.NormalId.Front
+		moi.LocalTransparencyModifier = v.LocalTransparencyModifier -- người đang bị ẩn thì hình cũng ẩn
+		moi.Parent = v
+		d = moi
+	end
+	assert(d)
+	d.Texture = tm .. "kinh_" .. ten .. ".png"
+	d.Transparency = 0
+end
+
+function M.dat(head: BasePart, kieu: string?)
+	datMat(head, kieu)
+	hinhKinh(head)
+end
+
+-- đeo / bỏ kính (chỉ nhân vật có kính tháo rời): ẩn hiện kính và đổi sang bộ mặt tương ứng, giữ nguyên biểu cảm đang có.
+-- Máy chưa có bộ mặt bỏ kính thì không tháo (tháo ra sẽ thành mặt không có mắt).
+function M.kinh(m: Model, deo: boolean): boolean
+	local v = m:FindFirstChild("Vo_Kinh")
+	local head = m:FindFirstChild("Head")
+	if not (v and v:IsA("BasePart") and head and head:IsA("BasePart")) then
+		return false
+	end
+	if deo == (m:GetAttribute("PH_BoKinh") ~= true) then
+		return true
+	end
+	local kho = khoCua(head)
+	if not deo and not (kho and thuMucKhongKinh(kho)) then
+		return false
+	end
+	m:SetAttribute("PH_BoKinh", if deo then nil else true)
+	v.Transparency = if deo then 0 else 1
+	local k = head:GetAttribute("BieuCamRieng")
+	local the = head:GetAttribute("TuTheLenh")
+	k = if type(k) == "string" and k ~= "" then k else "binhthuong"
+	M.dat(head, if type(the) == "string" then k .. "@" .. the else k)
+	return true
 end
 
 -- Xoay vòng 3 độ mở miệng khi nói (nhỏ=2, vừa=3, rộng=4) cho khớp miệng tự nhiên như kênh lớn,

@@ -1854,7 +1854,27 @@ local function vaoCanh(ten: string)
 	if xp then
 		local giua = c:FindFirstChild("Moc") and (c :: any).Moc:FindFirstChildWhichIsA("BasePart")
 		local du = 0
-		for _, a in danhSach do
+		-- 2026-12-29: người không có chỗ ghi tên sẵn (map dựng tay ghi tên nhân vật cũ) thì nhận chỗ còn trống của map, từ
+		-- hàng đầu ra sau. Trước đây lấy mốc đầu tiên tìm thấy (thứ tự ngẫu nhiên, có khi là cửa) -> đứng lơ lửng ngoài phòng
+		local choThua: { BasePart } = {}
+		for _, m in xp:GetChildren() do
+			local chu = dienVien[khongDau(m.Name)]
+			if m:IsA("BasePart") and not (chu and chu.coMat) then
+				table.insert(choThua, m)
+			end
+		end
+		table.sort(choThua, function(x, y)
+			if math.abs(x.Position.Z - y.Position.Z) > 0.5 then
+				return x.Position.Z < y.Position.Z
+			end
+			return x.Position.X < y.Position.X
+		end)
+		-- thứ tự cố định theo tên: quay liền cả phim hay quay từng cảnh đều đứng y chỗ cũ
+		local thuTu = table.clone(danhSach)
+		table.sort(thuTu, function(x, y)
+			return x.ten < y.ten
+		end)
+		for _, a in thuTu do
 			if not a.coMat then
 				continue
 			end
@@ -1864,8 +1884,12 @@ local function vaoCanh(ten: string)
 				cf = cho.CFrame
 			else
 				du += 1
-				local goc = if giua then giua.Position else c:GetPivot().Position
-				cf = CFrame.new(goc + Vector3.new((du - 1) * 4 - 6, 0, 6))
+				if #choThua > 0 then
+					cf = choThua[(du - 1) % #choThua + 1].CFrame -- hết chỗ thì đứng cạnh người trước (choTrong tìm ô trống)
+				else
+					local goc = if giua then giua.Position else c:GetPivot().Position
+					cf = CFrame.new(goc + Vector3.new((du - 1) * 4 - 6, 0, 6))
+				end
 			end
 			-- chỗ mặc định chật (người to chạm tay nhau) thì dịch sang chỗ trống theo bề ngang thân
 			local cho0 = choTrong(a, cf.Position)
@@ -1990,6 +2014,7 @@ local function bienThanh(a: DienVien, b: DienVien)
 	b.trangThai = if cho.Y >= DINH_Y - 0.5 then "tren" else "dung"
 	anNgay(a, false)
 	anNgay(b, true)
+	pcall(KhuonMat.kinh, b.model, a.model:GetAttribute("PH_BoKinh") ~= true) -- cùng một người: đang bỏ kính thì mẫu mới cũng bỏ kính
 	nen(b, "idle")
 	if SB or dangDanTruoc then
 		return
@@ -2061,8 +2086,20 @@ local function oTrong(a: DienVien, diem: Vector3, huong: Vector3?): Vector3
 	end
 	return diem
 end
+-- "bỏ kính" -> false, "đeo kính" -> true, lệnh khác -> nil
+local function lenhKinh(k: string): boolean?
+	if k:match("^bo kinh") or k:match("^thao kinh") or k:match("^go kinh") then
+		return false
+	end
+	return if k:match("^deo kinh") or k:match("^deo lai kinh") then true else nil
+end
 local function thucHien0(a: DienVien, goc: string)
 	local k = khongDau(goc)
+	local deo = lenhKinh(k)
+	if deo ~= nil and (SB or dangDanTruoc) then -- dàn sẵn / chụp bảng phân cảnh: đổi ngay, không diễn
+		pcall(KhuonMat.kinh, a.model, deo)
+		return
+	end
 	if HanhDong.lam(a, k, goc) then
 		return
 	end
@@ -2886,6 +2923,9 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 		end
 	end
 	anMauChoBien(danSan, ds)
+	for _, a in danhSach do
+		pcall(KhuonMat.kinh, a.model, true) -- đầu phim ai cũng đeo kính sẵn
+	end
 	-- diễn viên không có trong kịch bản: ẩn hẳn, không được xuất hiện trong bất kỳ khung hình nào
 	for _, a in danhSach do
 		if not a.coMat then
@@ -2902,7 +2942,7 @@ function D.chay(vanBan: string, tl: { [any]: number }?)
 		dangDanTruoc = true
 		for _, l in danSan do
 			local k = if l.loai == "hanhdong" then khongDau(l.noiDung) else ""
-			if laDanCanh(l) or k:match("^bien thanh ") or k:match("^mat ") or k:match("^bieu cam ") or k:match("^nhin ") or k:match("^quay ve ") then
+			if laDanCanh(l) or lenhKinh(k) ~= nil or k:match("^bien thanh ") or k:match("^mat ") or k:match("^bieu cam ") or k:match("^nhin ") or k:match("^quay ve ") then
 				local ok, err = pcall(chayLenh, l)
 				if not ok then
 					warn("[PHIM] Lỗi dàn sẵn ở dòng " .. l.dong .. ": " .. tostring(err))
@@ -3401,7 +3441,7 @@ function D.danCanh(vanBan: string, chup: (number, number) -> ())
 					or k:match("^di toi (.+)$") or k:match("^di den (.+)$") or k:match("^di ve (.+)$")
 				if r then
 					pcall(thucHien, l.ai, "dung o " .. r)
-				elseif k:match("^bien thanh ") then
+				elseif k:match("^bien thanh ") or lenhKinh(k) ~= nil then
 					pcall(thucHien, l.ai, l.noiDung)
 				end
 			end
